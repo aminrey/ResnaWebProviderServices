@@ -1,0 +1,137 @@
+﻿@model DeleteOldLogsDto
+@{
+    ViewData["Title"] = "حذف لاگ‌های قدیمی";
+    Layout = "_AdminLayout";
+}
+
+<!-- Header -->
+<div class="bg-body-light">
+    <div class="content content-full">
+        <div class="d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center">
+            <h1 class="flex-grow-1 fs-3 fw-semibold my-2 my-sm-3">حذف لاگ‌های قدیمی</h1>
+            <nav class="flex-shrink-0 my-2 my-sm-0 ms-sm-3" aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a asp-area="AdminArea" asp-controller="Dashboard" asp-action="Index">داشبورد</a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a asp-action="Index">گزارشات</a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">حذف لاگ‌های قدیمی</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+</div>
+
+<!-- محتوای صفحه -->
+<div class="content">
+    <div class="block block-rounded">
+        <div class="block-header block-header-default">
+            <h3 class="block-title">
+                <i class="fa fa-trash me-1 text-danger"></i> حذف گزارشات قدیمی
+            </h3>
+            <div class="block-options">
+                <a asp-action="Index" class="btn btn-sm btn-alt-secondary">
+                    <i class="fa fa-arrow-right me-1"></i> بازگشت
+                </a>
+            </div>
+        </div>
+        <div class="block-content">
+            <div class="alert alert-warning">
+                <i class="fa fa-exclamation-triangle me-1"></i>
+                <strong>هشدار:</strong> این عملیات غیرقابل بازگشت است! لاگ‌های حذف شده قابل بازیابی نیستند.
+            </div>
+
+            <form method="post" asp-action="DeleteOld" onsubmit="return confirm('آیا از حذف لاگ‌ها اطمینان دارید؟ این عملیات غیرقابل بازگشت است!');">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="block block-rounded">
+                            <div class="block-header block-header-default">
+                                <h3 class="block-title">گزینه 1: حذف بر اساس تاریخ</h3>
+                            </div>
+                            <div class="block-content">
+                                <div class="mb-4">
+                                    <label class="form-label" asp-for="OlderThanDate">حذف لاگ‌های قدیمی‌تر از تاریخ:</label>
+                                    <input type="date" class="form-control" asp-for="OlderThanDate" />
+                                    <span asp-validation-for="OlderThanDate" class="text-danger"></span>
+                                    <div class="form-text">
+                                        مثال: اگر تاریخ 2025-01-01 را وارد کنید، تمام لاگ‌های قبل از این تاریخ حذف می‌شوند.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="block block-rounded">
+                            <div class="block-header block-header-default">
+                                <h3 class="block-title">گزینه 2: حذف بر اساس تعداد</h3>
+                            </div>
+                            <div class="block-content">
+                                <div class="mb-4">
+                                    <label class="form-label" asp-for="KeepCount">نگه‌داشتن آخرین:</label>
+                                    <input type="number" class="form-control" asp-for="KeepCount" min="100" max="1000000" placeholder="مثال: 1000" />
+                                    <span asp-validation-for="KeepCount" class="text-danger"></span>
+                                    <div class="form-text">
+                                        مثال: اگر 1000 وارد کنید، فقط 1000 لاگ اخیر نگهداری می‌شود و بقیه حذف می‌شوند.
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="alert alert-info">
+                    <i class="fa fa-info-circle me-1"></i>
+                    <strong>نکته:</strong> فقط یکی از دو گزینه بالا را انتخاب کنید. در صورت پر کردن هر دو، اولویت با گزینه تاریخ است.
+                </div>
+
+                <div class="text-center">
+                    <button type="submit" class="btn btn-danger btn-lg">
+                        <i class="fa fa-trash me-1"></i> حذف لاگ‌های قدیمی
+                    </button>
+                    <a asp-action="Index" class="btn btn-secondary btn-lg">
+                        <i class="fa fa-times me-1"></i> انصراف
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- راهنما -->
+    <div class="block block-rounded">
+        <div class="block-header block-header-default">
+            <h3 class="block-title">
+                <i class="fa fa-question-circle me-1 text-muted"></i> راهنما
+            </h3>
+        </div>
+        <div class="block-content">
+            <h4>چه زمانی باید لاگ‌ها را حذف کنیم؟</h4>
+            <ul>
+                <li><strong>فضای دیسک:</strong> وقتی فضای دیتابیس پُر شده باشد</li>
+                <li><strong>Performance:</strong> وقتی تعداد لاگ‌ها خیلی زیاد شده و سرعت کوئری‌ها کم شده</li>
+                <li><strong>قوانین نگهداری:</strong> طبق سیاست سازمان (مثلاً نگهداری 6 ماهه)</li>
+            </ul>
+
+            <h4 class="mt-4">توصیه‌های امنیتی:</h4>
+            <ul>
+                <li>قبل از حذف، حتماً یک <strong>Backup</strong> از دیتابیس بگیرید</li>
+                <li>لاگ‌های مهم (خطاها، تلاش‌های ناموفق) را بیشتر نگهداری کنید</li>
+                <li>برای پروژه‌های بزرگ، حداقل <strong>3 ماه</strong> لاگ نگهداری کنید</li>
+            </ul>
+
+            <div class="alert alert-success mt-3">
+                <i class="fa fa-lightbulb me-1"></i>
+                <strong>پیشنهاد:</strong> یک Job خودکار بسازید که هر ماه لاگ‌های قدیمی‌تر از 6 ماه را حذف کند.
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

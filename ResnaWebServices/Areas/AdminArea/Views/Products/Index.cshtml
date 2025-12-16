@@ -1,0 +1,250 @@
+﻿@model List<WebProductViewModel>
+@{
+    ViewData["Title"] = "مدیریت محصولات";
+    Layout = "_AdminLayout";
+}
+
+<!-- Header -->
+<div class="bg-body-light">
+    <div class="content content-full">
+        <div class="d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center">
+            <h1 class="flex-grow-1 fs-3 fw-semibold my-2 my-sm-3">مدیریت محصولات</h1>
+            <nav class="flex-shrink-0 my-2 my-sm-0 ms-sm-3" aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a asp-area="AdminArea" asp-controller="Dashboard" asp-action="Index">داشبورد</a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">محصولات</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+</div>
+
+<!-- محتوای صفحه -->
+<div class="content">
+    <!-- آمار سریع -->
+    <div class="row">
+        <div class="col-md-4">
+            <a class="block block-rounded block-link-shadow text-center" href="javascript:void(0)">
+                <div class="block-content block-content-full">
+                    <div class="fs-2 fw-bold text-primary">@Model.Count</div>
+                    <div class="fs-sm fw-semibold text-muted text-uppercase">کل محصولات</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a class="block block-rounded block-link-shadow text-center" href="javascript:void(0)">
+                <div class="block-content block-content-full">
+                    <div class="fs-2 fw-bold text-success">@Model.Count(p => p.IsActive)</div>
+                    <div class="fs-sm fw-semibold text-muted text-uppercase">فعال</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a class="block block-rounded block-link-shadow text-center" href="javascript:void(0)">
+                <div class="block-content block-content-full">
+                    <div class="fs-2 fw-bold text-info">@Model.Sum(p => p.ItemsCount)</div>
+                    <div class="fs-sm fw-semibold text-muted text-uppercase">آیتم‌های محصول</div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- جدول محصولات -->
+    <div class="block block-rounded">
+        <div class="block-header block-header-default">
+            <h3 class="block-title">
+                <i class="fa fa-box me-1 text-muted"></i> لیست محصولات
+            </h3>
+            <div class="block-options">
+                <a asp-action="Create" class="btn btn-sm btn-alt-primary">
+                    <i class="fa fa-plus me-1"></i> افزودن محصول
+                </a>
+                <a asp-area="AdminArea" asp-controller="ProductAttributes" asp-action="Index" class="btn btn-sm btn-alt-info">
+                    <i class="fa fa-tags me-1"></i> مدیریت ویژگی‌ها
+                </a>
+            </div>
+        </div>
+        <div class="block-content block-content-full">
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="fa fa-check-circle me-1"></i> @TempData["SuccessMessage"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="fa fa-exclamation-circle me-1"></i> @TempData["ErrorMessage"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            @if (Model.Any())
+            {
+                <div class="alert alert-info">
+                    <i class="fa fa-info-circle me-1"></i>
+                    می‌توانید با کشیدن و رها کردن ردیف‌ها، ترتیب نمایش محصولات را تغییر دهید.
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped table-vcenter" id="productsTable">
+                        <thead>
+                            <tr>
+                                <th style="width: 50px;"><i class="fa fa-arrows-alt"></i></th>
+                                <th style="width: 80px;">شناسه</th>
+                                <th style="width: 100px;">تصویر</th>
+                                <th>عنوان فارسی</th>
+                                <th>عنوان انگلیسی</th>
+                                <th>Slug</th>
+                                <th class="text-center">آیتم‌ها</th>
+                                <th class="text-center">ویژگی‌ها</th>
+                                <th class="text-center">وضعیت</th>
+                                <th class="text-center">تاریخ ثبت</th>
+                                <th style="width: 250px;" class="text-center">عملیات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="sortableProducts">
+                            @foreach (var product in Model.OrderBy(p => p.DisplayOrder))
+                            {
+                                <tr data-id="@product.Id" data-order="@product.DisplayOrder">
+                                    <td class="text-center">
+                                        <i class="fa fa-grip-vertical text-muted" style="cursor: move;"></i>
+                                    </td>
+                                    <td class="text-center fw-bold">@product.Id</td>
+                                    <td class="text-center">
+                                        @if (!string.IsNullOrEmpty(product.ImagePath))
+                                        {
+                                            <img src="@product.ImagePath" alt="@product.Title" class="img-avatar img-avatar48" />
+                                        }
+                                        else
+                                        {
+                                            <div class="img-avatar img-avatar48 bg-gray-light">
+                                                <i class="fa fa-image text-muted"></i>
+                                            </div>
+                                        }
+                                    </td>
+                                    <td>
+                                        <span class="fw-semibold">@product.Title</span>
+                                    </td>
+                                    <td>
+                                        <span class="text-muted">@product.TitleEn</span>
+                                    </td>
+                                    <td>
+                                        <code>@product.Slug</code>
+                                    </td>
+                                    <td class="text-center">
+                                        <a asp-area="AdminArea" asp-controller="ProductItems" asp-action="Index" asp-route-productId="@product.Id" class="badge bg-info">
+                                            @product.ItemsCount
+                                        </a>
+                                    </td>
+                                    <td class="text-center">
+                                        <a asp-action="ManageAttributes" asp-route-id="@product.Id" class="badge bg-warning">
+                                            @product.AttributesCount
+                                        </a>
+                                    </td>
+                                    <td class="text-center">
+                                        @if (product.IsActive)
+                                        {
+                                            <span class="badge bg-success">فعال</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger">غیرفعال</span>
+                                        }
+                                    </td>
+                                    <td class="text-center">
+                                        <small class="text-muted">@product.CreatedDatePersian</small>
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="btn-group" role="group">
+                                            <a asp-action="Details" asp-route-id="@product.Id" class="btn btn-sm btn-alt-secondary" data-bs-toggle="tooltip" title="جزئیات">
+                                                <i class="fa fa-eye"></i>
+                                            </a>
+                                            <a asp-action="Edit" asp-route-id="@product.Id" class="btn btn-sm btn-alt-primary" data-bs-toggle="tooltip" title="ویرایش">
+                                                <i class="fa fa-pencil-alt"></i>
+                                            </a>
+                                            <a asp-action="ManageAttributes" asp-route-id="@product.Id" class="btn btn-sm btn-alt-warning" data-bs-toggle="tooltip" title="مدیریت ویژگی‌ها">
+                                                <i class="fa fa-tags"></i>
+                                            </a>
+                                            <a asp-area="AdminArea" asp-controller="ProductItems" asp-action="Index" asp-route-productId="@product.Id" class="btn btn-sm btn-alt-info" data-bs-toggle="tooltip" title="آیتم‌های محصول">
+                                                <i class="fa fa-list"></i>
+                                            </a>
+                                            <a asp-action="Delete" asp-route-id="@product.Id" class="btn btn-sm btn-alt-danger" data-bs-toggle="tooltip" title="حذف" onclick="return confirm('آیا از حذف این محصول اطمینان دارید؟')">
+                                                <i class="fa fa-trash"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-info text-center">
+                    <i class="fa fa-info-circle me-1"></i>
+                    هیچ محصولی یافت نشد. برای شروع یک محصول جدید ایجاد کنید.
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+    <script>
+        // Drag & Drop با SortableJS
+        document.addEventListener('DOMContentLoaded', function() {
+            var el = document.getElementById('sortableProducts');
+            if (el) {
+                var sortable = Sortable.create(el, {
+                    handle: '.fa-grip-vertical',
+                    animation: 150,
+                    onEnd: function (evt) {
+                        updateDisplayOrder();
+                    }
+                });
+            }
+
+            // تابع به‌روزرسانی ترتیب نمایش
+            function updateDisplayOrder() {
+                var rows = document.querySelectorAll('#sortableProducts tr');
+                var items = [];
+                
+                rows.forEach(function(row, index) {
+                    items.push({
+                        Id: parseInt(row.getAttribute('data-id')),
+                        DisplayOrder: index + 1
+                    });
+                });
+
+                // ارسال به سرور
+                fetch('@Url.Action("UpdateDisplayOrder", "Products", new { area = "AdminArea" })', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'RequestVerificationToken': '@Html.AntiForgeryToken()'
+                    },
+                    body: JSON.stringify(items)
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        console.log('ترتیب نمایش به‌روزرسانی شد');
+                    } else {
+                        alert('خطا در به‌روزرسانی: ' + data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('خطا در ارتباط با سرور');
+                });
+            }
+        });
+    </script>
+}

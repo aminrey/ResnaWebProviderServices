@@ -1,0 +1,140 @@
+﻿@{
+    ViewData["Title"] = "داشبورد";
+    Layout = "_CustomerLayout";
+}
+
+<!-- Header -->
+<div class="bg-body-light">
+    <div class="content content-full">
+        <div class="d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center">
+            <h1 class="flex-grow-1 fs-3 fw-semibold my-2 my-sm-3">خوش آمدید، @ViewBag.FullName</h1>
+        </div>
+    </div>
+</div>
+
+<!-- محتوای صفحه -->
+<div class="content">
+    <!-- آمار سریع -->
+    <div class="row">
+        <div class="col-6 col-md-4">
+            <a class="block block-rounded block-link-shadow text-center" href="javascript:void(0)">
+                <div class="block-content block-content-full">
+                    <div class="fs-2 fw-bold text-primary">
+                        <i class="fa fa-user"></i>
+                    </div>
+                    <div class="fs-sm fw-semibold text-muted text-uppercase mt-2">حساب کاربری</div>
+                    <div class="fs-sm text-muted">فعال</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-md-4">
+            <a class="block block-rounded block-link-shadow text-center" asp-controller="Profile" asp-action="Index">
+                <div class="block-content block-content-full">
+                    <div class="fs-2 fw-bold text-info">
+                        <i class="fa fa-id-card"></i>
+                    </div>
+                    <div class="fs-sm fw-semibold text-muted text-uppercase mt-2">پروفایل من</div>
+                    <div class="fs-sm text-muted">مشاهده و ویرایش</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-md-4">
+            <a class="block block-rounded block-link-shadow text-center" href="javascript:void(0)">
+                <div class="block-content block-content-full">
+                    <div class="fs-2 fw-bold text-success">
+                        <i class="fa fa-check-circle"></i>
+                    </div>
+                    <div class="fs-sm fw-semibold text-muted text-uppercase mt-2">وضعیت</div>
+                    <div class="fs-sm text-muted">تایید شده</div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- اطلاعات حساب -->
+    <div class="row">
+        <div class="col-md-6">
+            <div class="block block-rounded">
+                <div class="block-header block-header-default">
+                    <h3 class="block-title">
+                        <i class="fa fa-info-circle me-1 text-muted"></i> اطلاعات حساب
+                    </h3>
+                    <div class="block-options">
+                        <a asp-controller="Profile" asp-action="Edit" class="btn btn-sm btn-alt-secondary">
+                            <i class="fa fa-pencil-alt me-1"></i> ویرایش
+                        </a>
+                    </div>
+                </div>
+                <div class="block-content">
+                    <table class="table table-borderless">
+                        <tr>
+                            <th style="width: 150px;">نام کاربری:</th>
+                            <td>@ViewBag.Username</td>
+                        </tr>
+                        <tr>
+                            <th>نام و نام خانوادگی:</th>
+                            <td>@ViewBag.FullName</td>
+                        </tr>
+                        <tr>
+                            <th>ایمیل:</th>
+                            <td>@ViewBag.Email</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="block block-rounded">
+                <div class="block-header block-header-default">
+                    <h3 class="block-title">
+                        <i class="fa fa-bell me-1 text-muted"></i> اطلاعیه‌ها
+                    </h3>
+                </div>
+                <div class="block-content">
+                    <div class="alert alert-info">
+                        <i class="fa fa-info-circle me-1"></i>
+                        به پنل مشتری خوش آمدید! از اینجا می‌توانید اطلاعات خود را مدیریت کنید.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- دسترسی سریع -->
+    <div class="block block-rounded">
+        <div class="block-header block-header-default">
+            <h3 class="block-title">
+                <i class="fa fa-link me-1 text-muted"></i> دسترسی سریع
+            </h3>
+        </div>
+        <div class="block-content">
+            <div class="row">
+                <div class="col-md-4">
+                    <a asp-controller="Profile" asp-action="Index" class="block block-rounded block-link-shadow text-center mb-0">
+                        <div class="block-content">
+                            <i class="fa fa-2x fa-user text-primary mb-2"></i>
+                            <p class="fw-semibold">مشاهده پروفایل</p>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-4">
+                    <a asp-controller="Profile" asp-action="Edit" class="block block-rounded block-link-shadow text-center mb-0">
+                        <div class="block-content">
+                            <i class="fa fa-2x fa-edit text-info mb-2"></i>
+                            <p class="fw-semibold">ویرایش اطلاعات</p>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-4">
+                    <a href="javascript:void(0)" class="block block-rounded block-link-shadow text-center mb-0">
+                        <div class="block-content">
+                            <i class="fa fa-2x fa-life-ring text-success mb-2"></i>
+                            <p class="fw-semibold">پشتیبانی</p>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

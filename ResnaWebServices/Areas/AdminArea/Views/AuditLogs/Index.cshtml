@@ -1,0 +1,222 @@
+﻿@model List<AuditLogViewModel>
+@{
+    ViewData["Title"] = "گزارشات سیستم";
+    Layout = "_AdminLayout";
+}
+
+<!-- Header -->
+<div class="bg-body-light">
+    <div class="content content-full">
+        <div class="d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center">
+            <h1 class="flex-grow-1 fs-3 fw-semibold my-2 my-sm-3">گزارشات سیستم</h1>
+            <nav class="flex-shrink-0 my-2 my-sm-0 ms-sm-3" aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a asp-area="AdminArea" asp-controller="Dashboard" asp-action="Index">داشبورد</a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">گزارشات</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+</div>
+
+<!-- محتوای صفحه -->
+<div class="content">
+    <!-- آمار سریع -->
+    <div class="row">
+        <div class="col-6 col-md-3">
+            <a class="block block-rounded block-link-shadow text-center" href="javascript:void(0)">
+                <div class="block-content block-content-full">
+                    <div class="fs-2 fw-bold text-primary">@Model.Count</div>
+                    <div class="fs-sm fw-semibold text-muted text-uppercase">کل لاگ‌ها</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-md-3">
+            <a class="block block-rounded block-link-shadow text-center" asp-action="Index" asp-route-logType="@LogType.Login">
+                <div class="block-content block-content-full">
+                    <div class="fs-2 fw-bold text-success">@Model.Count(l => l.LogType == LogType.Login)</div>
+                    <div class="fs-sm fw-semibold text-muted text-uppercase">ورود</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-md-3">
+            <a class="block block-rounded block-link-shadow text-center" asp-action="Errors">
+                <div class="block-content block-content-full">
+                    <div class="fs-2 fw-bold text-danger">@Model.Count(l => l.LogType == LogType.Error)</div>
+                    <div class="fs-sm fw-semibold text-muted text-uppercase">خطاها</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-md-3">
+            <a class="block block-rounded block-link-shadow text-center" asp-action="Index" asp-route-logType="@LogType.SecurityFailed">
+                <div class="block-content block-content-full">
+                    <div class="fs-2 fw-bold text-warning">@Model.Count(l => l.LogType == LogType.SecurityFailed)</div>
+                    <div class="fs-sm fw-semibold text-muted text-uppercase">تلاش ناموفق</div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- فیلتر و جستجو -->
+    <div class="block block-rounded">
+        <div class="block-header block-header-default">
+            <h3 class="block-title">
+                <i class="fa fa-filter me-1 text-muted"></i> فیلتر و جستجو
+            </h3>
+            <div class="block-options">
+                <button type="button" class="btn-block-option" data-toggle="block-option" data-action="content_toggle">
+                    <i class="si si-arrow-up"></i>
+                </button>
+            </div>
+        </div>
+        <div class="block-content">
+            <form method="get" asp-action="Index" class="row g-3">
+                <div class="col-md-3">
+                    <label class="form-label">از تاریخ</label>
+                    <input type="date" name="startDate" class="form-control" value="@ViewBag.StartDate" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">تا تاریخ</label>
+                    <input type="date" name="endDate" class="form-control" value="@ViewBag.EndDate" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">نوع عملیات</label>
+                    <select name="logType" class="form-select">
+                        <option value="">همه</option>
+                        <option value="@((int)LogType.Login)" selected="@(ViewBag.LogType == LogType.Login)">ورود</option>
+                        <option value="@((int)LogType.Logout)" selected="@(ViewBag.LogType == LogType.Logout)">خروج</option>
+                        <option value="@((int)LogType.Create)" selected="@(ViewBag.LogType == LogType.Create)">ایجاد</option>
+                        <option value="@((int)LogType.Update)" selected="@(ViewBag.LogType == LogType.Update)">ویرایش</option>
+                        <option value="@((int)LogType.Delete)" selected="@(ViewBag.LogType == LogType.Delete)">حذف</option>
+                        <option value="@((int)LogType.Error)" selected="@(ViewBag.LogType == LogType.Error)">خطا</option>
+                        <option value="@((int)LogType.SecurityFailed)" selected="@(ViewBag.LogType == LogType.SecurityFailed)">تلاش ناموفق</option>
+                        <option value="@((int)LogType.AssignRole)" selected="@(ViewBag.LogType == LogType.AssignRole)">تخصیص نقش</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label">جستجو</label>
+                    <input type="text" name="searchTerm" class="form-control" value="@ViewBag.SearchTerm" placeholder="نام کاربری، IP، توضیحات..." />
+                </div>
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fa fa-search me-1"></i> جستجو
+                    </button>
+                    <a asp-action="Index" class="btn btn-secondary">
+                        <i class="fa fa-redo me-1"></i> پاک کردن فیلتر
+                    </a>
+                    <a asp-action="DeleteOld" class="btn btn-danger">
+                        <i class="fa fa-trash me-1"></i> حذف لاگ‌های قدیمی
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- جدول لاگ‌ها -->
+    <div class="block block-rounded">
+        <div class="block-header block-header-default">
+            <h3 class="block-title">
+                <i class="fa fa-list me-1 text-muted"></i> لیست گزارشات (@Model.Count)
+            </h3>
+        </div>
+        <div class="block-content block-content-full">
+            @if (Model.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped table-vcenter table-hover">
+                        <thead>
+                            <tr>
+                                <th style="width: 80px;">شناسه</th>
+                                <th>کاربر</th>
+                                <th>عملیات</th>
+                                <th>Entity</th>
+                                <th>توضیحات</th>
+                                <th>IP Address</th>
+                                <th>تاریخ</th>
+                                <th style="width: 100px;">عملیات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var log in Model)
+                            {
+                                <tr>
+                                    <td class="text-center">@log.Id</td>
+                                    <td>
+                                        <span class="fw-semibold">@(log.Username ?? "سیستم")</span>
+                                    </td>
+                                    <td>
+                                        @if (log.LogType == LogType.Login)
+                                        {
+                                            <span class="badge bg-success">@log.LogTypeText</span>
+                                        }
+                                        else if (log.LogType == LogType.Logout)
+                                        {
+                                            <span class="badge bg-secondary">@log.LogTypeText</span>
+                                        }
+                                        else if (log.LogType == LogType.Create)
+                                        {
+                                            <span class="badge bg-primary">@log.LogTypeText</span>
+                                        }
+                                        else if (log.LogType == LogType.Update)
+                                        {
+                                            <span class="badge bg-info">@log.LogTypeText</span>
+                                        }
+                                        else if (log.LogType == LogType.Delete)
+                                        {
+                                            <span class="badge bg-danger">@log.LogTypeText</span>
+                                        }
+                                        else if (log.LogType == LogType.Error)
+                                        {
+                                            <span class="badge bg-danger">@log.LogTypeText</span>
+                                        }
+                                        else if (log.LogType == LogType.SecurityFailed)
+                                        {
+                                            <span class="badge bg-warning">@log.LogTypeText</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-dark">@log.LogTypeText</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(log.EntityName))
+                                        {
+                                            <span class="text-muted">@log.EntityName</span>
+                                            @if (log.EntityId.HasValue)
+                                            {
+                                                <span class="text-muted">(#@log.EntityId)</span>
+                                            }
+                                        }
+                                    </td>
+                                    <td>
+                                        <small>@log.Description</small>
+                                    </td>
+                                    <td>
+                                        <small class="text-muted">@log.IpAddress</small>
+                                    </td>
+                                    <td>
+                                        <small class="text-muted">@log.CreatedDatePersian</small>
+                                    </td>
+                                    <td class="text-center">
+                                        <a asp-action="Details" asp-route-id="@log.Id" class="btn btn-sm btn-alt-secondary" data-bs-toggle="tooltip" title="جزئیات">
+                                            <i class="fa fa-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-warning text-center">
+                    <i class="fa fa-info-circle me-1"></i>
+                    هیچ گزارشی یافت نشد
+                </div>
+            }
+        </div>
+    </div>
+</div>

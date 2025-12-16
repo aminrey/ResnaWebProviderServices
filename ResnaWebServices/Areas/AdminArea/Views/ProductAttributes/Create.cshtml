@@ -1,0 +1,142 @@
+﻿@model CreateProductAttributeDto
+@{
+    ViewData["Title"] = "افزودن ویژگی جدید";
+    Layout = "_AdminLayout";
+}
+
+<!-- Header -->
+<div class="bg-body-light">
+    <div class="content content-full">
+        <div class="d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center">
+            <h1 class="flex-grow-1 fs-3 fw-semibold my-2 my-sm-3">افزودن ویژگی جدید</h1>
+            <nav class="flex-shrink-0 my-2 my-sm-0 ms-sm-3" aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a asp-area="AdminArea" asp-controller="Dashboard" asp-action="Index">داشبورد</a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a asp-action="Index">ویژگی‌ها</a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">افزودن</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+</div>
+
+<!-- محتوای صفحه -->
+<div class="content">
+    <div class="row">
+        <div class="col-lg-8 mx-auto">
+            <div class="block block-rounded">
+                <div class="block-header block-header-default">
+                    <h3 class="block-title">
+                        <i class="fa fa-tag me-1 text-muted"></i> فرم ثبت ویژگی
+                    </h3>
+                    <div class="block-options">
+                        <a asp-action="Index" class="btn btn-sm btn-alt-secondary">
+                            <i class="fa fa-arrow-right me-1"></i> بازگشت
+                        </a>
+                    </div>
+                </div>
+                <div class="block-content">
+                    <form method="post" asp-action="Create">
+                        @Html.AntiForgeryToken()
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                        <!-- نام‌ها -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-4">
+                                    <label class="form-label" asp-for="Name">
+                                        نام فارسی <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="text" class="form-control" asp-for="Name" placeholder="مثال: رم" autofocus />
+                                    <span asp-validation-for="Name" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-4">
+                                    <label class="form-label" asp-for="NameEn">
+                                        نام انگلیسی <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="text" class="form-control" asp-for="NameEn" placeholder="Example: RAM" />
+                                    <span asp-validation-for="NameEn" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- نوع ویژگی -->
+                        <div class="mb-4">
+                            <label class="form-label" asp-for="AttributeType">
+                                نوع ویژگی <span class="text-danger">*</span>
+                            </label>
+                            <select class="form-select" asp-for="AttributeType">
+                                <option value="0">Dropdown (لیست کشویی)</option>
+                                <option value="1">Radio (دکمه رادیویی)</option>
+                                <option value="2">Checkbox (چک‌باکس)</option>
+                                <option value="3">Text (متن)</option>
+                                <option value="4">Number (عدد)</option>
+                            </select>
+                            <span asp-validation-for="AttributeType" class="text-danger"></span>
+                            <small class="form-text text-muted">
+                                <i class="fa fa-info-circle"></i> 
+                                نوع نمایش این ویژگی در فرم ایجاد محصول
+                            </small>
+                        </div>
+
+                        <!-- تنظیمات -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-4">
+                                    <label class="form-label" asp-for="DisplayOrder">ترتیب نمایش</label>
+                                    <input type="number" class="form-control" asp-for="DisplayOrder" value="0" min="0" />
+                                    <small class="form-text text-muted">عدد کمتر = اولویت بالاتر</small>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-4">
+                                    <div class="form-check form-switch mt-4">
+                                        <input class="form-check-input" type="checkbox" asp-for="IsRequired" id="isRequiredSwitch" />
+                                        <label class="form-check-label" for="isRequiredSwitch">
+                                            <strong>اجباری</strong>
+                                            <br />
+                                            <small class="text-muted">پر کردن این فیلد الزامی است</small>
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- راهنما -->
+                        <div class="alert alert-info">
+                            <h5 class="alert-heading">
+                                <i class="fa fa-lightbulb me-1"></i> راهنما
+                            </h5>
+                            <ul class="mb-0">
+                                <li>برای انواع <strong>Dropdown</strong>, <strong>Radio</strong> و <strong>Checkbox</strong> می‌توانید بعد از ایجاد، گزینه‌های مورد نظر را اضافه کنید.</li>
+                                <li>انواع <strong>Text</strong> و <strong>Number</strong> نیازی به گزینه ندارند و کاربر مقدار را وارد می‌کند.</li>
+                            </ul>
+                        </div>
+
+                        <!-- دکمه‌ها -->
+                        <div class="row">
+                            <div class="col-12">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fa fa-check me-1"></i> ذخیره ویژگی
+                                </button>
+                                <a asp-action="Index" class="btn btn-alt-secondary">
+                                    <i class="fa fa-times me-1"></i> انصراف
+                                </a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

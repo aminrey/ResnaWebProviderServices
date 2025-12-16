@@ -1,0 +1,94 @@
+﻿using ResnaWebServices.CommonLayer.Entities;
+
+namespace ResnaWebServices.DataLayer.Entities;
+
+/// <summary>
+/// موجودیت آیتم محصول (محصول نهایی با ویژگی‌ها)
+/// </summary>
+public class WebProductItem : BaseEntity
+{
+    /// <summary>
+    /// شناسه محصول پایه
+    /// </summary>
+    public int WebProductId { get; set; }
+
+    /// <summary>
+    /// عنوان فارسی
+    /// </summary>
+    public required string Title { get; set; }
+
+    /// <summary>
+    /// عنوان انگلیسی
+    /// </summary>
+    public required string TitleEn { get; set; }
+
+    /// <summary>
+    /// Slug برای URL
+    /// </summary>
+    public required string Slug { get; set; }
+
+    /// <summary>
+    /// توضیحات فارسی
+    /// </summary>
+    public string? Description { get; set; }
+
+    /// <summary>
+    /// توضیحات انگلیسی
+    /// </summary>
+    public string? DescriptionEn { get; set; }
+
+    /// <summary>
+    /// کد محصول (SKU)
+    /// </summary>
+    public string? SKU { get; set; }
+
+    /// <summary>
+    /// موجودی
+    /// </summary>
+    public int Stock { get; set; }
+
+    /// <summary>
+    /// قیمت (برای آینده)
+    /// </summary>
+    public decimal? Price { get; set; }
+
+    /// <summary>
+    /// واحد پول
+    /// </summary>
+    public string? Currency { get; set; }
+
+    /// <summary>
+    /// مسیر عکس اصلی
+    /// </summary>
+    public string? ImagePath { get; set; }
+
+    /// <summary>
+    /// آیا فعال است؟
+    /// </summary>
+    public bool IsActive { get; set; } = true;
+
+    /// <summary>
+    /// آیا محصول ویژه است؟
+    /// </summary>
+    public bool IsFeatured { get; set; }
+
+    /// <summary>
+    /// ترتیب نمایش
+    /// </summary>
+    public int DisplayOrder { get; set; }
+
+    /// <summary>
+    /// محصول پایه
+    /// </summary>
+    public virtual WebProduct WebProduct { get; set; } = null!;
+
+    /// <summary>
+    /// مقادیر ویژگی‌های این آیتم
+    /// </summary>
+    public virtual ICollection<WebProductItemAttributeValue> AttributeValues { get; set; } = new List<WebProductItemAttributeValue>();
+
+    /// <summary>
+    /// تصاویر این آیتم
+    /// </summary>
+    public virtual ICollection<WebProductImage> Images { get; set; } = new List<WebProductImage>();
+}

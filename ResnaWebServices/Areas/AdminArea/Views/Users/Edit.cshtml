@@ -1,0 +1,128 @@
+﻿@model UpdateUserDto
+@{
+    ViewData["Title"] = "ویرایش کاربر";
+    Layout = "_AdminLayout";
+}
+
+<!-- Header -->
+<div class="bg-body-light">
+    <div class="content content-full">
+        <div class="d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center">
+            <h1 class="flex-grow-1 fs-3 fw-semibold my-2 my-sm-3">ویرایش کاربر</h1>
+            <nav class="flex-shrink-0 my-2 my-sm-0 ms-sm-3" aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a asp-area="AdminArea" asp-controller="Dashboard" asp-action="Index">داشبورد</a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a asp-action="Index">کاربران</a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">ویرایش</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+</div>
+
+<!-- محتوای صفحه -->
+<div class="content">
+    <div class="block block-rounded">
+        <div class="block-header block-header-default">
+            <h3 class="block-title">
+                <i class="fa fa-user-edit me-1 text-muted"></i> فرم ویرایش کاربر
+            </h3>
+            <div class="block-options">
+                <a asp-action="Index" class="btn btn-sm btn-alt-secondary">
+                    <i class="fa fa-arrow-right me-1"></i> بازگشت
+                </a>
+            </div>
+        </div>
+        <div class="block-content block-content-full">
+            <form method="post" asp-action="Edit" asp-route-id="@Model.Id">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="Id" />
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-4">
+                            <label class="form-label" asp-for="Username">نام کاربری <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" asp-for="Username" />
+                            <span asp-validation-for="Username" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-4">
+                            <label class="form-label" asp-for="Email">ایمیل <span class="text-danger">*</span></label>
+                            <input type="email" class="form-control" asp-for="Email" />
+                            <span asp-validation-for="Email" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-4">
+                            <label class="form-label" asp-for="FirstName">نام</label>
+                            <input type="text" class="form-control" asp-for="FirstName" />
+                            <span asp-validation-for="FirstName" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-4">
+                            <label class="form-label" asp-for="LastName">نام خانوادگی</label>
+                            <input type="text" class="form-control" asp-for="LastName" />
+                            <span asp-validation-for="LastName" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-4">
+                            <label class="form-label" asp-for="PhoneNumber">شماره تماس</label>
+                            <input type="text" class="form-control" asp-for="PhoneNumber" />
+                            <span asp-validation-for="PhoneNumber" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-4">
+                            <label class="form-label" asp-for="Status">وضعیت</label>
+                            <select class="form-select" asp-for="Status" asp-items="Html.GetEnumSelectList<UserStatus>()"></select>
+                            <span asp-validation-for="Status" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="alert alert-info">
+                    <i class="fa fa-info-circle me-1"></i>
+                    <strong>نکته:</strong> برای تغییر رمز عبور، فیلدهای زیر را پر کنید. در غیر این صورت خالی بگذارید.
+                </div>
+
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="mb-4">
+                            <label class="form-label" asp-for="NewPassword">رمز عبور جدید</label>
+                            <input type="password" class="form-control" asp-for="NewPassword" />
+                            <span asp-validation-for="NewPassword" class="text-danger"></span>
+                            <div class="form-text">حداقل 6 کاراکتر - در صورت عدم تغییر خالی بگذارید</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="fa fa-save me-1"></i> ذخیره تغییرات
+                    </button>
+                    <a asp-action="Index" class="btn btn-secondary btn-lg">
+                        <i class="fa fa-times me-1"></i> انصراف
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

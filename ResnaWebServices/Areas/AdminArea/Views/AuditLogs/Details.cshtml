@@ -1,0 +1,272 @@
+﻿@model AuditLogViewModel
+@{
+    ViewData["Title"] = "جزئیات گزارش";
+    Layout = "_AdminLayout";
+}
+
+<!-- Header -->
+<div class="bg-body-light">
+    <div class="content content-full">
+        <div class="d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center">
+            <h1 class="flex-grow-1 fs-3 fw-semibold my-2 my-sm-3">جزئیات گزارش #@Model.Id</h1>
+            <nav class="flex-shrink-0 my-2 my-sm-0 ms-sm-3" aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a asp-area="AdminArea" asp-controller="Dashboard" asp-action="Index">داشبورد</a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a asp-action="Index">گزارشات</a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">جزئیات</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+</div>
+
+<!-- محتوای صفحه -->
+<div class="content">
+    <div class="block block-rounded">
+        <div class="block-header block-header-default">
+            <h3 class="block-title">
+                <i class="fa fa-info-circle me-1 text-muted"></i> اطلاعات کلی
+            </h3>
+            <div class="block-options">
+                <a asp-action="Index" class="btn btn-sm btn-alt-secondary">
+                    <i class="fa fa-arrow-right me-1"></i> بازگشت
+                </a>
+            </div>
+        </div>
+        <div class="block-content">
+            <div class="row">
+                <div class="col-md-6">
+                    <table class="table table-borderless">
+                        <tr>
+                            <th style="width: 200px;">شناسه:</th>
+                            <td>@Model.Id</td>
+                        </tr>
+                        <tr>
+                            <th>کاربر:</th>
+                            <td>
+                                @if (Model.UserId.HasValue)
+                                {
+                                    <a asp-controller="Users" asp-action="UserLogs" asp-route-id="@Model.UserId" class="fw-semibold">
+                                        @Model.Username
+                                    </a>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">@(Model.Username ?? "سیستم")</span>
+                                }
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>نوع عملیات:</th>
+                            <td>
+                                @if (Model.LogType == LogType.Login)
+                                {
+                                    <span class="badge bg-success">@Model.LogTypeText</span>
+                                }
+                                else if (Model.LogType == LogType.Logout)
+                                {
+                                    <span class="badge bg-secondary">@Model.LogTypeText</span>
+                                }
+                                else if (Model.LogType == LogType.Create)
+                                {
+                                    <span class="badge bg-primary">@Model.LogTypeText</span>
+                                }
+                                else if (Model.LogType == LogType.Update)
+                                {
+                                    <span class="badge bg-info">@Model.LogTypeText</span>
+                                }
+                                else if (Model.LogType == LogType.Delete)
+                                {
+                                    <span class="badge bg-danger">@Model.LogTypeText</span>
+                                }
+                                else if (Model.LogType == LogType.Error)
+                                {
+                                    <span class="badge bg-danger">@Model.LogTypeText</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-dark">@Model.LogTypeText</span>
+                                }
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>سطح اهمیت:</th>
+                            <td>
+                                @if (Model.LogLevel == LogLevel.Information)
+                                {
+                                    <span class="badge bg-info">@Model.LogLevelText</span>
+                                }
+                                else if (Model.LogLevel == LogLevel.Warning)
+                                {
+                                    <span class="badge bg-warning">@Model.LogLevelText</span>
+                                }
+                                else if (Model.LogLevel == LogLevel.Error)
+                                {
+                                    <span class="badge bg-danger">@Model.LogLevelText</span>
+                                }
+                                else if (Model.LogLevel == LogLevel.Critical)
+                                {
+                                    <span class="badge bg-dark">@Model.LogLevelText</span>
+                                }
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>تاریخ:</th>
+                            <td dir="ltr" class="text-start">
+                                @Model.CreatedDate.ToString("yyyy-MM-dd HH:mm:ss")
+                                <br />
+                                <small class="text-muted">@Model.CreatedDatePersian</small>
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="col-md-6">
+                    <table class="table table-borderless">
+                        <tr>
+                            <th style="width: 200px;">Entity:</th>
+                            <td>
+                                @if (!string.IsNullOrEmpty(Model.EntityName))
+                                {
+                                    <span>@Model.EntityName</span>
+                                    @if (Model.EntityId.HasValue)
+                                    {
+                                        <span class="text-muted">(#@Model.EntityId)</span>
+                                    }
+                                }
+                                else
+                                {
+                                    <span class="text-muted">-</span>
+                                }
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>IP Address:</th>
+                            <td>@(Model.IpAddress ?? "-")</td>
+                        </tr>
+                        <tr>
+                            <th>URL:</th>
+                            <td>
+                                @if (!string.IsNullOrEmpty(Model.RequestUrl))
+                                {
+                                    <small class="text-muted">@Model.RequestUrl</small>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">-</span>
+                                }
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>HTTP Method:</th>
+                            <td>
+                                @if (!string.IsNullOrEmpty(Model.HttpMethod))
+                                {
+                                    <span class="badge bg-secondary">@Model.HttpMethod</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">-</span>
+                                }
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>مدت زمان:</th>
+                            <td>
+                                @if (Model.Duration.HasValue)
+                                {
+                                    <span>@Model.Duration ms</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">-</span>
+                                }
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrEmpty(Model.Description))
+    {
+        <div class="block block-rounded">
+            <div class="block-header block-header-default">
+                <h3 class="block-title">
+                    <i class="fa fa-comment-dots me-1 text-muted"></i> توضیحات
+                </h3>
+            </div>
+            <div class="block-content">
+                <p>@Model.Description</p>
+            </div>
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(Model.OldValues) || !string.IsNullOrEmpty(Model.NewValues))
+    {
+        <div class="row">
+            @if (!string.IsNullOrEmpty(Model.OldValues))
+            {
+                <div class="col-md-6">
+                    <div class="block block-rounded">
+                        <div class="block-header block-header-default">
+                            <h3 class="block-title">
+                                <i class="fa fa-history me-1 text-muted"></i> مقادیر قبلی
+                            </h3>
+                        </div>
+                        <div class="block-content">
+                            <pre class="bg-light p-3" style="max-height: 400px; overflow-y: auto;">@Model.OldValues</pre>
+                        </div>
+                    </div>
+                </div>
+            }
+            @if (!string.IsNullOrEmpty(Model.NewValues))
+            {
+                <div class="col-md-6">
+                    <div class="block block-rounded">
+                        <div class="block-header block-header-default">
+                            <h3 class="block-title">
+                                <i class="fa fa-check me-1 text-muted"></i> مقادیر جدید
+                            </h3>
+                        </div>
+                        <div class="block-content">
+                            <pre class="bg-light p-3" style="max-height: 400px; overflow-y: auto;">@Model.NewValues</pre>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(Model.ErrorDetails))
+    {
+        <div class="block block-rounded">
+            <div class="block-header block-header-default bg-danger">
+                <h3 class="block-title text-white">
+                    <i class="fa fa-exclamation-triangle me-1"></i> جزئیات خطا
+                </h3>
+            </div>
+            <div class="block-content">
+                <pre class="bg-light p-3" style="max-height: 400px; overflow-y: auto;">@Model.ErrorDetails</pre>
+            </div>
+        </div>
+    }
+
+    @if (!string.IsNullOrEmpty(Model.UserAgent))
+    {
+        <div class="block block-rounded">
+            <div class="block-header block-header-default">
+                <h3 class="block-title">
+                    <i class="fa fa-desktop me-1 text-muted"></i> User Agent
+                </h3>
+            </div>
+            <div class="block-content">
+                <small class="text-muted">@Model.UserAgent</small>
+            </div>
+        </div>
+    }
+</div>

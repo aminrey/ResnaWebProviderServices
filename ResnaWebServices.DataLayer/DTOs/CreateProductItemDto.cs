@@ -1,0 +1,54 @@
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace ResnaWebServices.DataLayer.DTOs;
+
+/// <summary>
+/// DTO برای ایجاد آیتم محصول
+/// </summary>
+public class CreateProductItemDto
+{
+    [Required(ErrorMessage = "محصول پایه الزامی است")]
+    public int WebProductId { get; set; }
+
+    [Required(ErrorMessage = "عنوان فارسی الزامی است")]
+    [StringLength(300, ErrorMessage = "عنوان فارسی نباید بیشتر از 300 کاراکتر باشد")]
+    public required string Title { get; set; }
+
+    [Required(ErrorMessage = "عنوان انگلیسی الزامی است")]
+    [StringLength(300, ErrorMessage = "عنوان انگلیسی نباید بیشتر از 300 کاراکتر باشد")]
+    public required string TitleEn { get; set; }
+
+    [Required(ErrorMessage = "Slug الزامی است")]
+    [StringLength(300, ErrorMessage = "Slug نباید بیشتر از 300 کاراکتر باشد")]
+    [RegularExpression(@"^[a-z0-9-]+$", ErrorMessage = "Slug فقط می‌تواند شامل حروف کوچک انگلیسی، اعداد و خط تیره باشد")]
+    public required string Slug { get; set; }
+
+    public string? Description { get; set; }
+
+    public string? DescriptionEn { get; set; }
+
+    [StringLength(50, ErrorMessage = "SKU نباید بیشتر از 50 کاراکتر باشد")]
+    public string? SKU { get; set; }
+
+    [Range(0, int.MaxValue, ErrorMessage = "موجودی باید عدد مثبت باشد")]
+    public int Stock { get; set; }
+
+    [Range(0, double.MaxValue, ErrorMessage = "قیمت باید عدد مثبت باشد")]
+    public decimal? Price { get; set; }
+
+    [StringLength(10, ErrorMessage = "واحد پول نباید بیشتر از 10 کاراکتر باشد")]
+    public string? Currency { get; set; }
+
+    public string? ImagePath { get; set; }
+
+    public bool IsActive { get; set; } = true;
+
+    public bool IsFeatured { get; set; }
+
+    public int DisplayOrder { get; set; }
+
+    /// <summary>
+    /// مقادیر ویژگی‌ها (Dictionary: AttributeId => OptionId یا CustomValue)
+    /// </summary>
+    public Dictionary<int, string>? AttributeValues { get; set; }
+}

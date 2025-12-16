@@ -1,0 +1,215 @@
+﻿@model CreateProductDto
+@{
+    ViewData["Title"] = "افزودن محصول جدید";
+    Layout = "_AdminLayout";
+}
+
+<!-- Header -->
+<div class="bg-body-light">
+    <div class="content content-full">
+        <div class="d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center">
+            <h1 class="flex-grow-1 fs-3 fw-semibold my-2 my-sm-3">افزودن محصول جدید</h1>
+            <nav class="flex-shrink-0 my-2 my-sm-0 ms-sm-3" aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a asp-area="AdminArea" asp-controller="Dashboard" asp-action="Index">داشبورد</a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a asp-action="Index">محصولات</a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">افزودن</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+</div>
+
+<!-- محتوای صفحه -->
+<div class="content">
+    <div class="block block-rounded">
+        <div class="block-header block-header-default">
+            <h3 class="block-title">
+                <i class="fa fa-box-open me-1 text-muted"></i> فرم ثبت محصول
+            </h3>
+            <div class="block-options">
+                <a asp-action="Index" class="btn btn-sm btn-alt-secondary">
+                    <i class="fa fa-arrow-right me-1"></i> بازگشت
+                </a>
+            </div>
+        </div>
+        <div class="block-content block-content-full">
+            <form method="post" asp-action="Create" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                <!-- عنوان‌ها -->
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-4">
+                            <label class="form-label" asp-for="Title">
+                                عنوان فارسی <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" class="form-control" asp-for="Title" placeholder="مثال: سرور مجازی" autofocus />
+                            <span asp-validation-for="Title" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-4">
+                            <label class="form-label" asp-for="TitleEn">
+                                عنوان انگلیسی <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" class="form-control" asp-for="TitleEn" placeholder="Example: Virtual Server" />
+                            <span asp-validation-for="TitleEn" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Slug -->
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-4">
+                            <label class="form-label" asp-for="Slug">
+                                Slug (برای URL) <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" class="form-control" asp-for="Slug" placeholder="virtual-server" id="slugInput" />
+                            <span asp-validation-for="Slug" class="text-danger"></span>
+                            <small class="form-text text-muted">
+                                <i class="fa fa-info-circle"></i> فقط حروف کوچک انگلیسی، اعداد و خط تیره (-) مجاز است
+                            </small>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-4">
+                            <label class="form-label" asp-for="DisplayOrder">
+                                ترتیب نمایش
+                            </label>
+                            <input type="number" class="form-control" asp-for="DisplayOrder" value="0" min="0" />
+                            <span asp-validation-for="DisplayOrder" class="text-danger"></span>
+                            <small class="form-text text-muted">
+                                <i class="fa fa-info-circle"></i> عدد کمتر = اولویت بالاتر
+                            </small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- توضیحات -->
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-4">
+                            <label class="form-label" asp-for="Description">
+                                توضیحات فارسی
+                            </label>
+                            <textarea class="form-control" asp-for="Description" rows="5" placeholder="توضیحات تفصیلی محصول به فارسی..."></textarea>
+                            <span asp-validation-for="Description" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-4">
+                            <label class="form-label" asp-for="DescriptionEn">
+                                توضیحات انگلیسی
+                            </label>
+                            <textarea class="form-control" asp-for="DescriptionEn" rows="5" placeholder="Detailed product description in English..."></textarea>
+                            <span asp-validation-for="DescriptionEn" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- آپلود تصویر -->
+                <div class="mb-4">
+                    <label class="form-label">
+                        تصویر محصول
+                    </label>
+                    <input type="file" class="form-control" name="imageFile" accept="image/*" id="imageInput" />
+                    <small class="form-text text-muted">
+                        <i class="fa fa-info-circle"></i> فرمت‌های مجاز: JPG, PNG, GIF (حداکثر 2MB)
+                    </small>
+                    <div class="mt-3" id="imagePreview" style="display: none;">
+                        <img src="" alt="Preview" class="img-thumbnail" style="max-width: 200px;" />
+                    </div>
+                </div>
+
+                <!-- وضعیت -->
+                <div class="mb-4">
+                    <div class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" asp-for="IsActive" id="isActiveSwitch" checked />
+                        <label class="form-check-label" for="isActiveSwitch">
+                            <strong>فعال</strong>
+                            <br />
+                            <small class="text-muted">محصول برای نمایش عمومی فعال باشد</small>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- دکمه‌ها -->
+                <div class="row">
+                    <div class="col-12">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fa fa-check me-1"></i> ذخیره محصول
+                        </button>
+                        <a asp-action="Index" class="btn btn-alt-secondary">
+                            <i class="fa fa-times me-1"></i> انصراف
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        $(document).ready(function() {
+            // Auto-generate Slug from TitleEn
+            $('#TitleEn').on('input', function() {
+                var titleEn = $(this).val();
+                var slug = titleEn
+                    .toLowerCase()
+                    .replace(/[^a-z0-9\s-]/g, '')
+                    .replace(/\s+/g, '-')
+                    .replace(/-+/g, '-')
+                    .trim();
+                $('#slugInput').val(slug);
+            });
+
+            // Preview image before upload
+            $('#imageInput').on('change', function(e) {
+                var file = e.target.files[0];
+                if (file) {
+                    // بررسی سایز (2MB)
+                    if (file.size > 2 * 1024 * 1024) {
+                        alert('حجم فایل نباید بیشتر از 2 مگابایت باشد');
+                        $(this).val('');
+                        $('#imagePreview').hide();
+                        return;
+                    }
+
+                    // بررسی فرمت
+                    if (!file.type.match('image.*')) {
+                        alert('لطفاً یک فایل تصویری انتخاب کنید');
+                        $(this).val('');
+                        $('#imagePreview').hide();
+                        return;
+                    }
+
+                    // نمایش پیش‌نمایش
+                    var reader = new FileReader();
+                    reader.onload = function(e) {
+                        $('#imagePreview img').attr('src', e.target.result);
+                        $('#imagePreview').show();
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+
+            // Validation for Slug
+            $('#slugInput').on('input', function() {
+                var slug = $(this).val();
+                var validSlug = slug
+                    .toLowerCase()
+                    .replace(/[^a-z0-9-]/g, '');
+                $(this).val(validSlug);
+            });
+        });
+    </script>
+}

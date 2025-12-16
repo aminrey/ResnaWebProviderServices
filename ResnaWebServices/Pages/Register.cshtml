@@ -1,0 +1,296 @@
+﻿@page
+@model RegisterModel
+@{
+    ViewData["Title"] = "ثبت‌نام";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html dir="rtl" lang="fa">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ثبت‌نام - رسناسرویس</title>
+    
+    <link href="/assets/media/favicons/favicon.png" rel="shortcut icon" />
+    <link href="/assets/css/dashmix.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="/assets/css/themes/xplay.min.css">
+    <link href="/assets/css/custom-fonts.css" rel="stylesheet" />
+</head>
+
+<body>
+    <div id="page-container">
+        <!-- Main Container -->
+        <main id="main-container">
+            <!-- Page Content -->
+            <div class="bg-image" style="background-image: url('/assets/media/photos/photo19@2x.jpg');">
+                <div class="row g-0 bg-primary-dark-op">
+                    <!-- Main Section -->
+                    <div class="hero-static col-lg-6 d-flex flex-column justify-content-center">
+                        <div class="p-4 p-xl-5 flex-grow-1 d-flex align-items-center">
+                            <div class="w-100">
+                                <!-- Header -->
+                                <div class="text-center mb-5">
+                                    <p class="mb-3">
+                                        <i class="fa fa-2x fa-circle-notch text-primary-light"></i>
+                                    </p>
+                                    <h1 class="fw-bold mb-2 text-white">ثبت‌نام در رسناسرویس</h1>
+                                    <p class="fw-medium text-white-75">حساب کاربری خود را ایجاد کنید</p>
+                                </div>
+
+                                @if (!string.IsNullOrEmpty(Model.ErrorMessage))
+                                {
+                                    <div class="alert alert-danger" role="alert">
+                                        <i class="fa fa-exclamation-triangle me-2"></i>@Model.ErrorMessage
+                                    </div>
+                                }
+
+                                @if (ViewData.ModelState.ErrorCount > 0)
+                                {
+                                    <div class="alert alert-warning" role="alert">
+                                        <strong>خطاهای Validation:</strong>
+                                        <ul class="mb-0">
+                                            @foreach (var error in ViewData.ModelState.Values.SelectMany(v => v.Errors))
+                                            {
+                                                <li>@error.ErrorMessage</li>
+                                            }
+                                        </ul>
+                                    </div>
+                                }
+
+                                <!-- Sign Up Form -->
+                                <div class="row g-0 justify-content-center">
+                                    <div class="col-sm-10 col-xl-8">
+                                        <form method="post" id="registerForm">
+                                            @Html.AntiForgeryToken()
+                                            <div asp-validation-summary="All" class="alert alert-danger" style="display: @(ViewData.ModelState.ErrorCount > 0 ? "block" : "none")"></div>
+
+                                            <!-- نام و نام خانوادگی -->
+                                            <div class="row">
+                                                <div class="col-md-6 mb-4">
+                                                    <input type="text" class="form-control form-control-lg form-control-alt py-3" 
+                                                           asp-for="Input.FirstName" placeholder="نام *" />
+                                                    <span asp-validation-for="Input.FirstName" class="text-danger"></span>
+                                                </div>
+                                                <div class="col-md-6 mb-4">
+                                                    <input type="text" class="form-control form-control-lg form-control-alt py-3" 
+                                                           asp-for="Input.LastName" placeholder="نام خانوادگی *" />
+                                                    <span asp-validation-for="Input.LastName" class="text-danger"></span>
+                                                </div>
+                                            </div>
+
+                                            <!-- ایمیل -->
+                                            <div class="mb-4">
+                                                <input type="email" class="form-control form-control-lg form-control-alt py-3" 
+                                                       asp-for="Input.Email" placeholder="ایمیل (نام کاربری شما) *" />
+                                                <span asp-validation-for="Input.Email" class="text-danger"></span>
+                                                <small class="text-white-75 d-block mt-1">
+                                                    <i class="fa fa-info-circle"></i> ایمیل شما به عنوان نام کاربری استفاده خواهد شد
+                                                </small>
+                                            </div>
+
+                                            <!-- شماره موبایل -->
+                                            <div class="mb-4">
+                                                <input type="text" class="form-control form-control-lg form-control-alt py-3" 
+                                                       asp-for="Input.PhoneNumber" placeholder="شماره موبایل (مثال: 09123456789) *" />
+                                                <span asp-validation-for="Input.PhoneNumber" class="text-danger"></span>
+                                            </div>
+
+                                            <!-- رمز عبور -->
+                                            <div class="row">
+                                                <div class="col-md-6 mb-4">
+                                                    <input type="password" class="form-control form-control-lg form-control-alt py-3" 
+                                                           asp-for="Input.Password" id="Input_Password" placeholder="رمز عبور (حداقل 6 کاراکتر) *" />
+                                                    <span asp-validation-for="Input.Password" class="text-danger"></span>
+                                                </div>
+                                                <div class="col-md-6 mb-4">
+                                                    <input type="password" class="form-control form-control-lg form-control-alt py-3" 
+                                                           asp-for="Input.ConfirmPassword" id="Input_ConfirmPassword" placeholder="تکرار رمز عبور *" />
+                                                    <span asp-validation-for="Input.ConfirmPassword" class="text-danger"></span>
+                                                </div>
+                                            </div>
+
+                                            <!-- قوانین -->
+                                            <div class="mb-4">
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="checkbox" asp-for="Input.AcceptTerms" id="acceptTerms" />
+                                                    <label class="form-check-label text-white-75" for="acceptTerms">
+                                                        ثبت‌نام شما به معنی موافقت با <a href="#" class="text-primary-light">شرایط استفاده از خدمات رسناسرویس</a> می‌باشد
+                                                    </label>
+                                                </div>
+                                                <span asp-validation-for="Input.AcceptTerms" class="text-danger"></span>
+                                            </div>
+
+                                            <div class="row">
+                                                <div class="col-sm-6 mb-4">
+                                                    <button type="submit" class="btn w-100 btn-lg btn-alt-primary">
+                                                        <i class="fa fa-fw fa-user-plus opacity-50 me-1"></i> ثبت‌نام
+                                                    </button>
+                                                </div>
+                                                <div class="col-sm-6 mb-4">
+                                                    <a asp-page="/Login" class="btn w-100 btn-lg btn-alt-secondary">
+                                                        <i class="fa fa-fw fa-sign-in-alt opacity-50 me-1"></i> ورود
+                                                    </a>
+                                                </div>
+                                            </div>
+                                        </form>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="px-4 py-3 text-center text-white-75">
+                            <small>&copy; 2025 <a class="text-white-75 fw-medium" href="#">رسناسرویس</a></small>
+                        </div>
+                    </div>
+
+                    <!-- Side Section -->
+                    <div class="hero-static col-lg-6 d-none d-lg-flex flex-column justify-content-center">
+                        <div class="p-4 p-xl-5 flex-grow-1 d-flex align-items-center">
+                            <div class="w-100 text-center">
+                                <i class="fa fa-5x fa-users text-white-50 mb-4"></i>
+                                <h2 class="fw-bold text-white mb-3">به رسناسرویس خوش آمدید</h2>
+                                <p class="fs-4 fw-medium text-white-75">
+                                    با ثبت‌نام در رسناسرویس، به بهترین خدمات ابری دسترسی پیدا کنید
+                                </p>
+                                <div class="mt-4">
+                                    <div class="row g-3">
+                                        <div class="col-12">
+                                            <div class="bg-white-10 rounded p-3">
+                                                <i class="fa fa-2x fa-check-circle text-success mb-2"></i>
+                                                <h5 class="text-white mb-1">سریع و آسان</h5>
+                                                <p class="text-white-75 mb-0 fs-sm">ثبت‌نام در کمتر از یک دقیقه</p>
+                                            </div>
+                                        </div>
+                                        <div class="col-12">
+                                            <div class="bg-white-10 rounded p-3">
+                                                <i class="fa fa-2x fa-shield-alt text-info mb-2"></i>
+                                                <h5 class="text-white mb-1">امن و مطمئن</h5>
+                                                <p class="text-white-75 mb-0 fs-sm">حفاظت کامل از اطلاعات شما</p>
+                                            </div>
+                                        </div>
+                                        <div class="col-12">
+                                            <div class="bg-white-10 rounded p-3">
+                                                <i class="fa fa-2x fa-headset text-warning mb-2"></i>
+                                                <h5 class="text-white mb-1">پشتیبانی 24/7</h5>
+                                                <p class="text-white-75 mb-0 fs-sm">همیشه در کنار شما هستیم</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/assets/js/dashmix.app.min.js"></script>
+    <script src="/assets/js/lib/jquery.min.js"></script>
+    <script src="/assets/js/plugins/jquery-validation/jquery.validate.min.js"></script>
+    <script src="/assets/js/plugins/jquery-validation/additional-methods.min.js"></script>
+    
+    <script>
+        $(document).ready(function() {
+            console.log('Page loaded!');
+
+            var form = $('#registerForm');
+            console.log('Form found:', form.length);
+
+            // فعال‌سازی jQuery Validation
+            form.validate({
+                errorClass: 'text-danger',
+                errorElement: 'span',
+                ignore: [],
+                rules: {
+                    'Input.Email': {
+                        required: true,
+                        email: true
+                    },
+                    'Input.FirstName': {
+                        required: true
+                    },
+                    'Input.LastName': {
+                        required: true
+                    },
+                    'Input.PhoneNumber': {
+                        required: true,
+                        pattern: /^09[0-9]{9}$/
+                    },
+                    'Input.Password': {
+                        required: true,
+                        minlength: 6
+                    },
+                    'Input.ConfirmPassword': {
+                        required: true,
+                        equalTo: '#Input_Password'
+                    },
+                    'Input.AcceptTerms': {
+                        required: true
+                    }
+                },
+                messages: {
+                    'Input.Email': {
+                        required: 'ایمیل الزامی است',
+                        email: 'فرمت ایمیل نامعتبر است'
+                    },
+                    'Input.FirstName': 'نام الزامی است',
+                    'Input.LastName': 'نام خانوادگی الزامی است',
+                    'Input.PhoneNumber': {
+                        required: 'شماره همراه الزامی است',
+                        pattern: 'شماره همراه باید با 09 شروع شود و 11 رقم باشد'
+                    },
+                    'Input.Password': {
+                        required: 'رمز عبور الزامی است',
+                        minlength: 'رمز عبور باید حداقل 6 کاراکتر باشد'
+                    },
+                    'Input.ConfirmPassword': {
+                        required: 'تکرار رمز عبور الزامی است',
+                        equalTo: 'رمز عبور و تکرار آن یکسان نیستند'
+                    },
+                    'Input.AcceptTerms': 'پذیرش شرایط الزامی است'
+                },
+                highlight: function(element) {
+                    $(element).addClass('is-invalid');
+                },
+                unhighlight: function(element) {
+                    $(element).removeClass('is-invalid');
+                },
+                errorPlacement: function(error, element) {
+                    if (element.attr('type') === 'checkbox') {
+                        error.insertAfter(element.parent());
+                    } else {
+                        error.insertAfter(element);
+                    }
+                }
+            });
+
+            // Debug Submit
+            form.on('submit', function(e) {
+                console.log('Form submit triggered!');
+                console.log('Is valid:', form.valid());
+                
+                if (!form.valid()) {
+                    e.preventDefault();
+                    console.log('Validation failed!');
+                    
+                    // نمایش خطاها
+                    var errors = form.validate().errorList;
+                    console.log('Errors:', errors);
+                    
+                    return false;
+                }
+                
+                console.log('Form is valid, submitting to server...');
+                // اجازه Submit به سرور
+                return true;
+            });
+
+            // Debug کلیک دکمه
+            $('button[type="submit"]').on('click', function(e) {
+                console.log('Submit button clicked!');
+            });
+        });
+    </script>
+</body>
+</html>

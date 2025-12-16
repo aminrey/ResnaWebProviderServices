@@ -1,0 +1,154 @@
+﻿@model CustomerProfileDto
+@{
+    ViewData["Title"] = "ویرایش اطلاعات مشتری";
+    Layout = "_AdminLayout";
+}
+
+<!-- Header -->
+<div class="bg-body-light">
+    <div class="content content-full">
+        <div class="d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center">
+            <h1 class="flex-grow-1 fs-3 fw-semibold my-2 my-sm-3">ویرایش اطلاعات مشتری: @ViewBag.FullName</h1>
+            <nav class="flex-shrink-0 my-2 my-sm-0 ms-sm-3" aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a asp-area="AdminArea" asp-controller="Dashboard" asp-action="Index">داشبورد</a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a asp-action="Customers">مشتریان</a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">ویرایش</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+</div>
+
+<!-- محتوای صفحه -->
+<div class="content">
+    <div class="block block-rounded">
+        <div class="block-header block-header-default">
+            <h3 class="block-title">
+                <i class="fa fa-edit me-1 text-muted"></i> فرم ویرایش اطلاعات مشتری
+            </h3>
+            <div class="block-options">
+                <a asp-action="CustomerDetails" asp-route-id="@Model.UserId" class="btn btn-sm btn-alt-secondary">
+                    <i class="fa fa-arrow-right me-1"></i> بازگشت
+                </a>
+            </div>
+        </div>
+        <div class="block-content block-content-full">
+            <form method="post" asp-action="EditCustomer" asp-route-id="@Model.UserId">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="Id" />
+                <input type="hidden" asp-for="UserId" />
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                <!-- اطلاعات کاربری -->
+                <div class="alert alert-info">
+                    <strong>اطلاعات حساب:</strong><br />
+                    نام کاربری: <strong>@ViewBag.Username</strong> | ایمیل: <strong>@ViewBag.Email</strong>
+                </div>
+
+                <h5 class="border-bottom pb-2">اطلاعات شخصی</h5>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-4">
+                            <label class="form-label" asp-for="NationalCode">کد ملی</label>
+                            <input type="text" class="form-control" asp-for="NationalCode" maxlength="10" />
+                            <span asp-validation-for="NationalCode" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-4">
+                            <label class="form-label" asp-for="BirthDate">تاریخ تولد</label>
+                            <input type="date" class="form-control" asp-for="BirthDate" />
+                            <span asp-validation-for="BirthDate" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <h5 class="border-bottom pb-2 mt-4">آدرس</h5>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-4">
+                            <label class="form-label" asp-for="Province">استان</label>
+                            <input type="text" class="form-control" asp-for="Province" />
+                            <span asp-validation-for="Province" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-4">
+                            <label class="form-label" asp-for="City">شهر</label>
+                            <input type="text" class="form-control" asp-for="City" />
+                            <span asp-validation-for="City" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-4">
+                            <label class="form-label" asp-for="PostalCode">کد پستی</label>
+                            <input type="text" class="form-control" asp-for="PostalCode" maxlength="10" />
+                            <span asp-validation-for="PostalCode" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label" asp-for="Address">آدرس کامل</label>
+                    <textarea class="form-control" asp-for="Address" rows="3"></textarea>
+                    <span asp-validation-for="Address" class="text-danger"></span>
+                </div>
+
+                <h5 class="border-bottom pb-2 mt-4">اطلاعات شرکت (اختیاری)</h5>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-4">
+                            <label class="form-label" asp-for="CompanyName">نام شرکت</label>
+                            <input type="text" class="form-control" asp-for="CompanyName" />
+                            <span asp-validation-for="CompanyName" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-4">
+                            <label class="form-label" asp-for="CompanyRegistrationNumber">شماره ثبت شرکت</label>
+                            <input type="text" class="form-control" asp-for="CompanyRegistrationNumber" />
+                            <span asp-validation-for="CompanyRegistrationNumber" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-4">
+                            <label class="form-label" asp-for="EconomicCode">کد اقتصادی</label>
+                            <input type="text" class="form-control" asp-for="EconomicCode" />
+                            <span asp-validation-for="EconomicCode" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label" asp-for="Notes">توضیحات</label>
+                    <textarea class="form-control" asp-for="Notes" rows="3"></textarea>
+                    <span asp-validation-for="Notes" class="text-danger"></span>
+                </div>
+
+                <div class="text-center">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="fa fa-save me-1"></i> ذخیره تغییرات
+                    </button>
+                    <a asp-action="CustomerDetails" asp-route-id="@Model.UserId" class="btn btn-secondary btn-lg">
+                        <i class="fa fa-times me-1"></i> انصراف
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

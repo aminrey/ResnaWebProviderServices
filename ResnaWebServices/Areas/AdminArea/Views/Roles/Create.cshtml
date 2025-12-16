@@ -1,0 +1,112 @@
+﻿@model CreateRoleDto
+@{
+    ViewData["Title"] = "افزودن نقش جدید";
+    Layout = "_AdminLayout";
+}
+
+<!-- Header -->
+<div class="bg-body-light">
+    <div class="content content-full">
+        <div class="d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center">
+            <h1 class="flex-grow-1 fs-3 fw-semibold my-2 my-sm-3">افزودن نقش جدید</h1>
+            <nav class="flex-shrink-0 my-2 my-sm-0 ms-sm-3" aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a asp-area="AdminArea" asp-controller="Dashboard" asp-action="Index">داشبورد</a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a asp-action="Index">نقش‌ها</a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">افزودن</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+</div>
+
+<!-- محتوای صفحه -->
+<div class="content">
+    <div class="block block-rounded">
+        <div class="block-header block-header-default">
+            <h3 class="block-title">
+                <i class="fa fa-plus-circle me-1 text-muted"></i> فرم ثبت نقش
+            </h3>
+            <div class="block-options">
+                <a asp-action="Index" class="btn btn-sm btn-alt-secondary">
+                    <i class="fa fa-arrow-right me-1"></i> بازگشت
+                </a>
+            </div>
+        </div>
+        <div class="block-content block-content-full">
+            <form method="post" asp-action="Create">
+                @Html.AntiForgeryToken()
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-4">
+                            <label class="form-label" asp-for="Name">نام نقش (انگلیسی) <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" asp-for="Name" placeholder="مثال: Manager" />
+                            <span asp-validation-for="Name" class="text-danger"></span>
+                            <div class="form-text">
+                                فقط از حروف انگلیسی بدون فاصله استفاده کنید
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-4">
+                            <label class="form-label" asp-for="DisplayName">نام نمایشی (فارسی) <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" asp-for="DisplayName" placeholder="مثال: مدیر" />
+                            <span asp-validation-for="DisplayName" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label" asp-for="Description">توضیحات</label>
+                    <textarea class="form-control" asp-for="Description" rows="4" placeholder="توضیحات نقش را وارد کنید..."></textarea>
+                    <span asp-validation-for="Description" class="text-danger"></span>
+                </div>
+
+                <div class="alert alert-warning">
+                    <i class="fa fa-exclamation-triangle me-1"></i>
+                    <strong>توجه:</strong> نام نقش باید یکتا باشد و بعد از ایجاد، امکان تغییر آن وجود ندارد.
+                </div>
+
+                <div class="text-center">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="fa fa-save me-1"></i> ذخیره نقش
+                    </button>
+                    <a asp-action="Index" class="btn btn-secondary btn-lg">
+                        <i class="fa fa-times me-1"></i> انصراف
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- راهنما -->
+    <div class="block block-rounded">
+        <div class="block-header block-header-default">
+            <h3 class="block-title">
+                <i class="fa fa-question-circle me-1 text-muted"></i> راهنما
+            </h3>
+        </div>
+        <div class="block-content">
+            <h5>نقش (Role) چیست؟</h5>
+            <p>نقش‌ها مجموعه‌ای از دسترسی‌ها هستند که به کاربران تخصیص داده می‌شوند.</p>
+            
+            <h5 class="mt-3">نمونه نقش‌ها:</h5>
+            <ul>
+                <li><strong>SuperAdmin:</strong> دسترسی کامل به سیستم</li>
+                <li><strong>Admin:</strong> مدیریت کاربران و محتوا</li>
+                <li><strong>Manager:</strong> مدیریت محتوا</li>
+                <li><strong>User:</strong> دسترسی عادی کاربر</li>
+            </ul>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
