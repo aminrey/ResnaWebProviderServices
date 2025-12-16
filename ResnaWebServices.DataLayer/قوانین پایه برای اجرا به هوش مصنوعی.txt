@@ -11,5 +11,3 @@
 10-قبل از کد نویسی Repositories و Interfaces و ViewModels و Entities و DTOs و  در نظر بگیر
 11-
 12-
-
-13-
