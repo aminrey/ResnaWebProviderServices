@@ -1,0 +1,203 @@
+﻿@model CustomerProfileViewModel
+@{
+    ViewData["Title"] = "جزئیات مشتری";
+    Layout = "_AdminLayout";
+}
+
+<!-- Header -->
+<div class="bg-body-light">
+    <div class="content content-full">
+        <div class="d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center">
+            <h1 class="flex-grow-1 fs-3 fw-semibold my-2 my-sm-3">جزئیات مشتری: @Model.FullName</h1>
+            <nav class="flex-shrink-0 my-2 my-sm-0 ms-sm-3" aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a asp-area="AdminArea" asp-controller="Dashboard" asp-action="Index">داشبورد</a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a asp-action="Customers">مشتریان</a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">جزئیات</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+</div>
+
+<!-- محتوای صفحه -->
+<div class="content">
+    <div class="row">
+        <!-- اطلاعات حساب کاربری -->
+        <div class="col-lg-6">
+            <div class="block block-rounded">
+                <div class="block-header block-header-default">
+                    <h3 class="block-title">
+                        <i class="fa fa-user me-1 text-muted"></i> اطلاعات حساب کاربری
+                    </h3>
+                    <div class="block-options">
+                        <a asp-action="EditCustomer" asp-route-id="@Model.UserId" class="btn btn-sm btn-alt-secondary">
+                            <i class="fa fa-pencil-alt me-1"></i> ویرایش
+                        </a>
+                    </div>
+                </div>
+                <div class="block-content">
+                    <table class="table table-borderless">
+                        <tr>
+                            <th style="width: 180px;">شناسه:</th>
+                            <td>@Model.UserId</td>
+                        </tr>
+                        <tr>
+                            <th>نام کاربری:</th>
+                            <td><span class="badge bg-secondary">@Model.Username</span></td>
+                        </tr>
+                        <tr>
+                            <th>ایمیل:</th>
+                            <td>@Model.Email</td>
+                        </tr>
+                        <tr>
+                            <th>نام:</th>
+                            <td>@Model.FirstName</td>
+                        </tr>
+                        <tr>
+                            <th>نام خانوادگی:</th>
+                            <td>@Model.LastName</td>
+                        </tr>
+                        <tr>
+                            <th>شماره تماس:</th>
+                            <td>@(Model.PhoneNumber ?? "-")</td>
+                        </tr>
+                        <tr>
+                            <th>وضعیت:</th>
+                            <td>
+                                @if (Model.Status == UserStatus.Active)
+                                {
+                                    <span class="badge bg-success">فعال</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-danger">غیرفعال</span>
+                                }
+                            </td>
+                        </tr>
+                        <tr>
+                            <th>تاریخ ثبت:</th>
+                            <td>@Model.CreatedDate.ToPersianDate()</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- اطلاعات شخصی -->
+        <div class="col-lg-6">
+            <div class="block block-rounded">
+                <div class="block-header block-header-default">
+                    <h3 class="block-title">
+                        <i class="fa fa-id-card me-1 text-muted"></i> اطلاعات شخصی
+                    </h3>
+                </div>
+                <div class="block-content">
+                    <table class="table table-borderless">
+                        <tr>
+                            <th style="width: 180px;">کد ملی:</th>
+                            <td>@(Model.NationalCode ?? "-")</td>
+                        </tr>
+                        <tr>
+                            <th>تاریخ تولد:</th>
+                            <td>@Model.BirthDatePersian</td>
+                        </tr>
+                        <tr>
+                            <th>استان:</th>
+                            <td>@(Model.Province ?? "-")</td>
+                        </tr>
+                        <tr>
+                            <th>شهر:</th>
+                            <td>@(Model.City ?? "-")</td>
+                        </tr>
+                        <tr>
+                            <th>کد پستی:</th>
+                            <td>@(Model.PostalCode ?? "-")</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- آدرس -->
+    @if (!string.IsNullOrEmpty(Model.Address))
+    {
+        <div class="block block-rounded">
+            <div class="block-header block-header-default">
+                <h3 class="block-title">
+                    <i class="fa fa-map-marker-alt me-1 text-muted"></i> آدرس
+                </h3>
+            </div>
+            <div class="block-content">
+                <p class="text-muted">@Model.Address</p>
+            </div>
+        </div>
+    }
+
+    <!-- اطلاعات شرکت -->
+    @if (!string.IsNullOrEmpty(Model.CompanyName))
+    {
+        <div class="block block-rounded">
+            <div class="block-header block-header-default">
+                <h3 class="block-title">
+                    <i class="fa fa-building me-1 text-muted"></i> اطلاعات شرکت
+                </h3>
+            </div>
+            <div class="block-content">
+                <div class="row">
+                    <div class="col-md-6">
+                        <table class="table table-borderless">
+                            <tr>
+                                <th style="width: 200px;">نام شرکت:</th>
+                                <td>@Model.CompanyName</td>
+                            </tr>
+                            <tr>
+                                <th>شماره ثبت:</th>
+                                <td>@(Model.CompanyRegistrationNumber ?? "-")</td>
+                            </tr>
+                            <tr>
+                                <th>کد اقتصادی:</th>
+                                <td>@(Model.EconomicCode ?? "-")</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- توضیحات -->
+    @if (!string.IsNullOrEmpty(Model.Notes))
+    {
+        <div class="block block-rounded">
+            <div class="block-header block-header-default">
+                <h3 class="block-title">
+                    <i class="fa fa-sticky-note me-1 text-muted"></i> توضیحات
+                </h3>
+            </div>
+            <div class="block-content">
+                <p class="text-muted">@Model.Notes</p>
+            </div>
+        </div>
+    }
+
+    <!-- عملیات -->
+    <div class="block block-rounded">
+        <div class="block-content text-center">
+            <a asp-action="EditCustomer" asp-route-id="@Model.UserId" class="btn btn-primary">
+                <i class="fa fa-pencil-alt me-1"></i> ویرایش اطلاعات
+            </a>
+            <a asp-action="UserLogs" asp-route-id="@Model.UserId" class="btn btn-info">
+                <i class="fa fa-history me-1"></i> گزارش فعالیت‌ها
+            </a>
+            <a asp-action="Customers" class="btn btn-secondary">
+                <i class="fa fa-arrow-right me-1"></i> بازگشت به لیست
+            </a>
+        </div>
+    </div>
+</div>

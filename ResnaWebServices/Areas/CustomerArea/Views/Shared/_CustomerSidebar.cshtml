@@ -1,0 +1,81 @@
+﻿@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+}
+
+<!-- Sidebar -->
+<nav aria-label="Main Navigation" id="sidebar">
+    <!-- Side Header -->
+    <div class="bg-header-dark">
+        <div class="content-header bg-white-5">
+            <a asp-area="CustomerArea" asp-controller="Dashboard" asp-action="Index" class="fw-semibold text-white tracking-wide">
+                <span class="smini-visible">
+                    ر<span class="opacity-75">س</span>
+                </span>
+                <span class="smini-hidden">
+                    پنل<span class="opacity-75">مشتری</span>
+                </span>
+            </a>
+            <div>
+                <button class="btn btn-sm btn-alt-secondary d-lg-none" data-action="sidebar_close" data-toggle="layout" type="button">
+                    <i class="fa fa-times-circle"></i>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar Scrolling -->
+    <div class="js-sidebar-scroll">
+        <div class="content-side">
+            <ul class="nav-main">
+
+                <!-- داشبورد -->
+                <li class="nav-main-heading">منوی اصلی</li>
+                <li class="nav-main-item @(IsMenuItemActive(currentController, currentAction, "Dashboard", "Index") ? "active" : "")">
+                    <a class="nav-main-link @(IsMenuItemActive(currentController, currentAction, "Dashboard", "Index") ? "active" : "")" asp-area="CustomerArea" asp-controller="Dashboard" asp-action="Index">
+                        <i class="nav-main-link-icon fa fa-tachometer-alt text-primary"></i>
+                        <span class="nav-main-link-name fw-semibold">داشبورد</span>
+                    </a>
+                </li>
+
+                <!-- پروفایل -->
+                <li class="nav-main-heading">حساب کاربری</li>
+                <li class="nav-main-item @(currentController == "Profile" ? "open" : "")">
+                    <a class="nav-main-link nav-main-link-submenu" data-toggle="submenu" aria-haspopup="true" aria-expanded="@(currentController == "Profile" ? "true" : "false")" href="#">
+                        <i class="nav-main-link-icon fa fa-user text-info"></i>
+                        <span class="nav-main-link-name">پروفایل من</span>
+                    </a>
+                    <ul class="nav-main-submenu">
+                        <li class="nav-main-item">
+                            <a class="nav-main-link @(IsMenuItemActive(currentController, currentAction, "Profile", "Index") ? "active" : "")" asp-area="CustomerArea" asp-controller="Profile" asp-action="Index">
+                                <span class="nav-main-link-name">مشاهده پروفایل</span>
+                            </a>
+                        </li>
+                        <li class="nav-main-item">
+                            <a class="nav-main-link @(IsMenuItemActive(currentController, currentAction, "Profile", "Edit") ? "active" : "")" asp-area="CustomerArea" asp-controller="Profile" asp-action="Edit">
+                                <span class="nav-main-link-name">ویرایش اطلاعات</span>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+                <!-- خروج -->
+                <li class="nav-main-heading">خروج</li>
+                <li class="nav-main-item">
+                    <a class="nav-main-link logout-link" asp-page="/Logout">
+                        <i class="nav-main-link-icon fa fa-sign-out-alt text-danger"></i>
+                        <span class="nav-main-link-name">خروج از سیستم</span>
+                    </a>
+                </li>
+
+            </ul>
+        </div>
+    </div>
+</nav>
+
+@functions {
+    public bool IsMenuItemActive(string? currentController, string? currentAction, string targetController, string targetAction)
+    {
+        return currentController == targetController && currentAction == targetAction;
+    }
+}

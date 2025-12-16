@@ -1,0 +1,163 @@
+﻿@model List<RoleViewModel>
+@{
+    ViewData["Title"] = "مدیریت نقش‌ها";
+    Layout = "_AdminLayout";
+}
+
+<!-- Header -->
+<div class="bg-body-light">
+    <div class="content content-full">
+        <div class="d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center">
+            <h1 class="flex-grow-1 fs-3 fw-semibold my-2 my-sm-3">مدیریت نقش‌ها</h1>
+            <nav class="flex-shrink-0 my-2 my-sm-0 ms-sm-3" aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a asp-area="AdminArea" asp-controller="Dashboard" asp-action="Index">داشبورد</a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">نقش‌ها</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+</div>
+
+<!-- محتوای صفحه -->
+<div class="content">
+    <!-- آمار سریع -->
+    <div class="row">
+        <div class="col-md-4">
+            <a class="block block-rounded block-link-shadow text-center" href="javascript:void(0)">
+                <div class="block-content block-content-full">
+                    <div class="fs-2 fw-bold text-warning">@Model.Count</div>
+                    <div class="fs-sm fw-semibold text-muted text-uppercase">کل نقش‌ها</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a class="block block-rounded block-link-shadow text-center" href="javascript:void(0)">
+                <div class="block-content block-content-full">
+                    <div class="fs-2 fw-bold text-info">@Model.Count(r => r.IsSystemRole)</div>
+                    <div class="fs-sm fw-semibold text-muted text-uppercase">سیستمی</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a class="block block-rounded block-link-shadow text-center" href="javascript:void(0)">
+                <div class="block-content block-content-full">
+                    <div class="fs-2 fw-bold text-primary">@Model.Sum(r => r.UsersCount)</div>
+                    <div class="fs-sm fw-semibold text-muted text-uppercase">کل کاربران</div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- جدول نقش‌ها -->
+    <div class="block block-rounded">
+        <div class="block-header block-header-default">
+            <h3 class="block-title">
+                <i class="fa fa-user-tag me-1 text-muted"></i> لیست نقش‌ها
+            </h3>
+            <div class="block-options">
+                <a asp-action="Create" class="btn btn-sm btn-alt-primary">
+                    <i class="fa fa-plus me-1"></i> افزودن نقش
+                </a>
+            </div>
+        </div>
+        <div class="block-content block-content-full">
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="fa fa-check-circle me-1"></i> @TempData["SuccessMessage"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="fa fa-exclamation-triangle me-1"></i> @TempData["ErrorMessage"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            @if (Model.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped table-vcenter">
+                        <thead>
+                            <tr>
+                                <th style="width: 80px;">شناسه</th>
+                                <th>نام نقش</th>
+                                <th>نام نمایشی</th>
+                                <th>توضیحات</th>
+                                <th>نوع</th>
+                                <th>تعداد کاربران</th>
+                                <th>تاریخ ایجاد</th>
+                                <th style="width: 150px;">عملیات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var role in Model)
+                            {
+                                <tr>
+                                    <td class="text-center fw-bold">@role.Id</td>
+                                    <td>
+                                        <span class="badge bg-secondary">@role.Name</span>
+                                    </td>
+                                    <td>
+                                        <span class="fw-semibold">@role.DisplayName</span>
+                                    </td>
+                                    <td>
+                                        <small class="text-muted">@role.Description</small>
+                                    </td>
+                                    <td class="text-center">
+                                        @if (role.IsSystemRole)
+                                        {
+                                            <span class="badge bg-info">سیستمی</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-success">سفارشی</span>
+                                        }
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge bg-primary">@role.UsersCount</span>
+                                    </td>
+                                    <td>
+                                        <small class="text-muted">@role.CreatedDate.ToPersianDate()</small>
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="btn-group" role="group">
+                                            @if (!role.IsSystemRole)
+                                            {
+                                                <a asp-action="Edit" asp-route-id="@role.Id" class="btn btn-sm btn-alt-secondary" data-bs-toggle="tooltip" title="ویرایش">
+                                                    <i class="fa fa-pencil-alt"></i>
+                                                </a>
+                                                <a asp-action="Delete" asp-route-id="@role.Id" class="btn btn-sm btn-alt-danger" data-bs-toggle="tooltip" title="حذف" onclick="return confirm('آیا از حذف این نقش اطمینان دارید؟')">
+                                                    <i class="fa fa-trash"></i>
+                                                </a>
+                                            }
+                                            else
+                                            {
+                                                <button class="btn btn-sm btn-secondary" disabled data-bs-toggle="tooltip" title="نقش سیستمی قابل ویرایش نیست">
+                                                    <i class="fa fa-lock"></i>
+                                                </button>
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-info text-center">
+                    <i class="fa fa-info-circle me-1"></i>
+                    هیچ نقشی یافت نشد
+                </div>
+            }
+        </div>
+    </div>
+</div>

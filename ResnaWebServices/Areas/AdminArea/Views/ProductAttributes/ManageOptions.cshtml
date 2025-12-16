@@ -1,0 +1,319 @@
+﻿@model List<AttributeOptionViewModel>
+@{
+    ViewData["Title"] = "مدیریت گزینه‌های ویژگی";
+    Layout = "_AdminLayout";
+    var attributeId = (int)ViewBag.AttributeId;
+    var attributeName = (string)ViewBag.AttributeName;
+    var attributeType = (ProductAttributeType)ViewBag.AttributeType;
+}
+
+<!-- Header -->
+<div class="bg-body-light">
+    <div class="content content-full">
+        <div class="d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center">
+            <h1 class="flex-grow-1 fs-3 fw-semibold my-2 my-sm-3">مدیریت گزینه‌های ویژگی</h1>
+            <nav class="flex-shrink-0 my-2 my-sm-0 ms-sm-3" aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a asp-area="AdminArea" asp-controller="Dashboard" asp-action="Index">داشبورد</a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a asp-action="Index">ویژگی‌ها</a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">مدیریت گزینه‌ها</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+</div>
+
+<!-- محتوای صفحه -->
+<div class="content">
+    <!-- اطلاعات ویژگی -->
+    <div class="block block-rounded">
+        <div class="block-content bg-info-dark text-white">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h4 class="mb-1">
+                        <i class="fa fa-tag me-2"></i> @attributeName
+                    </h4>
+                    <p class="mb-0 opacity-75">
+                        <i class="fa fa-info-circle me-1"></i> نوع: @attributeType
+                    </p>
+                </div>
+                <div>
+                    <a asp-action="Details" asp-route-id="@attributeId" class="btn btn-light">
+                        <i class="fa fa-eye me-1"></i> مشاهده ویژگی
+                    </a>
+                    <a asp-action="Index" class="btn btn-alt-light">
+                        <i class="fa fa-arrow-right me-1"></i> بازگشت
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fa fa-check-circle me-1"></i> @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fa fa-exclamation-circle me-1"></i> @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (attributeType == ProductAttributeType.Text || attributeType == ProductAttributeType.Number)
+    {
+        <div class="alert alert-warning">
+            <i class="fa fa-info-circle me-1"></i>
+            <strong>توجه:</strong> این ویژگی از نوع @attributeType است و نیازی به گزینه ندارد. کاربران مقدار را مستقیماً وارد می‌کنند.
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            <!-- فرم افزودن گزینه -->
+            <div class="col-lg-5">
+                <div class="block block-rounded">
+                    <div class="block-header block-header-default">
+                        <h3 class="block-title">
+                            <i class="fa fa-plus me-1 text-success"></i> افزودن گزینه جدید
+                        </h3>
+                    </div>
+                    <div class="block-content">
+                        <form method="post" asp-action="CreateOption" asp-route-attributeId="@attributeId">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="AttributeId" value="@attributeId" />
+
+                            <div class="mb-3">
+                                <label class="form-label">مقدار فارسی <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" name="Value" placeholder="مثال: 2 گیگابایت" required />
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">مقدار انگلیسی <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control" name="ValueEn" placeholder="Example: 2 GB" required />
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">ترتیب نمایش</label>
+                                <input type="number" class="form-control" name="DisplayOrder" value="0" min="0" />
+                            </div>
+
+                            <div class="mb-3">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" name="IsActive" id="newIsActive" checked />
+                                    <label class="form-check-label" for="newIsActive">
+                                        <strong>فعال</strong>
+                                    </label>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="btn btn-success w-100">
+                                <i class="fa fa-check me-1"></i> افزودن گزینه
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- لیست گزینه‌ها -->
+            <div class="col-lg-7">
+                <div class="block block-rounded">
+                    <div class="block-header block-header-default">
+                        <h3 class="block-title">
+                            <i class="fa fa-list me-1 text-muted"></i> گزینه‌های موجود
+                        </h3>
+                        <div class="block-options">
+                            <span class="badge bg-primary">@Model.Count گزینه</span>
+                        </div>
+                    </div>
+                    <div class="block-content">
+                        @if (Model.Any())
+                        {
+                            <div class="alert alert-info">
+                                <i class="fa fa-info-circle me-1"></i>
+                                می‌توانید با کشیدن و رها کردن، ترتیب نمایش گزینه‌ها را تغییر دهید.
+                            </div>
+
+                            <div id="sortableOptions" class="list-group">
+                                @foreach (var option in Model.OrderBy(o => o.DisplayOrder))
+                                {
+                                    <div class="list-group-item" data-id="@option.Id">
+                                        <div class="d-flex align-items-center">
+                                            <div class="drag-handle me-3" style="cursor: move;">
+                                                <i class="fa fa-grip-vertical text-muted"></i>
+                                            </div>
+                                            <div class="flex-grow-1">
+                                                <div>
+                                                    <strong>@option.Value</strong>
+                                                    <small class="text-muted">(@option.ValueEn)</small>
+                                                </div>
+                                                <div>
+                                                    @if (option.IsActive)
+                                                    {
+                                                        <span class="badge bg-success">فعال</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="badge bg-danger">غیرفعال</span>
+                                                    }
+                                                    <span class="badge bg-info">ترتیب: @option.DisplayOrder</span>
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <button type="button" class="btn btn-sm btn-alt-primary me-1" onclick="editOption(@option.Id, '@option.Value', '@option.ValueEn', @option.DisplayOrder.ToString(), @option.IsActive.ToString().ToLower())">
+                                                    <i class="fa fa-pencil-alt"></i>
+                                                </button>
+                                                <button type="button" class="btn btn-sm btn-alt-danger" onclick="deleteOption(@option.Id)">
+                                                    <i class="fa fa-trash"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="alert alert-warning text-center">
+                                <i class="fa fa-exclamation-triangle me-1"></i>
+                                هیچ گزینه‌ای تعریف نشده است. از فرم سمت چپ یک گزینه اضافه کنید.
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<!-- Modal ویرایش -->
+<div class="modal fade" id="editModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="post" asp-action="EditOption" asp-route-attributeId="@attributeId">
+                @Html.AntiForgeryToken()
+                <div class="modal-header">
+                    <h5 class="modal-title">ویرایش گزینه</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" name="Id" id="editId" />
+                    <input type="hidden" name="AttributeId" value="@attributeId" />
+
+                    <div class="mb-3">
+                        <label class="form-label">مقدار فارسی</label>
+                        <input type="text" class="form-control" name="Value" id="editValue" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">مقدار انگلیسی</label>
+                        <input type="text" class="form-control" name="ValueEn" id="editValueEn" required />
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">ترتیب نمایش</label>
+                        <input type="number" class="form-control" name="DisplayOrder" id="editDisplayOrder" min="0" />
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" name="IsActive" id="editIsActive" />
+                            <label class="form-check-label" for="editIsActive">فعال</label>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">انصراف</button>
+                    <button type="submit" class="btn btn-primary">ذخیره تغییرات</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+    <script>
+        // Sortable
+        document.addEventListener('DOMContentLoaded', function() {
+            var el = document.getElementById('sortableOptions');
+            if (el) {
+                Sortable.create(el, {
+                    handle: '.drag-handle',
+                    animation: 150,
+                    onEnd: function() {
+                        updateDisplayOrder();
+                    }
+                });
+            }
+        });
+
+        function updateDisplayOrder() {
+            var items = [];
+            $('#sortableOptions .list-group-item').each(function(index) {
+                items.push({
+                    Id: parseInt($(this).data('id')),
+                    DisplayOrder: index + 1
+                });
+            });
+
+            $.ajax({
+                url: '@Url.Action("UpdateOptionDisplayOrder", "ProductAttributes", new { area = "AdminArea" })',
+                type: 'POST',
+                contentType: 'application/json',
+                data: JSON.stringify(items),
+                success: function(response) {
+                    if (response.success) {
+                        console.log('ترتیب نمایش به‌روزرسانی شد');
+                    }
+                },
+                error: function() {
+                    alert('خطا در به‌روزرسانی ترتیب');
+                }
+            });
+        }
+
+        function editOption(id, value, valueEn, displayOrder, isActive) {
+            $('#editId').val(id);
+            $('#editValue').val(value);
+            $('#editValueEn').val(valueEn);
+            $('#editDisplayOrder').val(displayOrder);
+            $('#editIsActive').prop('checked', isActive);
+            
+            var modal = new bootstrap.Modal(document.getElementById('editModal'));
+            modal.show();
+        }
+
+        function deleteOption(id) {
+            if (confirm('آیا از حذف این گزینه اطمینان دارید؟')) {
+                $.ajax({
+                    url: '@Url.Action("DeleteOption", "ProductAttributes", new { area = "AdminArea" })',
+                    type: 'POST',
+                    data: {
+                        id: id,
+                        attributeId: @attributeId
+                    },
+                    success: function(response) {
+                        if (response.success) {
+                            location.reload();
+                        } else {
+                            alert(response.message);
+                        }
+                    },
+                    error: function() {
+                        alert('خطا در حذف گزینه');
+                    }
+                });
+            }
+        }
+    </script>
+}

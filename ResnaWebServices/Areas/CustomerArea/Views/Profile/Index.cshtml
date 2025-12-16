@@ -1,0 +1,124 @@
+﻿@model CustomerProfileViewModel
+@{
+    ViewData["Title"] = "پروفایل من";
+    Layout = "_CustomerLayout";
+}
+
+<!-- Header -->
+<div class="bg-body-light">
+    <div class="content content-full">
+        <div class="d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center">
+            <h1 class="flex-grow-1 fs-3 fw-semibold my-2 my-sm-3">پروفایل من</h1>
+            <nav class="flex-shrink-0 my-2 my-sm-0 ms-sm-3" aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a asp-action="Index" asp-controller="Dashboard">داشبورد</a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">پروفایل</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+</div>
+
+<!-- محتوای صفحه -->
+<div class="content">
+    <div class="block block-rounded">
+        <div class="block-header block-header-default">
+            <h3 class="block-title">
+                <i class="fa fa-user me-1 text-muted"></i> اطلاعات حساب کاربری
+            </h3>
+            <div class="block-options">
+                <a asp-action="Edit" class="btn btn-sm btn-alt-primary">
+                    <i class="fa fa-pencil-alt me-1"></i> ویرایش اطلاعات
+                </a>
+            </div>
+        </div>
+        <div class="block-content">
+            <div class="row">
+                <div class="col-md-6">
+                    <table class="table table-borderless">
+                        <tr>
+                            <th style="width: 200px;">نام کاربری:</th>
+                            <td>@Model.Username</td>
+                        </tr>
+                        <tr>
+                            <th>ایمیل:</th>
+                            <td>@Model.Email</td>
+                        </tr>
+                        <tr>
+                            <th>نام:</th>
+                            <td>@Model.FirstName</td>
+                        </tr>
+                        <tr>
+                            <th>نام خانوادگی:</th>
+                            <td>@Model.LastName</td>
+                        </tr>
+                        <tr>
+                            <th>شماره تماس:</th>
+                            <td>@(Model.PhoneNumber ?? "-")</td>
+                        </tr>
+                    </table>
+                </div>
+                <div class="col-md-6">
+                    <table class="table table-borderless">
+                        <tr>
+                            <th style="width: 200px;">کد ملی:</th>
+                            <td>@(Model.NationalCode ?? "-")</td>
+                        </tr>
+                        <tr>
+                            <th>تاریخ تولد:</th>
+                            <td>@Model.BirthDatePersian</td>
+                        </tr>
+                        <tr>
+                            <th>شهر:</th>
+                            <td>@(Model.City ?? "-")</td>
+                        </tr>
+                        <tr>
+                            <th>استان:</th>
+                            <td>@(Model.Province ?? "-")</td>
+                        </tr>
+                        <tr>
+                            <th>کد پستی:</th>
+                            <td>@(Model.PostalCode ?? "-")</td>
+                        </tr>
+                    </table>
+                </div>
+            </div>
+
+            @if (!string.IsNullOrEmpty(Model.Address))
+            {
+                <div class="row mt-3">
+                    <div class="col-12">
+                        <h5>آدرس:</h5>
+                        <p class="text-muted">@Model.Address</p>
+                    </div>
+                </div>
+            }
+
+            @if (!string.IsNullOrEmpty(Model.CompanyName))
+            {
+                <hr />
+                <h5>اطلاعات شرکت:</h5>
+                <div class="row">
+                    <div class="col-md-6">
+                        <table class="table table-borderless">
+                            <tr>
+                                <th style="width: 200px;">نام شرکت:</th>
+                                <td>@Model.CompanyName</td>
+                            </tr>
+                            <tr>
+                                <th>شماره ثبت:</th>
+                                <td>@(Model.CompanyRegistrationNumber ?? "-")</td>
+                            </tr>
+                            <tr>
+                                <th>کد اقتصادی:</th>
+                                <td>@(Model.EconomicCode ?? "-")</td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>

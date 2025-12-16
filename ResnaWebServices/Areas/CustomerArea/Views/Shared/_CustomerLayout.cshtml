@@ -1,0 +1,92 @@
+﻿@{
+    var errors = ViewData.ModelState.Values.SelectMany(v => v.Errors);
+}
+
+<!DOCTYPE html>
+<html dir="rtl" lang="fa">
+
+<head>
+    <meta charset="utf-8" />
+    <meta content="width=device-width,initial-scale=1.0" name="viewport" />
+
+    <title>پنل مشتری - رسناسرویس</title>
+
+    <meta content="پنل مشتری رسناسرویس" name="description" />
+    <meta content="ResnaServices" name="author" />
+    <meta content="noindex, nofollow" name="robots" />
+
+    <!-- Icons -->
+    <link href="/assets/media/favicons/favicon.png" rel="shortcut icon" />
+    <link href="/assets/media/favicons/favicon-192x192.png" rel="icon" sizes="192x192" type="image/png" />
+    <link href="/assets/media/favicons/apple-touch-icon-180x180.png" rel="apple-touch-icon" sizes="180x180" />
+
+    <!-- Stylesheets -->
+    <link href="/assets/js/plugins/datatables-bs5/css/dataTables.bootstrap5.min.css" rel="stylesheet" />
+    <link href="/assets/js/plugins/datatables-buttons-bs5/css/buttons.bootstrap5.min.css" rel="stylesheet" />
+    <link href="/assets/js/plugins/datatables-responsive-bs5/css/responsive.bootstrap5.min.css" rel="stylesheet" />
+    <link href="/assets/js/plugins/bootstrap-datepicker/css/bootstrap-datepicker3.min.css" rel="stylesheet" />
+    <link href="/assets/js/plugins/select2/css/select2.min.css" rel="stylesheet" />
+    <link href="/assets/js/plugins/flatpickr/flatpickr.min.css" rel="stylesheet" />
+    <link href="/assets/css/dashmix.min.css" id="css-main" rel="stylesheet" />
+    <link href="~/assets/js/plugins/sweetalert2/sweetalert2.min.css" rel="stylesheet" />
+    <link rel="stylesheet" id="css-theme" href="/assets/css/themes/xplay.min.css">
+    <link href="/assets/css/custom-fonts.css" rel="stylesheet" />
+    <link href="/assets/css/CustomStyle.css" rel="stylesheet" />
+
+    @RenderSection("styles", required: false)
+</head>
+
+<body>
+    <div class="rtl-support sidebar-o sidebar-dark enable-page-overlay side-scroll page-header-fixed main-content-narrow" id="page-container">
+
+        <!-- Sidebar -->
+        <partial name="_CustomerSidebar" />
+
+        <!-- Header -->
+        <partial name="_CustomerHeader" />
+
+        <!-- Main Container -->
+        <main id="main-container">
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="content">
+                    <div class="alert alert-success alert-dismissible fade show" role="alert">
+                        <i class="fa fa-check-circle me-1"></i> @TempData["SuccessMessage"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                </div>
+            }
+
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="content">
+                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                        <i class="fa fa-exclamation-triangle me-1"></i> @TempData["ErrorMessage"]
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                </div>
+            }
+
+            @RenderBody()
+        </main>
+
+        <!-- Footer -->
+        <partial name="_CustomerFooter" />
+    </div>
+
+    <!-- Scripts -->
+    <script src="/assets/js/dashmix.app.min.js"></script>
+    <script src="/assets/js/lib/jquery.min.js"></script>
+    <script src="/assets/js/plugins/bootstrap-datepicker/js/bootstrap-datepicker.min.js"></script>
+    <script src="/assets/js/plugins/select2/js/select2.full.min.js"></script>
+    <script src="/assets/js/plugins/jquery-validation/jquery.validate.min.js"></script>
+    <script src="/assets/js/plugins/jquery-validation/additional-methods.min.js"></script>
+    <script src="/assets/js/plugins/sweetalert2/sweetalert2.min.js"></script>
+    <script src="/assets/js/plugins/datatables/dataTables.min.js"></script>
+    <script src="/assets/js/plugins/datatables-bs5/js/dataTables.bootstrap5.min.js"></script>
+    <script src="/assets/js/plugins/datatables-responsive/js/dataTables.responsive.min.js"></script>
+    <script src="/assets/js/plugins/datatables-responsive-bs5/js/responsive.bootstrap5.min.js"></script>
+
+    @RenderSection("scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,118 @@
+﻿@model AssignRoleDto
+@{
+    ViewData["Title"] = "تخصیص نقش";
+    Layout = "_AdminLayout";
+}
+
+<!-- Header -->
+<div class="bg-body-light">
+    <div class="content content-full">
+        <div class="d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center">
+            <h1 class="flex-grow-1 fs-3 fw-semibold my-2 my-sm-3">تخصیص نقش به کاربر: <span class="text-primary">@ViewBag.UserName</span></h1>
+            <nav class="flex-shrink-0 my-2 my-sm-0 ms-sm-3" aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a asp-area="AdminArea" asp-controller="Dashboard" asp-action="Index">داشبورد</a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a asp-action="Index">کاربران</a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">تخصیص نقش</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+</div>
+
+<!-- محتوای صفحه -->
+<div class="content">
+    <div class="block block-rounded">
+        <div class="block-header block-header-default">
+            <h3 class="block-title">
+                <i class="fa fa-user-tag me-1 text-muted"></i> انتخاب نقش‌ها
+            </h3>
+            <div class="block-options">
+                <a asp-action="Index" class="btn btn-sm btn-alt-secondary">
+                    <i class="fa fa-arrow-right me-1"></i> بازگشت
+                </a>
+            </div>
+        </div>
+        <div class="block-content block-content-full">
+            <form method="post" asp-action="AssignRole">
+                @Html.AntiForgeryToken()
+                <input type="hidden" asp-for="UserId" />
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                <div class="alert alert-info">
+                    <i class="fa fa-info-circle me-1"></i>
+                    <strong>راهنما:</strong> نقش‌های مورد نظر را برای کاربر <strong>@ViewBag.UserName</strong> انتخاب کنید.
+                </div>
+
+                <div class="row">
+                    @{
+                        var availableRoles = ViewBag.AvailableRoles as List<RoleViewModel>;
+                        var userRoleIds = ViewBag.UserRoleIds as List<int>;
+                    }
+                    @foreach (var role in availableRoles)
+                    {
+                        var isChecked = userRoleIds.Contains(role.Id);
+                        <div class="col-md-6 col-lg-4">
+                            <div class="block block-rounded @(isChecked ? "block-mode-loading-oneui" : "")">
+                                <div class="block-content block-content-full">
+                                    <div class="form-check form-switch">
+                                        <input class="form-check-input" 
+                                               type="checkbox" 
+                                               name="RoleIds" 
+                                               value="@role.Id" 
+                                               id="role_@role.Id"
+                                               @(isChecked ? "checked" : "") />
+                                        <label class="form-check-label fw-semibold" for="role_@role.Id">
+                                            @role.DisplayName
+                                        </label>
+                                    </div>
+                                    <div class="mt-2">
+                                        <span class="badge bg-secondary">@role.Name</span>
+                                        @if (role.IsSystemRole)
+                                        {
+                                            <span class="badge bg-info">سیستمی</span>
+                                        }
+                                    </div>
+                                    @if (!string.IsNullOrEmpty(role.Description))
+                                    {
+                                        <p class="text-muted fs-sm mt-2 mb-0">@role.Description</p>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+
+                <div class="text-center mt-4">
+                    <button type="submit" class="btn btn-primary btn-lg">
+                        <i class="fa fa-check me-1"></i> ذخیره نقش‌ها
+                    </button>
+                    <a asp-action="Index" class="btn btn-secondary btn-lg">
+                        <i class="fa fa-times me-1"></i> انصراف
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // افکت بصری برای انتخاب نقش
+        document.querySelectorAll('input[type="checkbox"]').forEach(checkbox => {
+            checkbox.addEventListener('change', function() {
+                const block = this.closest('.block');
+                if (this.checked) {
+                    block.classList.add('block-mode-loading-oneui');
+                } else {
+                    block.classList.remove('block-mode-loading-oneui');
+                }
+            });
+        });
+    </script>
+}

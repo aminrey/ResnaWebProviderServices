@@ -1,0 +1,239 @@
+﻿@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString();
+    var currentAction = ViewContext.RouteData.Values["action"]?.ToString();
+    var isAdmin = User.IsInRole("Admin");
+}
+
+<!-- Sidebar -->
+<nav aria-label="Main Navigation" id="sidebar">
+    <!-- Side Header -->
+    <div class="bg-header-dark">
+        <div class="content-header bg-white-5">
+            <!-- Logo -->
+            <a asp-area="AdminArea" asp-controller="Dashboard" asp-action="Index" class="fw-semibold text-white tracking-wide">
+                <span class="smini-visible">
+                    ر<span class="opacity-75">س</span>
+                </span>
+                <span class="smini-hidden">
+                    رسنا<span class="opacity-75">سرویس</span>
+                </span>
+            </a>
+            <!-- END Logo -->
+            <!-- Options -->
+            <div>
+                <button class="btn btn-sm btn-alt-secondary" data-class="fa-toggle-off fa-toggle-on" data-target="#sidebar-style-toggler" data-toggle="class-toggle" onclick="Dashmix.layout('sidebar_style_toggle');Dashmix.layout('header_style_toggle');" type="button" title="تغییر حالت نوار کناری">
+                    <i class="fa fa-toggle-off" id="sidebar-style-toggler"></i>
+                </button>
+                <button class="btn btn-sm btn-alt-secondary" data-class="far fa" data-target="#dark-mode-toggler" data-toggle="class-toggle" onclick="Dashmix.layout('dark_mode_toggle');" type="button" title="حالت تاریک">
+                    <i class="far fa-moon" id="dark-mode-toggler"></i>
+                </button>
+                <button class="btn btn-sm btn-alt-secondary d-lg-none" data-action="sidebar_close" data-toggle="layout" type="button" title="بستن نوار کناری">
+                    <i class="fa fa-times-circle"></i>
+                </button>
+            </div>
+            <!-- END Options -->
+        </div>
+    </div>
+    <!-- END Side Header -->
+    
+    <!-- Sidebar Scrolling -->
+    <div class="js-sidebar-scroll">
+        <!-- Side Navigation -->
+        <div class="content-side">
+            <ul class="nav-main">
+
+                <!-- ============== 📊 DASHBOARD SECTION ============== -->
+                <li class="nav-main-heading">داشبورد</li>
+                <li class="nav-main-item @(IsMenuItemActive(currentController, currentAction, "Dashboard", "Index") ? "active" : "")">
+                    <a class="nav-main-link @(IsMenuItemActive(currentController, currentAction, "Dashboard", "Index") ? "active" : "")" asp-area="AdminArea" asp-controller="Dashboard" asp-action="Index">
+                        <i class="nav-main-link-icon fa fa-tachometer-alt text-primary"></i>
+                        <span class="nav-main-link-name fw-semibold">داشبورد</span>
+                    </a>
+                </li>
+
+                <!-- ============== 👥 USER MANAGEMENT SECTION ============== -->
+                <li class="nav-main-heading">مدیریت کاربران</li>
+                
+                <li class="nav-main-item @(currentController == "Users" ? "open" : "")">
+                    <a class="nav-main-link nav-main-link-submenu" data-toggle="submenu" aria-haspopup="true" aria-expanded="@(currentController == "Users" ? "true" : "false")" href="#">
+                        <i class="nav-main-link-icon fa fa-users text-info"></i>
+                        <span class="nav-main-link-name">مدیریت کاربران</span>
+                    </a>
+                    <ul class="nav-main-submenu">
+                        <li class="nav-main-item">
+                            <a class="nav-main-link @(IsMenuItemActive(currentController, currentAction, "Users", "Index") ? "active" : "")" asp-area="AdminArea" asp-controller="Users" asp-action="Index">
+                                <span class="nav-main-link-name">کاربران سیستم</span>
+                            </a>
+                        </li>
+                        <li class="nav-main-item">
+                            <a class="nav-main-link @(IsMenuItemActive(currentController, currentAction, "Users", "Customers") ? "active" : "")" asp-area="AdminArea" asp-controller="Users" asp-action="Customers">
+                                <span class="nav-main-link-name">مشتریان</span>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+                <!-- ============== 🏷️ ROLE MANAGEMENT SECTION ============== -->
+                <li class="nav-main-heading">مدیریت نقش‌ها</li>
+                
+                <li class="nav-main-item @(IsMenuItemActive(currentController, currentAction, "Roles", "Index") ? "active" : "")">
+                    <a class="nav-main-link @(IsMenuItemActive(currentController, currentAction, "Roles", "Index") ? "active" : "")" asp-area="AdminArea" asp-controller="Roles" asp-action="Index">
+                        <i class="nav-main-link-icon fa fa-user-tag text-warning"></i>
+                        <span class="nav-main-link-name">لیست نقش‌ها</span>
+                    </a>
+                </li>
+
+                <!-- ============== 📋 AUDIT LOGS SECTION ============== -->
+                @if (User.IsInRole("SuperAdmin"))
+                {
+                    <li class="nav-main-heading">گزارشات سیستم</li>
+                    
+                    <li class="nav-main-item @(currentController == "AuditLogs" ? "open" : "")">
+                        <a class="nav-main-link nav-main-link-submenu" data-toggle="submenu" aria-haspopup="true" aria-expanded="@(currentController == "AuditLogs" ? "true" : "false")" href="#">
+                            <i class="nav-main-link-icon fa fa-history text-success"></i>
+                            <span class="nav-main-link-name">گزارشات و لاگ‌ها</span>
+                        </a>
+                        <ul class="nav-main-submenu">
+                            <li class="nav-main-item">
+                                <a class="nav-main-link @(IsMenuItemActive(currentController, currentAction, "AuditLogs", "Index") ? "active" : "")" asp-area="AdminArea" asp-controller="AuditLogs" asp-action="Index">
+                                    <span class="nav-main-link-name">تمام گزارشات</span>
+                                </a>
+                            </li>
+                            <li class="nav-main-item">
+                                <a class="nav-main-link @(IsMenuItemActive(currentController, currentAction, "AuditLogs", "Errors") ? "active" : "")" asp-area="AdminArea" asp-controller="AuditLogs" asp-action="Errors">
+                                    <span class="nav-main-link-name">خطاها</span>
+                                </a>
+                            </li>
+                            <li class="nav-main-item">
+                                <a class="nav-main-link @(IsMenuItemActive(currentController, currentAction, "AuditLogs", "DeleteOld") ? "active" : "")" asp-area="AdminArea" asp-controller="AuditLogs" asp-action="DeleteOld">
+                                    <span class="nav-main-link-name">حذف لاگ‌های قدیمی</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                }
+
+                <!-- ============== 📦 PRODUCT MANAGEMENT SECTION ============== -->
+                <li class="nav-main-heading">مدیریت محصولات</li>
+                
+                <!-- محصولات پایه -->
+                <li class="nav-main-item @(currentController == "Products" ? "open" : "")">
+                    <a class="nav-main-link nav-main-link-submenu" data-toggle="submenu" aria-haspopup="true" aria-expanded="@(currentController == "Products" ? "true" : "false")" href="#">
+                        <i class="nav-main-link-icon fa fa-box text-primary"></i>
+                        <span class="nav-main-link-name">محصولات</span>
+                    </a>
+                    <ul class="nav-main-submenu">
+                        <li class="nav-main-item">
+                            <a class="nav-main-link @(IsMenuItemActive(currentController, currentAction, "Products", "Index") ? "active" : "")" asp-area="AdminArea" asp-controller="Products" asp-action="Index">
+                                <span class="nav-main-link-name">لیست محصولات</span>
+                            </a>
+                        </li>
+                        <li class="nav-main-item">
+                            <a class="nav-main-link @(IsMenuItemActive(currentController, currentAction, "Products", "Create") ? "active" : "")" asp-area="AdminArea" asp-controller="Products" asp-action="Create">
+                                <span class="nav-main-link-name">افزودن محصول</span>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+                <!-- آیتم‌های محصول -->
+                <li class="nav-main-item @(currentController == "ProductItems" ? "open" : "")">
+                    <a class="nav-main-link nav-main-link-submenu" data-toggle="submenu" aria-haspopup="true" aria-expanded="@(currentController == "ProductItems" ? "true" : "false")" href="#">
+                        <i class="nav-main-link-icon fa fa-list text-info"></i>
+                        <span class="nav-main-link-name">آیتم‌های محصول</span>
+                    </a>
+                    <ul class="nav-main-submenu">
+                        <li class="nav-main-item">
+                            <a class="nav-main-link @(IsMenuItemActive(currentController, currentAction, "ProductItems", "Index") ? "active" : "")" asp-area="AdminArea" asp-controller="ProductItems" asp-action="Index">
+                                <span class="nav-main-link-name">لیست آیتم‌ها</span>
+                            </a>
+                        </li>
+                        <li class="nav-main-item">
+                            <a class="nav-main-link @(IsMenuItemActive(currentController, currentAction, "ProductItems", "Create") ? "active" : "")" asp-area="AdminArea" asp-controller="ProductItems" asp-action="Create">
+                                <span class="nav-main-link-name">افزودن آیتم</span>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+                <!-- ویژگی‌های محصول -->
+                <li class="nav-main-item @(currentController == "ProductAttributes" ? "open" : "")">
+                    <a class="nav-main-link nav-main-link-submenu" data-toggle="submenu" aria-haspopup="true" aria-expanded="@(currentController == "ProductAttributes" ? "true" : "false")" href="#">
+                        <i class="nav-main-link-icon fa fa-tags text-warning"></i>
+                        <span class="nav-main-link-name">ویژگی‌ها</span>
+                    </a>
+                    <ul class="nav-main-submenu">
+                        <li class="nav-main-item">
+                            <a class="nav-main-link @(IsMenuItemActive(currentController, currentAction, "ProductAttributes", "Index") ? "active" : "")" asp-area="AdminArea" asp-controller="ProductAttributes" asp-action="Index">
+                                <span class="nav-main-link-name">لیست ویژگی‌ها</span>
+                            </a>
+                        </li>
+                        <li class="nav-main-item">
+                            <a class="nav-main-link @(IsMenuItemActive(currentController, currentAction, "ProductAttributes", "Create") ? "active" : "")" asp-area="AdminArea" asp-controller="ProductAttributes" asp-action="Create">
+                                <span class="nav-main-link-name">افزودن ویژگی</span>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+                <!-- ============== 🚪 LOGOUT ============== -->
+                <li class="nav-main-heading">خروج</li>
+                <li class="nav-main-item">
+                    <a class="nav-main-link logout-link" asp-page="/Logout">
+                        <i class="nav-main-link-icon fa fa-sign-out-alt text-danger"></i>
+                        <span class="nav-main-link-name">خروج از سیستم</span>
+                    </a>
+                </li>
+
+            </ul>
+        </div>
+        <!-- END Side Navigation -->
+    </div>
+    <!-- END Sidebar Scrolling -->
+</nav>
+<!-- END Sidebar -->
+
+@functions {
+    public bool IsMenuItemActive(string? currentController, string? currentAction, string targetController, string targetAction)
+    {
+        return currentController == targetController && currentAction == targetAction;
+    }
+}
+
+<style>
+    .nav-main-link {
+        transition: all 0.3s ease;
+        border-radius: 0.375rem;
+        margin: 0.125rem 0.5rem;
+    }
+
+    .nav-main-link:hover {
+        background-color: rgba(255, 255, 255, 0.1);
+        transform: translateX(-2px);
+    }
+
+    .logout-link {
+        background: linear-gradient(135deg, rgba(220, 53, 69, 0.1), rgba(220, 53, 69, 0.2));
+        border-left: 3px solid #dc3545;
+    }
+
+    .logout-link:hover {
+        background: linear-gradient(135deg, rgba(220, 53, 69, 0.2), rgba(220, 53, 69, 0.3));
+    }
+
+    .nav-main-heading {
+        position: relative;
+        font-weight: 600;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: rgba(255, 255, 255, 0.8);
+        margin-top: 1.5rem;
+        margin-bottom: 0.75rem;
+        padding: 0 1rem;
+    }
+
+    .nav-main-heading:first-child {
+        margin-top: 0.5rem;
+    }
+</style>

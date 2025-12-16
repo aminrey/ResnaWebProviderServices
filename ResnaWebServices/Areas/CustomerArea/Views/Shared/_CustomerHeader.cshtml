@@ -1,0 +1,44 @@
+﻿<!-- Header -->
+<header id="page-header">
+    <div class="content-header">
+        <!-- Left Section -->
+        <div class="d-flex align-items-center">
+            <button class="btn btn-sm btn-alt-secondary me-2 d-lg-none" data-action="sidebar_toggle" data-toggle="layout" type="button">
+                <i class="fa fa-fw fa-bars"></i>
+            </button>
+            <button class="btn btn-sm btn-alt-secondary me-2 d-none d-lg-inline-block" data-action="sidebar_mini_toggle" data-toggle="layout" type="button">
+                <i class="fa fa-fw fa-ellipsis-v"></i>
+            </button>
+        </div>
+
+        <!-- Right Section -->
+        <div class="d-flex align-items-center">
+            <!-- User Dropdown -->
+            <div class="dropdown d-inline-block ms-2">
+                <button class="btn btn-sm btn-alt-secondary d-flex align-items-center" data-bs-toggle="dropdown" type="button" aria-haspopup="true" aria-expanded="false">
+                    <img alt="Avatar" class="rounded-circle" src="/assets/media/avatars/avatar10.jpg" style="width: 21px;" />
+                    <span class="d-none d-sm-inline-block ms-2">@User.Identity?.Name</span>
+                    <i class="fa fa-fw fa-angle-down d-none d-sm-inline-block opacity-50 ms-1 mt-1"></i>
+                </button>
+                <div aria-labelledby="dropdown-user" class="dropdown-menu dropdown-menu-md dropdown-menu-end p-0 border-0">
+                    <div class="p-3 text-center bg-primary-dark rounded-top">
+                        <img alt="Avatar" class="img-avatar img-avatar48 img-avatar-thumb" src="/assets/media/avatars/avatar10.jpg" />
+                        <p class="mt-2 mb-0 text-white fw-medium">@User.Identity?.Name</p>
+                        <p class="mb-0 text-white-50 fs-sm">مشتری</p>
+                    </div>
+                    <div class="p-2">
+                        <a asp-area="CustomerArea" asp-controller="Profile" asp-action="Index" class="dropdown-item d-flex align-items-center justify-content-between">
+                            <span class="fs-sm fw-medium">پروفایل من</span>
+                            <i class="fa fa-fw fa-user opacity-25"></i>
+                        </a>
+                        <div class="dropdown-divider" role="separator"></div>
+                        <a asp-page="/Logout" class="dropdown-item d-flex align-items-center justify-content-between">
+                            <span class="fs-sm fw-medium">خروج</span>
+                            <i class="fa fa-fw fa-sign-out-alt opacity-25"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>

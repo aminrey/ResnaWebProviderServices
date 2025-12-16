@@ -1,0 +1,171 @@
+﻿@model List<AuditLogViewModel>
+@{
+    ViewData["Title"] = $"گزارشات کاربر {ViewBag.Username}";
+    Layout = "_AdminLayout";
+}
+
+<!-- Header -->
+<div class="bg-body-light">
+    <div class="content content-full">
+        <div class="d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center">
+            <h1 class="flex-grow-1 fs-3 fw-semibold my-2 my-sm-3">
+                گزارشات کاربر: <span class="text-primary">@ViewBag.Username</span>
+            </h1>
+            <nav class="flex-shrink-0 my-2 my-sm-0 ms-sm-3" aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a asp-area="AdminArea" asp-controller="Dashboard" asp-action="Index">داشبورد</a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a asp-controller="Users" asp-action="Index">کاربران</a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">گزارشات</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+</div>
+
+<!-- محتوای صفحه -->
+<div class="content">
+    <!-- آمار سریع -->
+    <div class="row">
+        <div class="col-6 col-md-3">
+            <a class="block block-rounded block-link-shadow text-center" href="javascript:void(0)">
+                <div class="block-content block-content-full">
+                    <div class="fs-2 fw-bold text-primary">@Model.Count</div>
+                    <div class="fs-sm fw-semibold text-muted text-uppercase">کل فعالیت‌ها</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-md-3">
+            <a class="block block-rounded block-link-shadow text-center" href="javascript:void(0)">
+                <div class="block-content block-content-full">
+                    <div class="fs-2 fw-bold text-success">@Model.Count(l => l.LogType == LogType.Login)</div>
+                    <div class="fs-sm fw-semibold text-muted text-uppercase">ورود</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-md-3">
+            <a class="block block-rounded block-link-shadow text-center" href="javascript:void(0)">
+                <div class="block-content block-content-full">
+                    <div class="fs-2 fw-bold text-info">@Model.Count(l => l.LogType == LogType.Create || l.LogType == LogType.Update)</div>
+                    <div class="fs-sm fw-semibold text-muted text-uppercase">ایجاد/ویرایش</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-md-3">
+            <a class="block block-rounded block-link-shadow text-center" href="javascript:void(0)">
+                <div class="block-content block-content-full">
+                    <div class="fs-2 fw-bold text-danger">@Model.Count(l => l.LogType == LogType.Delete)</div>
+                    <div class="fs-sm fw-semibold text-muted text-uppercase">حذف</div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- جدول لاگ‌ها -->
+    <div class="block block-rounded">
+        <div class="block-header block-header-default">
+            <h3 class="block-title">
+                <i class="fa fa-history me-1 text-muted"></i> تاریخچه فعالیت‌ها
+            </h3>
+            <div class="block-options">
+                <a asp-controller="Users" asp-action="Index" class="btn btn-sm btn-alt-secondary">
+                    <i class="fa fa-arrow-right me-1"></i> بازگشت به کاربران
+                </a>
+            </div>
+        </div>
+        <div class="block-content block-content-full">
+            @if (Model.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped table-vcenter">
+                        <thead>
+                            <tr>
+                                <th style="width: 80px;">شناسه</th>
+                                <th>عملیات</th>
+                                <th>Entity</th>
+                                <th>توضیحات</th>
+                                <th>IP Address</th>
+                                <th>تاریخ</th>
+                                <th style="width: 100px;">عملیات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var log in Model)
+                            {
+                                <tr>
+                                    <td class="text-center">@log.Id</td>
+                                    <td>
+                                        @if (log.LogType == LogType.Login)
+                                        {
+                                            <span class="badge bg-success">@log.LogTypeText</span>
+                                        }
+                                        else if (log.LogType == LogType.Logout)
+                                        {
+                                            <span class="badge bg-secondary">@log.LogTypeText</span>
+                                        }
+                                        else if (log.LogType == LogType.Create)
+                                        {
+                                            <span class="badge bg-primary">@log.LogTypeText</span>
+                                        }
+                                        else if (log.LogType == LogType.Update)
+                                        {
+                                            <span class="badge bg-info">@log.LogTypeText</span>
+                                        }
+                                        else if (log.LogType == LogType.Delete)
+                                        {
+                                            <span class="badge bg-danger">@log.LogTypeText</span>
+                                        }
+                                        else if (log.LogType == LogType.AssignRole)
+                                        {
+                                            <span class="badge bg-warning">@log.LogTypeText</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-dark">@log.LogTypeText</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(log.EntityName))
+                                        {
+                                            <span class="text-muted">@log.EntityName</span>
+                                            @if (log.EntityId.HasValue)
+                                            {
+                                                <span class="text-muted">(#@log.EntityId)</span>
+                                            }
+                                        }
+                                    </td>
+                                    <td>
+                                        <small>@log.Description</small>
+                                    </td>
+                                    <td>
+                                        <small class="text-muted">@log.IpAddress</small>
+                                    </td>
+                                    <td>
+                                        <small class="text-muted">@log.CreatedDatePersian</small>
+                                        <br />
+                                        <small class="text-muted">@log.CreatedDate.ToString("HH:mm:ss")</small>
+                                    </td>
+                                    <td class="text-center">
+                                        <a asp-controller="AuditLogs" asp-action="Details" asp-route-id="@log.Id" class="btn btn-sm btn-alt-secondary" data-bs-toggle="tooltip" title="جزئیات">
+                                            <i class="fa fa-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-info text-center">
+                    <i class="fa fa-info-circle me-1"></i>
+                    این کاربر هنوز هیچ فعالیتی ثبت نکرده است.
+                </div>
+            }
+        </div>
+    </div>
+</div>

@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="ResnaWebServices.CommonLayer/ResnaWebServices.CommonLayer.csproj" />
+  <Project Path="ResnaWebServices.DataLayer/ResnaWebServices.DataLayer.csproj" />
+  <Project Path="ResnaWebServices/ResnaWebServices.WebSite.csproj" />
+</Solution>
