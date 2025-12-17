@@ -33,7 +33,7 @@ public class ProductAttributesController : Controller
     // GET: AdminArea/ProductAttributes
     public async Task<IActionResult> Index()
     {
-        var attributes = await _unitOfWork.ProductAttributes.GetAllAsync();
+        var attributes = await _unitOfWork.ProductAttributes.GetAllWithOptionsAsync();
         var viewModel = attributes.Select(a => _mapper.Map<WebProductAttributeViewModel>(a)).ToList();
 
         return View(viewModel);

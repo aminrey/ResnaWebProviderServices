@@ -15,6 +15,18 @@ public class WebProductAttributeRepository : GenericRepository<WebProductAttribu
     }
 
     /// <summary>
+    /// دریافت همه ویژگی‌ها با گزینه‌ها
+    /// </summary>
+    public async Task<IEnumerable<WebProductAttribute>> GetAllWithOptionsAsync()
+    {
+        return await _context.Set<WebProductAttribute>()
+            .Include(a => a.Options.Where(o => !o.IsDeleted))
+            .Where(a => !a.IsDeleted)
+            .OrderBy(a => a.DisplayOrder)
+            .ToListAsync();
+    }
+
+    /// <summary>
     /// دریافت ویژگی با گزینه‌ها
     /// </summary>
     public async Task<WebProductAttribute?> GetWithOptionsAsync(int id)
@@ -29,13 +41,23 @@ public class WebProductAttributeRepository : GenericRepository<WebProductAttribu
     /// </summary>
     public async Task<IEnumerable<WebProductAttribute>> GetByProductIdAsync(int productId)
     {
-        return await _context.Set<WebProductAttributeMap>()
+        var maps = await _context.Set<WebProductAttributeMap>()
             .Where(am => am.WebProductId == productId && !am.IsDeleted)
             .Include(am => am.Attribute)
                 .ThenInclude(a => a.Options.Where(o => o.IsActive && !o.IsDeleted))
-            .Select(am => am.Attribute)
-            .OrderBy(a => a.DisplayOrder)
+            .OrderBy(am => am.DisplayOrder)
             .ToListAsync();
+
+        // کپی IsRequired از Map به Attribute
+        foreach (var map in maps)
+        {
+            if (map.Attribute != null)
+            {
+                map.Attribute.IsRequired = map.IsRequired;
+            }
+        }
+
+        return maps.Select(am => am.Attribute).ToList();
     }
 
     /// <summary>

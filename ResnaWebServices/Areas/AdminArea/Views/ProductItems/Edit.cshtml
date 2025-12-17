@@ -1,0 +1,396 @@
+﻿@model UpdateProductItemDto
+@{
+    ViewData["Title"] = "ویرایش آیتم محصول";
+    Layout = "_AdminLayout";
+}
+
+<!-- Header -->
+<div class="bg-body-light">
+    <div class="content content-full">
+        <div class="d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center">
+            <h1 class="flex-grow-1 fs-3 fw-semibold my-2 my-sm-3">ویرایش آیتم محصول</h1>
+            <nav class="flex-shrink-0 my-2 my-sm-0 ms-sm-3" aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a asp-area="AdminArea" asp-controller="Dashboard" asp-action="Index">داشبورد</a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a asp-area="AdminArea" asp-controller="Products" asp-action="Index">محصولات</a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a asp-action="Index">آیتم‌های محصول</a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">ویرایش</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+</div>
+
+<!-- محتوای صفحه -->
+<div class="content">
+    <form method="post" asp-action="Edit" enctype="multipart/form-data" id="editItemForm">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+        <input type="hidden" asp-for="ImagePath" id="currentImagePath" />
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+        <div class="row">
+            <!-- ستون اصلی -->
+            <div class="col-lg-8">
+                <!-- اطلاعات پایه -->
+                <div class="block block-rounded">
+                    <div class="block-header block-header-default">
+                        <h3 class="block-title">
+                            <i class="fa fa-info-circle me-1 text-muted"></i> اطلاعات پایه
+                        </h3>
+                    </div>
+                    <div class="block-content">
+                        <!-- انتخاب محصول -->
+                        <div class="mb-4">
+                            <label class="form-label" asp-for="WebProductId">
+                                محصول پایه <span class="text-danger">*</span>
+                            </label>
+                            <select class="form-select js-select2" asp-for="WebProductId" id="productSelect" required data-placeholder="انتخاب محصول...">
+                                <option value="">-- انتخاب کنید --</option>
+                                @foreach (var product in ViewBag.Products as SelectList)
+                                {
+                                    <option value="@product.Value" selected="@product.Selected">@product.Text</option>
+                                }
+                            </select>
+                            <span asp-validation-for="WebProductId" class="text-danger"></span>
+                        </div>
+
+                        <!-- عنوان‌ها -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-4">
+                                    <label class="form-label" asp-for="Title">
+                                        عنوان فارسی <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="text" class="form-control" asp-for="Title" placeholder="مثال: سرور مجازی 1 هسته" />
+                                    <span asp-validation-for="Title" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-4">
+                                    <label class="form-label" asp-for="TitleEn">
+                                        عنوان انگلیسی <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="text" class="form-control" asp-for="TitleEn" placeholder="Example: VPS 1 Core" />
+                                    <span asp-validation-for="TitleEn" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Slug و SKU -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-4">
+                                    <label class="form-label" asp-for="Slug">
+                                        Slug <span class="text-danger">*</span>
+                                    </label>
+                                    <input type="text" class="form-control" asp-for="Slug" id="slugInput" />
+                                    <span asp-validation-for="Slug" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-4">
+                                    <label class="form-label" asp-for="SKU">
+                                        SKU (کد محصول)
+                                    </label>
+                                    <input type="text" class="form-control" asp-for="SKU" placeholder="VPS-1C" />
+                                    <span asp-validation-for="SKU" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- توضیحات -->
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-4">
+                                    <label class="form-label" asp-for="Description">توضیحات فارسی</label>
+                                    <textarea class="form-control" asp-for="Description" rows="3"></textarea>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-4">
+                                    <label class="form-label" asp-for="DescriptionEn">توضیحات انگلیسی</label>
+                                    <textarea class="form-control" asp-for="DescriptionEn" rows="3"></textarea>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- قیمت و موجودی -->
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="mb-4">
+                                    <label class="form-label" asp-for="Price">قیمت</label>
+                                    <input type="number" class="form-control" asp-for="Price" step="0.01" />
+                                    <span asp-validation-for="Price" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-4">
+                                    <label class="form-label" asp-for="Currency">واحد پولی</label>
+                                    <input type="text" class="form-control" asp-for="Currency" placeholder="تومان" />
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-4">
+                                    <label class="form-label" asp-for="Stock">موجودی</label>
+                                    <input type="number" class="form-control" asp-for="Stock" min="0" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- آپلود تصویر -->
+                        <div class="mb-4">
+                            <label class="form-label">تصویر آیتم</label>
+                            @if (!string.IsNullOrEmpty(Model.ImagePath))
+                            {
+                                <div class="mb-3">
+                                    <img src="@Model.ImagePath" alt="Current Image" class="img-thumbnail" style="max-width: 200px;" id="currentImage" />
+                                </div>
+                            }
+                            <input type="file" class="form-control" name="imageFile" accept="image/*" id="imageInput" />
+                            <small class="form-text text-muted">
+                                <i class="fa fa-info-circle"></i> فرمت‌های مجاز: JPG, PNG (حداکثر 2MB) - اگر تصویر جدیدی انتخاب نکنید، تصویر قبلی حفظ می‌شود
+                            </small>
+                            <div class="mt-3" id="imagePreview" style="display: none;">
+                                <img src="" alt="Preview" class="img-thumbnail" style="max-width: 200px;" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ویژگی‌های محصول -->
+                <div class="block block-rounded" id="attributesBlock">
+                    <div class="block-header block-header-default">
+                        <h3 class="block-title">
+                            <i class="fa fa-tags me-1 text-warning"></i> ویژگی‌های محصول
+                        </h3>
+                    </div>
+                    <div class="block-content" id="attributesContainer">
+                        <div class="alert alert-info">
+                            <i class="fa fa-spinner fa-spin me-2"></i> در حال بارگذاری ویژگی‌ها...
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ستون جانبی -->
+            <div class="col-lg-4">
+                <!-- تنظیمات -->
+                <div class="block block-rounded">
+                    <div class="block-header block-header-default">
+                        <h3 class="block-title">
+                            <i class="fa fa-cog me-1 text-muted"></i> تنظیمات
+                        </h3>
+                    </div>
+                    <div class="block-content">
+                        <div class="mb-3">
+                            <label class="form-label" asp-for="DisplayOrder">ترتیب نمایش</label>
+                            <input type="number" class="form-control" asp-for="DisplayOrder" min="0" />
+                        </div>
+
+                        <div class="mb-3">
+                            <input type="hidden" asp-for="IsActive" value="false" />
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" asp-for="IsActive" id="isActiveSwitch" value="true" />
+                                <label class="form-check-label" for="isActiveSwitch">
+                                    <strong>فعال</strong>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <input type="hidden" asp-for="IsFeatured" value="false" />
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" asp-for="IsFeatured" id="isFeaturedSwitch" value="true" />
+                                <label class="form-check-label" for="isFeaturedSwitch">
+                                    <strong>ویژه</strong>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- دکمه‌ها -->
+                <div class="block block-rounded">
+                    <div class="block-content">
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fa fa-save me-1"></i> ذخیره تغییرات
+                            </button>
+                            <a asp-action="Index" class="btn btn-alt-secondary">
+                                <i class="fa fa-times me-1"></i> انصراف
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        $(document).ready(function() {
+            // Initialize Select2
+            $('.js-select2').select2({
+                dir: 'rtl',
+                width: '100%',
+                placeholder: function() {
+                    return $(this).data('placeholder');
+                }
+            });
+
+            // Auto-generate Slug
+            $('#TitleEn').on('input', function() {
+                var titleEn = $(this).val();
+                var slug = titleEn.toLowerCase()
+                    .replace(/[^a-z0-9\s-]/g, '')
+                    .replace(/\s+/g, '-')
+                    .replace(/-+/g, '-')
+                    .trim();
+                $('#slugInput').val(slug);
+            });
+
+            // Load attributes when product is selected
+            $('#productSelect').on('change', function() {
+                var productId = $(this).val();
+                if (productId) {
+                    loadAttributes(productId);
+                } else {
+                    $('#attributesBlock').hide();
+                }
+            });
+
+            // Trigger on page load
+            var initialProductId = $('#productSelect').val();
+            if (initialProductId) {
+                loadAttributes(initialProductId);
+            }
+
+            // Image preview
+            $('#imageInput').on('change', function(e) {
+                var file = e.target.files[0];
+                if (file) {
+                    if (file.size > 2 * 1024 * 1024) {
+                        alert('حجم فایل نباید بیشتر از 2 مگابایت باشد');
+                        $(this).val('');
+                        $('#imagePreview').hide();
+                        return;
+                    }
+
+                    if (!file.type.match('image.*')) {
+                        alert('لطفاً یک فایل تصویری انتخاب کنید');
+                        $(this).val('');
+                        $('#imagePreview').hide();
+                        return;
+                    }
+
+                    var reader = new FileReader();
+                    reader.onload = function(e) {
+                        $('#imagePreview img').attr('src', e.target.result);
+                        $('#imagePreview').show();
+                        $('#currentImage').hide();
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+        });
+
+        function loadAttributes(productId) {
+            $('#attributesBlock').show();
+            $('#attributesContainer').html('<div class="alert alert-info"><i class="fa fa-spinner fa-spin me-2"></i> در حال بارگذاری ویژگی‌ها...</div>');
+
+            $.ajax({
+                url: '@Url.Action("GetAttributesByProduct", "ProductItems", new { area = "AdminArea" })',
+                type: 'GET',
+                data: { productId: productId },
+                success: function(attributes) {
+                    if (attributes && attributes.length > 0) {
+                        renderAttributes(attributes);
+                    } else {
+                        $('#attributesContainer').html('<div class="alert alert-warning"><i class="fa fa-exclamation-triangle me-1"></i> این محصول هیچ ویژگی تعریف شده‌ای ندارد.</div>');
+                    }
+                },
+                error: function() {
+                    $('#attributesContainer').html('<div class="alert alert-danger"><i class="fa fa-times-circle me-1"></i> خطا در بارگذاری ویژگی‌ها</div>');
+                }
+            });
+        }
+
+        function renderAttributes(attributes) {
+            var html = '';
+            var existingValues = @Html.Raw(Json.Serialize(Model.AttributeValues ?? new Dictionary<int, string>()));
+            
+            attributes.forEach(function(attr) {
+                var existingValue = existingValues[attr.id] || '';
+                
+                html += '<div class="mb-4">';
+                html += '<label class="form-label fw-semibold">';
+                html += attr.name + ' (' + attr.nameEn + ')';
+                if (attr.isRequired) {
+                    html += ' <span class="text-danger">*</span>';
+                }
+                html += '</label>';
+
+                // Dropdown (AttributeType = 1)
+                if (attr.attributeType === 1) {
+                    html += '<select class="form-select js-select2-attr" name="AttributeValues[' + attr.id + ']"' + (attr.isRequired ? ' required' : '') + ' data-placeholder="انتخاب ' + attr.name + '">';
+                    html += '<option value="">-- انتخاب کنید --</option>';
+                    attr.options.forEach(function(opt) {
+                        var selected = existingValue == opt.id ? ' selected' : '';
+                        html += '<option value="' + opt.id + '"' + selected + '>' + opt.value + ' (' + opt.valueEn + ')</option>';
+                    });
+                    html += '</select>';
+                }
+                // Radio (AttributeType = 2)
+                else if (attr.attributeType === 2) {
+                    attr.options.forEach(function(opt, idx) {
+                        var checked = existingValue == opt.id ? ' checked' : '';
+                        html += '<div class="form-check">';
+                        html += '<input class="form-check-input" type="radio" name="AttributeValues[' + attr.id + ']" value="' + opt.id + '" id="attr_' + attr.id + '_' + opt.id + '"' + (attr.isRequired && idx === 0 ? ' required' : '') + checked + '>';
+                        html += '<label class="form-check-label" for="attr_' + attr.id + '_' + opt.id + '">' + opt.value + ' (' + opt.valueEn + ')</label>';
+                        html += '</div>';
+                    });
+                }
+                // Checkbox (AttributeType = 3)
+                else if (attr.attributeType === 3) {
+                    attr.options.forEach(function(opt) {
+                        var checked = existingValue == opt.id ? ' checked' : '';
+                        html += '<div class="form-check">';
+                        html += '<input class="form-check-input" type="checkbox" name="AttributeValues[' + attr.id + ']" value="' + opt.id + '" id="attr_' + attr.id + '_' + opt.id + '"' + checked + '>';
+                        html += '<label class="form-check-label" for="attr_' + attr.id + '_' + opt.id + '">' + opt.value + ' (' + opt.valueEn + ')</label>';
+                        html += '</div>';
+                    });
+                }
+                // Text (AttributeType = 4)
+                else if (attr.attributeType === 4) {
+                    html += '<input type="text" class="form-control" name="AttributeValues[' + attr.id + ']" placeholder="' + attr.name + '"' + (attr.isRequired ? ' required' : '') + ' value="' + (existingValue || '') + '">';
+                }
+                // Number (AttributeType = 5)
+                else if (attr.attributeType === 5) {
+                    html += '<input type="number" class="form-control" name="AttributeValues[' + attr.id + ']" placeholder="' + attr.name + '"' + (attr.isRequired ? ' required' : '') + ' value="' + (existingValue || '') + '">';
+                }
+
+                html += '</div>';
+            });
+
+            $('#attributesContainer').html(html);
+            
+            // Re-initialize Select2 for attribute dropdowns
+            $('.js-select2-attr').select2({
+                dir: 'rtl',
+                width: '100%',
+                placeholder: function() {
+                    return $(this).data('placeholder');
+                }
+            });
+        }
+    </script>
+}

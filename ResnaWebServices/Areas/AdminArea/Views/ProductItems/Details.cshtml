@@ -1,0 +1,324 @@
+﻿@model WebProductItemViewModel
+@{
+    ViewData["Title"] = "جزئیات آیتم محصول";
+    Layout = "_AdminLayout";
+}
+
+<!-- Header -->
+<div class="bg-body-light">
+    <div class="content content-full">
+        <div class="d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center">
+            <h1 class="flex-grow-1 fs-3 fw-semibold my-2 my-sm-3">جزئیات آیتم محصول</h1>
+            <nav class="flex-shrink-0 my-2 my-sm-0 ms-sm-3" aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a asp-area="AdminArea" asp-controller="Dashboard" asp-action="Index">داشبورد</a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a asp-area="AdminArea" asp-controller="Products" asp-action="Index">محصولات</a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a asp-action="Index">آیتم‌های محصول</a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">جزئیات</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+</div>
+
+<!-- محتوای صفحه -->
+<div class="content">
+    <div class="row">
+        <!-- ستون اصلی -->
+        <div class="col-lg-8">
+            <!-- اطلاعات پایه -->
+            <div class="block block-rounded">
+                <div class="block-header block-header-default">
+                    <h3 class="block-title">
+                        <i class="fa fa-info-circle me-1 text-primary"></i> اطلاعات پایه
+                    </h3>
+                    <div class="block-options">
+                        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-sm btn-alt-primary">
+                            <i class="fa fa-edit me-1"></i> ویرایش
+                        </a>
+                    </div>
+                </div>
+                <div class="block-content">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <strong class="text-muted d-block mb-1">
+                                <i class="fa fa-tag me-1"></i> عنوان فارسی:
+                            </strong>
+                            <span class="fs-5">@Model.Title</span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <strong class="text-muted d-block mb-1">
+                                <i class="fa fa-tag me-1"></i> عنوان انگلیسی:
+                            </strong>
+                            <span class="fs-5">@Model.TitleEn</span>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <strong class="text-muted d-block mb-1">
+                                <i class="fa fa-box me-1"></i> محصول پایه:
+                            </strong>
+                            <span class="fs-5">
+                                <a asp-area="AdminArea" asp-controller="Products" asp-action="Details" asp-route-id="@Model.WebProductId">
+                                    @Model.ProductName
+                                </a>
+                            </span>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <strong class="text-muted d-block mb-1">
+                                <i class="fa fa-link me-1"></i> Slug:
+                            </strong>
+                            <code class="fs-5">@Model.Slug</code>
+                        </div>
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(Model.SKU))
+                    {
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <strong class="text-muted d-block mb-1">
+                                    <i class="fa fa-barcode me-1"></i> SKU:
+                                </strong>
+                                <code class="fs-5">@Model.SKU</code>
+                            </div>
+                        </div>
+                    }
+
+                    @if (!string.IsNullOrEmpty(Model.Description))
+                    {
+                        <div class="row">
+                            <div class="col-12 mb-3">
+                                <strong class="text-muted d-block mb-1">
+                                    <i class="fa fa-align-right me-1"></i> توضیحات فارسی:
+                                </strong>
+                                <p class="text-muted">@Model.Description</p>
+                            </div>
+                        </div>
+                    }
+
+                    @if (!string.IsNullOrEmpty(Model.DescriptionEn))
+                    {
+                        <div class="row">
+                            <div class="col-12 mb-3">
+                                <strong class="text-muted d-block mb-1">
+                                    <i class="fa fa-align-left me-1"></i> توضیحات انگلیسی:
+                                </strong>
+                                <p class="text-muted">@Model.DescriptionEn</p>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- ویژگی‌های محصول -->
+            @if (Model.Attributes != null && Model.Attributes.Any())
+            {
+                <div class="block block-rounded">
+                    <div class="block-header block-header-default">
+                        <h3 class="block-title">
+                            <i class="fa fa-tags me-1 text-warning"></i> ویژگی‌ها
+                        </h3>
+                    </div>
+                    <div class="block-content">
+                        <div class="table-responsive">
+                            <table class="table table-hover table-vcenter">
+                                <thead>
+                                    <tr>
+                                        <th>نام ویژگی</th>
+                                        <th>Name</th>
+                                        <th>مقدار</th>
+                                        <th>Value</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var attr in Model.Attributes)
+                                    {
+                                        <tr>
+                                            <td><strong>@attr.AttributeName</strong></td>
+                                            <td class="text-muted">@attr.AttributeNameEn</td>
+                                            <td>
+                                                <span class="badge bg-primary">@attr.Value</span>
+                                            </td>
+                                            <td class="text-muted">@attr.ValueEn</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div class="block block-rounded">
+                    <div class="block-header block-header-default">
+                        <h3 class="block-title">
+                            <i class="fa fa-tags me-1 text-warning"></i> ویژگی‌ها
+                        </h3>
+                    </div>
+                    <div class="block-content">
+                        <div class="alert alert-info mb-0">
+                            <i class="fa fa-info-circle me-1"></i> هیچ ویژگی‌ای برای این آیتم تعریف نشده است.
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <!-- قیمت و موجودی -->
+            <div class="block block-rounded">
+                <div class="block-header block-header-default">
+                    <h3 class="block-title">
+                        <i class="fa fa-dollar-sign me-1 text-success"></i> قیمت و موجودی
+                    </h3>
+                </div>
+                <div class="block-content">
+                    <div class="row">
+                        @if (Model.Price.HasValue)
+                        {
+                            <div class="col-md-4 mb-3">
+                                <strong class="text-muted d-block mb-1">
+                                    <i class="fa fa-money-bill me-1"></i> قیمت:
+                                </strong>
+                                <span class="fs-4 fw-bold text-success">
+                                    @Model.Price.Value.ToString("N0") @Model.Currency
+                                </span>
+                            </div>
+                        }
+                        <div class="col-md-4 mb-3">
+                            <strong class="text-muted d-block mb-1">
+                                <i class="fa fa-warehouse me-1"></i> موجودی:
+                            </strong>
+                            <span class="fs-4 fw-bold @(Model.Stock > 0 ? "text-success" : "text-danger")">
+                                @Model.Stock عدد
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ستون جانبی -->
+        <div class="col-lg-4">
+            <!-- تصویر -->
+            @if (!string.IsNullOrEmpty(Model.ImagePath))
+            {
+                <div class="block block-rounded">
+                    <div class="block-header block-header-default">
+                        <h3 class="block-title">
+                            <i class="fa fa-image me-1 text-info"></i> تصویر
+                        </h3>
+                    </div>
+                    <div class="block-content text-center">
+                        <img src="@Model.ImagePath" alt="@Model.Title" class="img-fluid rounded" />
+                    </div>
+                </div>
+            }
+
+            <!-- وضعیت و تنظیمات -->
+            <div class="block block-rounded">
+                <div class="block-header block-header-default">
+                    <h3 class="block-title">
+                        <i class="fa fa-cog me-1 text-muted"></i> تنظیمات
+                    </h3>
+                </div>
+                <div class="block-content">
+                    <div class="mb-3">
+                        <strong class="text-muted d-block mb-1">
+                            <i class="fa fa-toggle-on me-1"></i> وضعیت:
+                        </strong>
+                        @if (Model.IsActive)
+                        {
+                            <span class="badge bg-success">
+                                <i class="fa fa-check me-1"></i> فعال
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-danger">
+                                <i class="fa fa-times me-1"></i> غیرفعال
+                            </span>
+                        }
+                    </div>
+
+                    <div class="mb-3">
+                        <strong class="text-muted d-block mb-1">
+                            <i class="fa fa-star me-1"></i> ویژه:
+                        </strong>
+                        @if (Model.IsFeatured)
+                        {
+                            <span class="badge bg-warning">
+                                <i class="fa fa-star me-1"></i> محصول ویژه
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-secondary">
+                                <i class="fa fa-minus me-1"></i> عادی
+                            </span>
+                        }
+                    </div>
+
+                    <div class="mb-3">
+                        <strong class="text-muted d-block mb-1">
+                            <i class="fa fa-sort-numeric-down me-1"></i> ترتیب نمایش:
+                        </strong>
+                        <span class="badge bg-primary">@Model.DisplayOrder</span>
+                    </div>
+
+                    <hr />
+
+                    <div class="mb-3">
+                        <strong class="text-muted d-block mb-1">
+                            <i class="fa fa-calendar me-1"></i> تاریخ ایجاد:
+                        </strong>
+                        <span class="text-muted">@Model.CreatedDatePersian</span>
+                    </div>
+
+                    @if (Model.ModifiedDate.HasValue)
+                    {
+                        <div class="mb-3">
+                            <strong class="text-muted d-block mb-1">
+                                <i class="fa fa-calendar-check me-1"></i> آخرین تغییر:
+                            </strong>
+                            <span class="text-muted">@Model.ModifiedDate.Value.ToPersianDate()</span>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- دکمه‌ها -->
+            <div class="block block-rounded">
+                <div class="block-content">
+                    <div class="d-grid gap-2">
+                        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">
+                            <i class="fa fa-edit me-1"></i> ویرایش
+                        </a>
+                        <a asp-action="Index" class="btn btn-alt-secondary">
+                            <i class="fa fa-arrow-right me-1"></i> بازگشت به لیست
+                        </a>
+                        <button type="button" class="btn btn-danger" onclick="confirmDelete(@Model.Id)">
+                            <i class="fa fa-trash me-1"></i> حذف
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function confirmDelete(id) {
+            if (confirm('آیا مطمئن هستید که می‌خواهید این آیتم را حذف کنید؟')) {
+                window.location.href = '@Url.Action("Delete", "ProductItems", new { area = "AdminArea" })' + '/' + id;
+            }
+        }
+    </script>
+}

@@ -316,8 +316,8 @@
                 }
                 html += '</label>';
 
-                // Dropdown
-                if (attr.attributeType === 0) {
+                // Dropdown (AttributeType = 1)
+                if (attr.attributeType === 1) {
                     html += '<select class="form-select" name="AttributeValues[' + attr.id + ']"' + (attr.isRequired ? ' required' : '') + '>';
                     html += '<option value="">-- انتخاب کنید --</option>';
                     attr.options.forEach(function(opt) {
@@ -325,17 +325,17 @@
                     });
                     html += '</select>';
                 }
-                // Radio
-                else if (attr.attributeType === 1) {
-                    attr.options.forEach(function(opt) {
+                // Radio (AttributeType = 2)
+                else if (attr.attributeType === 2) {
+                    attr.options.forEach(function(opt, idx) {
                         html += '<div class="form-check">';
-                        html += '<input class="form-check-input" type="radio" name="AttributeValues[' + attr.id + ']" value="' + opt.id + '" id="attr_' + attr.id + '_' + opt.id + '"' + (attr.isRequired ? ' required' : '') + '>';
+                        html += '<input class="form-check-input" type="radio" name="AttributeValues[' + attr.id + ']" value="' + opt.id + '" id="attr_' + attr.id + '_' + opt.id + '"' + (attr.isRequired && idx === 0 ? ' required' : '') + '>';
                         html += '<label class="form-check-label" for="attr_' + attr.id + '_' + opt.id + '">' + opt.value + ' (' + opt.valueEn + ')</label>';
                         html += '</div>';
                     });
                 }
-                // Checkbox
-                else if (attr.attributeType === 2) {
+                // Checkbox (AttributeType = 3)
+                else if (attr.attributeType === 3) {
                     attr.options.forEach(function(opt) {
                         html += '<div class="form-check">';
                         html += '<input class="form-check-input" type="checkbox" name="AttributeValues[' + attr.id + ']" value="' + opt.id + '" id="attr_' + attr.id + '_' + opt.id + '">';
@@ -343,12 +343,12 @@
                         html += '</div>';
                     });
                 }
-                // Text
-                else if (attr.attributeType === 3) {
+                // Text (AttributeType = 4)
+                else if (attr.attributeType === 4) {
                     html += '<input type="text" class="form-control" name="AttributeValues[' + attr.id + ']" placeholder="' + attr.name + '"' + (attr.isRequired ? ' required' : '') + '>';
                 }
-                // Number
-                else if (attr.attributeType === 4) {
+                // Number (AttributeType = 5)
+                else if (attr.attributeType === 5) {
                     html += '<input type="number" class="form-control" name="AttributeValues[' + attr.id + ']" placeholder="' + attr.name + '"' + (attr.isRequired ? ' required' : '') + '>';
                 }
 

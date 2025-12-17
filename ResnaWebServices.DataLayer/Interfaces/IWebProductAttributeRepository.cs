@@ -8,6 +8,11 @@ namespace ResnaWebServices.DataLayer.Interfaces;
 public interface IWebProductAttributeRepository : IGenericRepository<WebProductAttribute>
 {
     /// <summary>
+    /// دریافت همه ویژگی‌ها با گزینه‌ها
+    /// </summary>
+    Task<IEnumerable<WebProductAttribute>> GetAllWithOptionsAsync();
+
+    /// <summary>
     /// دریافت ویژگی با گزینه‌ها
     /// </summary>
     Task<WebProductAttribute?> GetWithOptionsAsync(int id);
