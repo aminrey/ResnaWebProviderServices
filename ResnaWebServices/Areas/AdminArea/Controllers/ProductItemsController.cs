@@ -76,7 +76,23 @@ public class ProductItemsController : Controller
     public async Task<IActionResult> Create(int? productId)
     {
         await LoadProductsAsync(productId);
-        return View();
+        
+        // ایجاد مدل با WebProductId
+        var model = new CreateProductItemDto 
+        { 
+            Title = "",
+            TitleEn = "",
+            Slug = "",
+            WebProductId = productId ?? 0 
+        };
+        
+        // اگر محصول انتخاب شده، ویژگی‌های آن را بارگذاری کن
+        if (productId.HasValue && productId.Value > 0)
+        {
+            await LoadAttributesAsync(productId.Value);
+        }
+        
+        return View(model);
     }
 
     // POST: AdminArea/ProductItems/Create
@@ -87,6 +103,10 @@ public class ProductItemsController : Controller
         if (!ModelState.IsValid)
         {
             await LoadProductsAsync(input.WebProductId);
+            if (input.WebProductId > 0)
+            {
+                await LoadAttributesAsync(input.WebProductId);
+            }
             return View(input);
         }
 
@@ -95,6 +115,10 @@ public class ProductItemsController : Controller
         {
             ModelState.AddModelError("Slug", "این Slug قبلاً استفاده شده است");
             await LoadProductsAsync(input.WebProductId);
+            if (input.WebProductId > 0)
+            {
+                await LoadAttributesAsync(input.WebProductId);
+            }
             return View(input);
         }
 
@@ -103,6 +127,10 @@ public class ProductItemsController : Controller
         {
             ModelState.AddModelError("SKU", "این SKU قبلاً استفاده شده است");
             await LoadProductsAsync(input.WebProductId);
+            if (input.WebProductId > 0)
+            {
+                await LoadAttributesAsync(input.WebProductId);
+            }
             return View(input);
         }
 
