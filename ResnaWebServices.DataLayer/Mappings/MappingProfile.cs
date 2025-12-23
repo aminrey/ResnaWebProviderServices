@@ -87,7 +87,22 @@ public class MappingProfile : Profile
             .ForMember(dest => dest.Images, opt => opt.Ignore());
 
         CreateMap<WebProductItem, UpdateProductItemDto>()
-            .ForMember(dest => dest.AttributeValues, opt => opt.Ignore());
+            .ForMember(dest => dest.AttributeValues, opt => opt.Ignore())
+            .ForMember(dest => dest.Id, opt => opt.MapFrom(src => src.Id))
+            .ForMember(dest => dest.WebProductId, opt => opt.MapFrom(src => src.WebProductId))
+            .ForMember(dest => dest.Title, opt => opt.MapFrom(src => src.Title))
+            .ForMember(dest => dest.TitleEn, opt => opt.MapFrom(src => src.TitleEn))
+            .ForMember(dest => dest.Slug, opt => opt.MapFrom(src => src.Slug))
+            .ForMember(dest => dest.Description, opt => opt.MapFrom(src => src.Description))
+            .ForMember(dest => dest.DescriptionEn, opt => opt.MapFrom(src => src.DescriptionEn))
+            .ForMember(dest => dest.SKU, opt => opt.MapFrom(src => src.SKU))
+            .ForMember(dest => dest.Stock, opt => opt.MapFrom(src => src.Stock))
+            .ForMember(dest => dest.Price, opt => opt.MapFrom(src => src.Price))
+            .ForMember(dest => dest.Currency, opt => opt.MapFrom(src => src.Currency))
+            .ForMember(dest => dest.ImagePath, opt => opt.MapFrom(src => src.ImagePath))
+            .ForMember(dest => dest.IsActive, opt => opt.MapFrom(src => src.IsActive))
+            .ForMember(dest => dest.IsFeatured, opt => opt.MapFrom(src => src.IsFeatured))
+            .ForMember(dest => dest.DisplayOrder, opt => opt.MapFrom(src => src.DisplayOrder));
 
         // WebProductAttribute Mappings
         CreateMap<WebProductAttribute, WebProductAttributeViewModel>()

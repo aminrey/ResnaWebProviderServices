@@ -208,13 +208,22 @@ public class ProductItemsController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Edit(int id, UpdateProductItemDto input, IFormFile? imageFile)
     {
+        // لاگ برای دیباگ
+        Console.WriteLine($"Edit POST called: id={id}, input.Id={input.Id}, input.Title={input.Title}");
+        
         if (id != input.Id)
         {
+            Console.WriteLine($"ID mismatch: route id={id}, model id={input.Id}");
             return NotFound();
         }
 
         if (!ModelState.IsValid)
         {
+            Console.WriteLine("ModelState is invalid:");
+            foreach (var error in ModelState.Values.SelectMany(v => v.Errors))
+            {
+                Console.WriteLine($"  - {error.ErrorMessage}");
+            }
             await LoadProductsAsync(input.WebProductId);
             await LoadAttributesAsync(input.WebProductId);
             return View(input);
