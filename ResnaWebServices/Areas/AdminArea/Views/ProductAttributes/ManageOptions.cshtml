@@ -134,11 +134,27 @@
                         </h3>
                         <div class="block-options">
                             <span class="badge bg-primary">@Model.Count گزینه</span>
+                            @if (Model.Any(o => !o.IsActive))
+                            {
+                                <button type="button" class="btn btn-sm btn-alt-success ms-2" onclick="activateAllOptions()">
+                                    <i class="fa fa-check-circle me-1"></i> فعال‌سازی همه
+                                </button>
+                            }
                         </div>
                     </div>
                     <div class="block-content">
                         @if (Model.Any())
                         {
+                            @if (Model.Any(o => !o.IsActive))
+                            {
+                                <div class="alert alert-warning">
+                                    <i class="fa fa-exclamation-triangle me-1"></i>
+                                    <strong>توجه:</strong> @Model.Count(o => !o.IsActive) گزینه غیرفعال وجود دارد. این گزینه‌ها در فرم ایجاد محصول نمایش داده نمی‌شوند.
+                                    <button type="button" class="btn btn-sm btn-success ms-2" onclick="activateAllOptions()">
+                                        <i class="fa fa-check-circle me-1"></i> فعال‌سازی همه
+                                    </button>
+                                </div>
+                            }
                             <div class="alert alert-info">
                                 <i class="fa fa-info-circle me-1"></i>
                                 می‌توانید با کشیدن و رها کردن، ترتیب نمایش گزینه‌ها را تغییر دهید.
@@ -313,6 +329,28 @@
                     },
                     error: function() {
                         alert('خطا در حذف گزینه');
+                    }
+                });
+            }
+        }
+
+        function activateAllOptions() {
+            if (confirm('آیا از فعال‌سازی تمام گزینه‌های غیرفعال اطمینان دارید؟')) {
+                $.ajax({
+                    url: '@Url.Action("ActivateAllOptions", "ProductAttributes", new { area = "AdminArea" })',
+                    type: 'POST',
+                    data: {
+                        attributeId: @attributeId
+                    },
+                    success: function(response) {
+                        if (response.success) {
+                            location.reload();
+                        } else {
+                            alert(response.message);
+                        }
+                    },
+                    error: function() {
+                        alert('خطا در فعال‌سازی گزینه‌ها');
                     }
                 });
             }

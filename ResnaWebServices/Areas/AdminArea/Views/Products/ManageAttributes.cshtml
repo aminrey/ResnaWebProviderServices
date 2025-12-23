@@ -1,10 +1,13 @@
-﻿@model dynamic
+﻿@using System.Text.Json
+@using ResnaWebServices.DataLayer.ViewModels
+@model List<ProductAttributeMapViewModel>
 @{
     ViewData["Title"] = "مدیریت ویژگی‌های محصول";
     Layout = "_AdminLayout";
     var productId = (int)ViewBag.ProductId;
     var productTitle = (string)ViewBag.ProductTitle;
     var availableAttributes = ViewBag.AvailableAttributes as List<WebProductAttributeViewModel>;
+    var mappedAttributes = Model;
 }
 
 <!-- Header -->
@@ -179,18 +182,19 @@
 </div>
 
 @section Scripts {
-    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
-    <script>
-        let selectedAttributes = [];
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+<script>
+    let selectedAttributes = [];
+    let existingMappings = @Html.Raw(JsonSerializer.Serialize(mappedAttributes ?? new List<ProductAttributeMapViewModel>()));
 
-        $(document).ready(function() {
-            // Load existing mappings
-            loadExistingMappings();
+    $(document).ready(function() {
+        // Load existing mappings
+        loadExistingMappings();
 
-            // Checkbox change event
-            $('.attribute-checkbox').on('change', function() {
-                updateSelectedList();
-            });
+        // Checkbox change event
+        $('.attribute-checkbox').on('change', function() {
+            updateSelectedList();
+        });
 
             // Make selected list sortable
             var el = document.getElementById('selectedAttributesList');
@@ -206,8 +210,34 @@
         });
 
         function loadExistingMappings() {
-            // اینجا باید ویژگی‌های از قبل نقشه شده را لود کنیم
-            // فعلاً خالی است، در صورت نیاز از سرور بارگذاری می‌شود
+            if (existingMappings && existingMappings.length > 0) {
+                console.log('Loading existing mappings:', existingMappings);
+                
+                // چک کردن چک‌باکس‌های ویژگی‌های نقشه شده
+                existingMappings.forEach(mapping => {
+                    const checkbox = $(`#attr_${mapping.AttributeId}`);
+                    if (checkbox.length) {
+                        checkbox.prop('checked', true);
+                    }
+                });
+                
+                // به‌روزرسانی لیست انتخاب شده
+                updateSelectedList();
+                
+                // استفاده از setTimeout برای اطمینان از ساخته شدن DOM
+                setTimeout(() => {
+                    // تنظیم وضعیت اجباری بودن
+                    existingMappings.forEach(mapping => {
+                        const requiredCheckbox = $(`#required_${mapping.AttributeId}`);
+                        if (requiredCheckbox.length && mapping.IsRequired) {
+                            requiredCheckbox.prop('checked', true);
+                        }
+                    });
+                    
+                    // به‌روزرسانی hidden inputs
+                    updateHiddenInputs();
+                }, 100);
+            }
         }
 
         function updateSelectedList() {

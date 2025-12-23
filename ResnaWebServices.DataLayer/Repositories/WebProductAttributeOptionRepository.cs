@@ -49,4 +49,21 @@ public class WebProductAttributeOptionRepository : GenericRepository<WebProductA
             Update(option);
         }
     }
+
+    /// <summary>
+    /// فعال‌سازی تمام گزینه‌های یک ویژگی
+    /// </summary>
+    public async Task ActivateAllOptionsByAttributeIdAsync(int attributeId)
+    {
+        var options = await _context.Set<WebProductAttributeOption>()
+            .Where(o => o.AttributeId == attributeId && !o.IsActive && !o.IsDeleted)
+            .ToListAsync();
+
+        foreach (var option in options)
+        {
+            option.IsActive = true;
+            option.ModifiedDate = DateTime.Now;
+            Update(option);
+        }
+    }
 }

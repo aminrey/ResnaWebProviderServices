@@ -12,32 +12,36 @@ public class UnitOfWork : IUnitOfWork
     private readonly ApplicationDbContext _context;
     private IDbContextTransaction? _transaction;
 
-    public IUserRepository Users { get; }
-    public IRoleRepository Roles { get; }
-    public IAuditLogRepository AuditLogs { get; }
-    public IUserCustomerProfileRepository CustomerProfiles { get; }
-    public IWebProductRepository Products { get; }
-    public IWebProductItemRepository ProductItems { get; }
-    public IWebProductAttributeRepository ProductAttributes { get; }
-    public IWebProductAttributeOptionRepository ProductAttributeOptions { get; }
-    public IWebProductAttributeMapRepository ProductAttributeMaps { get; }
-    public IWebProductItemAttributeValueRepository ProductItemAttributeValues { get; }
-    public IWebProductImageRepository ProductImages { get; }
+    // Private nullable fields for lazy initialization
+    private IUserRepository? _users;
+    private IRoleRepository? _roles;
+    private IAuditLogRepository? _auditLogs;
+    private IUserCustomerProfileRepository? _customerProfiles;
+    private IWebProductRepository? _products;
+    private IWebProductItemRepository? _productItems;
+    private IWebProductAttributeRepository? _productAttributes;
+    private IWebProductAttributeOptionRepository? _productAttributeOptions;
+    private IWebProductAttributeMapRepository? _productAttributeMaps;
+    private IWebProductItemAttributeValueRepository? _productItemAttributeValues;
+    private IWebProductImageRepository? _productImages;
+
+    // Properties with lazy loading using null-coalescing assignment operator
+    public IUserRepository Users => _users ??= new UserRepository(_context);
+    public IRoleRepository Roles => _roles ??= new RoleRepository(_context);
+    public IAuditLogRepository AuditLogs => _auditLogs ??= new AuditLogRepository(_context);
+    public IUserCustomerProfileRepository CustomerProfiles => _customerProfiles ??= new UserCustomerProfileRepository(_context);
+    public IWebProductRepository Products => _products ??= new WebProductRepository(_context);
+    public IWebProductItemRepository ProductItems => _productItems ??= new WebProductItemRepository(_context);
+    public IWebProductAttributeRepository ProductAttributes => _productAttributes ??= new WebProductAttributeRepository(_context);
+    public IWebProductAttributeOptionRepository ProductAttributeOptions => _productAttributeOptions ??= new WebProductAttributeOptionRepository(_context);
+    public IWebProductAttributeMapRepository ProductAttributeMaps => _productAttributeMaps ??= new WebProductAttributeMapRepository(_context);
+    public IWebProductItemAttributeValueRepository ProductItemAttributeValues => _productItemAttributeValues ??= new WebProductItemAttributeValueRepository(_context);
+    public IWebProductImageRepository ProductImages => _productImages ??= new WebProductImageRepository(_context);
 
     public UnitOfWork(ApplicationDbContext context)
     {
         _context = context;
-        Users = new UserRepository(_context);
-        Roles = new RoleRepository(_context);
-        AuditLogs = new AuditLogRepository(_context);
-        CustomerProfiles = new UserCustomerProfileRepository(_context);
-        Products = new WebProductRepository(_context);
-        ProductItems = new WebProductItemRepository(_context);
-        ProductAttributes = new WebProductAttributeRepository(_context);
-        ProductAttributeOptions = new WebProductAttributeOptionRepository(_context);
-        ProductAttributeMaps = new WebProductAttributeMapRepository(_context);
-        ProductItemAttributeValues = new WebProductItemAttributeValueRepository(_context);
-        ProductImages = new WebProductImageRepository(_context);
+        // Repositories will be initialized lazily when accessed
     }
 
     public async Task<int> SaveChangesAsync()

@@ -250,15 +250,19 @@ public class ProductsController : Controller
         var allAttributes = await _unitOfWork.ProductAttributes.GetAllAsync();
         ViewBag.AvailableAttributes = allAttributes.Select(a => _mapper.Map<WebProductAttributeViewModel>(a)).ToList();
 
-        // ویژگی‌های نقشه شده
-        var mappedAttributes = product.AttributeMaps.Select(am => new
-        {
-            am.AttributeId,
-            am.Attribute.Name,
-            am.Attribute.NameEn,
-            am.IsRequired,
-            am.DisplayOrder
-        }).ToList();
+        // ویژگی‌های نقشه شده با فیلتر کردن موارد حذف شده
+        var mappedAttributes = product.AttributeMaps
+            .Where(am => !am.IsDeleted)
+            .Select(am => new ProductAttributeMapViewModel
+            {
+                AttributeId = am.AttributeId,
+                Name = am.Attribute?.Name ?? "",
+                NameEn = am.Attribute?.NameEn ?? "",
+                IsRequired = am.IsRequired,
+                DisplayOrder = am.DisplayOrder
+            })
+            .OrderBy(am => am.DisplayOrder)
+            .ToList();
 
         return View(mappedAttributes);
     }

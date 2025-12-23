@@ -300,4 +300,25 @@ public class ProductAttributesController : Controller
             return Json(new { success = false, message = ex.Message });
         }
     }
+
+    // POST: AdminArea/ProductAttributes/ActivateAllOptions
+    [HttpPost]
+    public async Task<IActionResult> ActivateAllOptions(int attributeId)
+    {
+        try
+        {
+            await _unitOfWork.ProductAttributeOptions.ActivateAllOptionsByAttributeIdAsync(attributeId);
+            await _unitOfWork.SaveChangesAsync();
+
+            // ثبت لاگ
+            await _auditLogService.LogUpdateAsync("WebProductAttributeOption", attributeId, null, null, $"فعال‌سازی تمام گزینه‌های ویژگی {attributeId}");
+
+            TempData["SuccessMessage"] = "تمام گزینه‌های غیرفعال با موفقیت فعال شدند";
+            return Json(new { success = true, message = "تمام گزینه‌های غیرفعال با موفقیت فعال شدند" });
+        }
+        catch (Exception ex)
+        {
+            return Json(new { success = false, message = ex.Message });
+        }
+    }
 }

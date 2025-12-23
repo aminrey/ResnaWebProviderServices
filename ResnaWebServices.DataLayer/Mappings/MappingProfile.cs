@@ -86,7 +86,8 @@ public class MappingProfile : Profile
             .ForMember(dest => dest.AttributeValues, opt => opt.Ignore())
             .ForMember(dest => dest.Images, opt => opt.Ignore());
 
-        CreateMap<WebProductItem, UpdateProductItemDto>();
+        CreateMap<WebProductItem, UpdateProductItemDto>()
+            .ForMember(dest => dest.AttributeValues, opt => opt.Ignore());
 
         // WebProductAttribute Mappings
         CreateMap<WebProductAttribute, WebProductAttributeViewModel>()
