@@ -16,6 +16,15 @@ public class WebProductItemViewModel
     public string? DescriptionEn { get; set; }
     public string? SKU { get; set; }
     public int Stock { get; set; }
+    
+    /// <summary>
+    /// قیمت پایه ماهانه
+    /// </summary>
+    public decimal? BasePrice { get; set; }
+    
+    /// <summary>
+    /// قیمت نهایی (بعد از تخفیف)
+    /// </summary>
     public decimal? Price { get; set; }
     public string? Currency { get; set; }
     public string? ImagePath { get; set; }
@@ -51,9 +60,26 @@ public class WebProductItemViewModel
     public string CreatedDatePersian => CreatedDate.ToPersianDate();
 
     /// <summary>
-    /// قیمت نمایشی
+    /// قیمت پایه نمایشی
+    /// </summary>
+    public string BasePriceDisplay => BasePrice.HasValue ? $"{BasePrice:N0} {Currency}" : "تعیین نشده";
+
+    /// <summary>
+    /// قیمت نهایی نمایشی
     /// </summary>
     public string PriceDisplay => Price.HasValue ? $"{Price:N0} {Currency}" : "تعیین نشده";
+    
+    /// <summary>
+    /// آیا تخفیف دارد
+    /// </summary>
+    public bool HasDiscount => BasePrice.HasValue && Price.HasValue && BasePrice > Price;
+    
+    /// <summary>
+    /// درصد تخفیف
+    /// </summary>
+    public decimal DiscountPercent => HasDiscount && BasePrice > 0 
+        ? Math.Round((BasePrice.Value - Price!.Value) / BasePrice.Value * 100, 1) 
+        : 0;
 }
 
 /// <summary>

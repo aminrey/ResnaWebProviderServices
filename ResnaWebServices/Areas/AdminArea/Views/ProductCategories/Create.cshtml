@@ -1,0 +1,138 @@
+﻿@model CreateProductCategoryDto
+@{
+    ViewData["Title"] = "افزودن دسته‌بندی";
+    Layout = "_AdminLayout";
+    var categories = ViewBag.Categories as List<CategorySelectViewModel> ?? new List<CategorySelectViewModel>();
+}
+
+<!-- Header -->
+<div class="bg-body-light">
+    <div class="content content-full">
+        <div class="d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center">
+            <h1 class="flex-grow-1 fs-3 fw-semibold my-2 my-sm-3">افزودن دسته‌بندی جدید</h1>
+            <nav class="flex-shrink-0 my-2 my-sm-0 ms-sm-3" aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a asp-area="AdminArea" asp-controller="Dashboard" asp-action="Index">داشبورد</a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a asp-action="Index">دسته‌بندی‌ها</a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">افزودن</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+</div>
+
+<!-- محتوای صفحه -->
+<div class="content">
+    <div class="block block-rounded">
+        <div class="block-header block-header-default">
+            <h3 class="block-title">اطلاعات دسته‌بندی</h3>
+        </div>
+        <div class="block-content">
+            <form asp-action="Create" method="post" enctype="multipart/form-data">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-4">
+                            <label class="form-label" for="Name">نام فارسی <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="Name" name="Name" asp-for="Name" placeholder="مثال: لوازم الکترونیکی">
+                            <span asp-validation-for="Name" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-4">
+                            <label class="form-label" for="NameEn">نام انگلیسی <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="NameEn" name="NameEn" asp-for="NameEn" placeholder="Example: Electronics" dir="ltr">
+                            <span asp-validation-for="NameEn" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-4">
+                            <label class="form-label" for="Slug">Slug (برای URL) <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="Slug" name="Slug" asp-for="Slug" placeholder="example: electronics" dir="ltr">
+                            <span asp-validation-for="Slug" class="text-danger"></span>
+                            <small class="text-muted">فقط حروف کوچک انگلیسی، اعداد و خط تیره</small>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-4">
+                            <label class="form-label" for="ParentId">دسته والد</label>
+                            <select class="form-select" id="ParentId" name="ParentId" asp-for="ParentId">
+                                <option value="">-- بدون والد (دسته اصلی) --</option>
+                                @foreach (var cat in categories)
+                                {
+                                    <option value="@cat.Id">@cat.DisplayName</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-4">
+                            <label class="form-label" for="Description">توضیحات فارسی</label>
+                            <textarea class="form-control" id="Description" name="Description" asp-for="Description" rows="3"></textarea>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-4">
+                            <label class="form-label" for="DescriptionEn">توضیحات انگلیسی</label>
+                            <textarea class="form-control" id="DescriptionEn" name="DescriptionEn" asp-for="DescriptionEn" rows="3" dir="ltr"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-4">
+                            <label class="form-label" for="DisplayOrder">ترتیب نمایش</label>
+                            <input type="number" class="form-control" id="DisplayOrder" name="DisplayOrder" asp-for="DisplayOrder" value="0">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-4">
+                            <label class="form-label" for="imageFile">تصویر دسته‌بندی</label>
+                            <input type="file" class="form-control" id="imageFile" name="imageFile" accept="image/*">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="IsActive" name="IsActive" asp-for="IsActive" value="true" checked>
+                        <label class="form-check-label" for="IsActive">فعال</label>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <button type="submit" class="btn btn-alt-primary">
+                        <i class="fa fa-check me-1"></i> ذخیره
+                    </button>
+                    <a asp-action="Index" class="btn btn-alt-secondary">
+                        <i class="fa fa-times me-1"></i> انصراف
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // تبدیل خودکار نام به Slug
+        document.getElementById('NameEn').addEventListener('input', function() {
+            var slug = this.value
+                .toLowerCase()
+                .replace(/[^a-z0-9\s-]/g, '')
+                .replace(/\s+/g, '-')
+                .replace(/-+/g, '-');
+            document.getElementById('Slug').value = slug;
+        });
+    </script>
+}

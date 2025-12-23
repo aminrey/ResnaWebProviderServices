@@ -1,0 +1,127 @@
+﻿@model List<WebProductCategoryViewModel>
+@{
+    ViewData["Title"] = "مدیریت دسته‌بندی محصولات";
+    Layout = "_AdminLayout";
+}
+
+<!-- Header -->
+<div class="bg-body-light">
+    <div class="content content-full">
+        <div class="d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center">
+            <h1 class="flex-grow-1 fs-3 fw-semibold my-2 my-sm-3">مدیریت دسته‌بندی محصولات</h1>
+            <nav class="flex-shrink-0 my-2 my-sm-0 ms-sm-3" aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a asp-area="AdminArea" asp-controller="Dashboard" asp-action="Index">داشبورد</a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">دسته‌بندی‌ها</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+</div>
+
+<!-- محتوای صفحه -->
+<div class="content">
+    <!-- آمار سریع -->
+    <div class="row">
+        <div class="col-md-4">
+            <a class="block block-rounded block-link-shadow text-center" href="javascript:void(0)">
+                <div class="block-content block-content-full">
+                    <div class="fs-2 fw-bold text-primary">@Model.Count</div>
+                    <div class="fs-sm fw-semibold text-muted text-uppercase">کل دسته‌بندی‌ها</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a class="block block-rounded block-link-shadow text-center" href="javascript:void(0)">
+                <div class="block-content block-content-full">
+                    <div class="fs-2 fw-bold text-success">@Model.Count(c => c.IsActive)</div>
+                    <div class="fs-sm fw-semibold text-muted text-uppercase">فعال</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-4">
+            <a class="block block-rounded block-link-shadow text-center" href="javascript:void(0)">
+                <div class="block-content block-content-full">
+                    <div class="fs-2 fw-bold text-info">@Model.Count(c => c.ParentId == null)</div>
+                    <div class="fs-sm fw-semibold text-muted text-uppercase">دسته اصلی</div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- جدول دسته‌بندی‌ها -->
+    <div class="block block-rounded">
+        <div class="block-header block-header-default">
+            <h3 class="block-title">
+                <i class="fa fa-folder-tree me-1 text-muted"></i> لیست دسته‌بندی‌ها
+            </h3>
+            <div class="block-options">
+                <a asp-action="Create" class="btn btn-sm btn-alt-primary">
+                    <i class="fa fa-plus me-1"></i> افزودن دسته‌بندی
+                </a>
+            </div>
+        </div>
+        <div class="block-content block-content-full">
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="fa fa-check-circle me-1"></i> @TempData["SuccessMessage"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="fa fa-exclamation-circle me-1"></i> @TempData["ErrorMessage"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            @if (Model.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped table-vcenter">
+                        <thead>
+                            <tr>
+                                <th style="width: 80px;">شناسه</th>
+                                <th style="width: 80px;">تصویر</th>
+                                <th>نام فارسی</th>
+                                <th>نام انگلیسی</th>
+                                <th>دسته والد</th>
+                                <th class="text-center">محصولات</th>
+                                <th class="text-center">زیردسته‌ها</th>
+                                <th class="text-center">وضعیت</th>
+                                <th style="width: 200px;" class="text-center">عملیات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var category in Model.Where(c => c.ParentId == null).OrderBy(c => c.DisplayOrder))
+                            {
+                                @await Html.PartialAsync("_CategoryRow", category, new ViewDataDictionary(ViewData) { { "Level", 0 } })
+                                @foreach (var child in Model.Where(c => c.ParentId == category.Id).OrderBy(c => c.DisplayOrder))
+                                {
+                                    @await Html.PartialAsync("_CategoryRow", child, new ViewDataDictionary(ViewData) { { "Level", 1 } })
+                                    @foreach (var grandChild in Model.Where(c => c.ParentId == child.Id).OrderBy(c => c.DisplayOrder))
+                                    {
+                                        @await Html.PartialAsync("_CategoryRow", grandChild, new ViewDataDictionary(ViewData) { { "Level", 2 } })
+                                    }
+                                }
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-warning">
+                    <i class="fa fa-info-circle me-1"></i>
+                    هیچ دسته‌بندی یافت نشد.
+                    <a asp-action="Create" class="alert-link">اولین دسته‌بندی را ایجاد کنید</a>
+                </div>
+            }
+        </div>
+    </div>
+</div>

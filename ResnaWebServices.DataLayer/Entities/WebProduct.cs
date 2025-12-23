@@ -8,6 +8,11 @@ namespace ResnaWebServices.DataLayer.Entities;
 public class WebProduct : BaseEntity
 {
     /// <summary>
+    /// شناسه دسته‌بندی
+    /// </summary>
+    public int? CategoryId { get; set; }
+
+    /// <summary>
     /// عنوان فارسی
     /// </summary>
     public required string Title { get; set; }
@@ -61,4 +66,14 @@ public class WebProduct : BaseEntity
     /// تصاویر محصول
     /// </summary>
     public virtual ICollection<WebProductImage> Images { get; set; } = new List<WebProductImage>();
+
+    /// <summary>
+    /// دسته‌بندی محصول
+    /// </summary>
+    public virtual WebProductCategory? Category { get; set; }
+
+    /// <summary>
+    /// تخفیف‌های پلکانی این محصول
+    /// </summary>
+    public virtual ICollection<WebPricingTier> PricingTiers { get; set; } = new List<WebPricingTier>();
 }

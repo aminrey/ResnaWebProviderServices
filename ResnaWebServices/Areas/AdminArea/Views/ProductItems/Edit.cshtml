@@ -121,13 +121,21 @@
                             </div>
                         </div>
 
-                        <!-- قیمت و موجودی -->
+                        <!-- قیمت پایه و موجودی -->
                         <div class="row">
                             <div class="col-md-4">
                                 <div class="mb-4">
-                                    <label class="form-label" asp-for="Price">قیمت</label>
-                                    <input type="number" class="form-control" asp-for="Price" step="0.01" />
-                                    <span asp-validation-for="Price" class="text-danger"></span>
+                                    <label class="form-label" asp-for="BasePrice">
+                                        قیمت پایه ماهانه <span class="text-danger">*</span>
+                                    </label>
+                                    <div class="input-group">
+                                        <input type="number" class="form-control" asp-for="BasePrice" step="1" min="0" placeholder="مثال: 500000" />
+                                        <span class="input-group-text">تومان</span>
+                                    </div>
+                                    <span asp-validation-for="BasePrice" class="text-danger"></span>
+                                    <small class="form-text text-muted">
+                                        <i class="fa fa-info-circle"></i> قیمت پایه برای محاسبه تخفیف‌ها
+                                    </small>
                                 </div>
                             </div>
                             <div class="col-md-4">
@@ -142,6 +150,18 @@
                                     <input type="number" class="form-control" asp-for="Stock" min="0" />
                                 </div>
                             </div>
+                        </div>
+
+                        <!-- توضیح تخفیف -->
+                        <div class="alert alert-info mb-4">
+                            <h6 class="alert-heading">
+                                <i class="fa fa-percent me-1"></i> نحوه اعمال تخفیف
+                            </h6>
+                            <ul class="mb-0 small">
+                                <li>قیمت پایه ماهانه را وارد کنید</li>
+                                <li>تخفیف‌های پلکانی از بخش <strong>مدیریت تخفیف‌ها</strong> تنظیم می‌شوند</li>
+                                <li>اگر تخفیفی تنظیم نشده باشد، قیمت نهایی = قیمت پایه</li>
+                            </ul>
                         </div>
 
                         <!-- آپلود تصویر -->

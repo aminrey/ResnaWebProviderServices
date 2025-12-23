@@ -1,0 +1,214 @@
+﻿@model WebDiscountViewModel
+@{
+    ViewData["Title"] = "جزئیات تخفیف";
+    Layout = "_AdminLayout";
+}
+
+<!-- Header -->
+<div class="bg-body-light">
+    <div class="content content-full">
+        <div class="d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center">
+            <h1 class="flex-grow-1 fs-3 fw-semibold my-2 my-sm-3">جزئیات تخفیف: @Model.Name</h1>
+            <nav class="flex-shrink-0 my-2 my-sm-0 ms-sm-3" aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a asp-area="AdminArea" asp-controller="Dashboard" asp-action="Index">داشبورد</a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a asp-action="Index">تخفیف‌ها</a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">جزئیات</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+</div>
+
+<!-- محتوای صفحه -->
+<div class="content">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="block block-rounded">
+                <div class="block-header block-header-default">
+                    <h3 class="block-title">اطلاعات تخفیف</h3>
+                    <div class="block-options">
+                        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-sm btn-alt-primary">
+                            <i class="fa fa-pencil-alt me-1"></i> ویرایش
+                        </a>
+                    </div>
+                </div>
+                <div class="block-content">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>نام فارسی:</strong> @Model.Name</p>
+                            <p><strong>نام انگلیسی:</strong> @Model.NameEn</p>
+                            <p>
+                                <strong>کد تخفیف:</strong>
+                                @if (!string.IsNullOrEmpty(Model.Code))
+                                {
+                                    <code class="fs-lg">@Model.Code</code>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">بدون کد (خودکار)</span>
+                                }
+                            </p>
+                            <p><strong>نوع تخفیف:</strong> <span class="badge bg-secondary">@Model.DiscountTypeName</span></p>
+                            <p><strong>مقدار تخفیف:</strong> <span class="text-success fw-bold">@Model.DiscountDisplay</span></p>
+                        </div>
+                        <div class="col-md-6">
+                            <p>
+                                <strong>وضعیت:</strong>
+                                <span class="badge bg-@Model.StatusCssClass">@Model.StatusDisplay</span>
+                            </p>
+                            <p><strong>اولویت:</strong> @Model.Priority</p>
+                            <p><strong>تعداد استفاده:</strong> @Model.UsageDisplay</p>
+                            <p><strong>تاریخ ایجاد:</strong> @Model.CreatedDate.ToString("yyyy/MM/dd HH:mm")</p>
+                            @if (Model.ModifiedDate.HasValue)
+                            {
+                                <p><strong>آخرین ویرایش:</strong> @Model.ModifiedDate.Value.ToString("yyyy/MM/dd HH:mm")</p>
+                            }
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p>
+                                <strong>حداقل مبلغ خرید:</strong>
+                                @if (Model.MinPurchaseAmount.HasValue)
+                                {
+                                    @Model.MinPurchaseAmount.Value.ToString("N0") <text> تومان</text>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">بدون محدودیت</span>
+                                }
+                            </p>
+                            <p>
+                                <strong>حداکثر مبلغ تخفیف:</strong>
+                                @if (Model.MaxDiscountAmount.HasValue)
+                                {
+                                    @Model.MaxDiscountAmount.Value.ToString("N0") <text> تومان</text>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">بدون محدودیت</span>
+                                }
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <p>
+                                <strong>تاریخ شروع:</strong>
+                                @(Model.StartDate?.ToString("yyyy/MM/dd HH:mm") ?? "نامحدود")
+                            </p>
+                            <p>
+                                <strong>تاریخ پایان:</strong>
+                                @(Model.EndDate?.ToString("yyyy/MM/dd HH:mm") ?? "نامحدود")
+                            </p>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p>
+                                <strong>فقط اولین خرید:</strong>
+                                @if (Model.IsFirstPurchaseOnly)
+                                {
+                                    <span class="badge bg-warning">بله</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">خیر</span>
+                                }
+                            </p>
+                        </div>
+                        <div class="col-md-6">
+                            <p>
+                                <strong>حداکثر استفاده هر کاربر:</strong>
+                                @(Model.MaxUsagePerUser?.ToString() ?? "نامحدود")
+                            </p>
+                        </div>
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(Model.Description))
+                    {
+                        <hr>
+                        <p><strong>توضیحات:</strong></p>
+                        <p>@Model.Description</p>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <!-- محدوده‌های اعمال -->
+            <div class="block block-rounded">
+                <div class="block-header block-header-default">
+                    <h3 class="block-title">محدوده اعمال</h3>
+                </div>
+                <div class="block-content">
+                    @if (Model.Scopes.Any())
+                    {
+                        <ul class="list-group">
+                            @foreach (var scope in Model.Scopes)
+                            {
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span>@scope.ScopeTypeName</span>
+                                    @if (!string.IsNullOrEmpty(scope.EntityName))
+                                    {
+                                        <span class="badge bg-primary">@scope.EntityName</span>
+                                    }
+                                </li>
+                            }
+                        </ul>
+                    }
+                    else
+                    {
+                        <div class="alert alert-secondary mb-0">
+                            <i class="fa fa-globe me-1"></i> این تخفیف روی همه محصولات اعمال می‌شود
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- آمار استفاده -->
+            <div class="block block-rounded">
+                <div class="block-header block-header-default">
+                    <h3 class="block-title">آمار استفاده</h3>
+                </div>
+                <div class="block-content">
+                    <div class="progress mb-3" style="height: 25px;">
+                        @{
+                            var usagePercent = Model.MaxUsageCount.HasValue && Model.MaxUsageCount > 0
+                                ? (int)((Model.UsageCount / (double)Model.MaxUsageCount) * 100)
+                                : 0;
+                        }
+                        <div class="progress-bar bg-@(usagePercent > 80 ? "danger" : usagePercent > 50 ? "warning" : "success")" 
+                             role="progressbar" 
+                             style="width: @usagePercent%">
+                            @usagePercent%
+                        </div>
+                    </div>
+                    <p class="text-center mb-0">
+                        <span class="fs-lg fw-bold">@Model.UsageCount</span>
+                        @if (Model.MaxUsageCount.HasValue)
+                        {
+                            <text> از @Model.MaxUsageCount</text>
+                        }
+                        <text> استفاده</text>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mb-4">
+        <a asp-action="Index" class="btn btn-alt-secondary">
+            <i class="fa fa-arrow-right me-1"></i> بازگشت به لیست
+        </a>
+    </div>
+</div>

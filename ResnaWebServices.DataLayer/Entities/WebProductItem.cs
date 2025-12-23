@@ -48,7 +48,22 @@ public class WebProductItem : BaseEntity
     public int Stock { get; set; }
 
     /// <summary>
-    /// قیمت (برای آینده)
+    /// قیمت پایه (قبل از تخفیف پلکانی)
+    /// </summary>
+    public decimal? BasePrice { get; set; }
+
+    /// <summary>
+    /// درصد تخفیف پلکانی اعمال شده
+    /// </summary>
+    public decimal? TierDiscountPercent { get; set; }
+
+    /// <summary>
+    /// مبلغ تخفیف پلکانی اعمال شده
+    /// </summary>
+    public decimal? TierDiscountAmount { get; set; }
+
+    /// <summary>
+    /// قیمت نهایی (بعد از تخفیف پلکانی)
     /// </summary>
     public decimal? Price { get; set; }
 

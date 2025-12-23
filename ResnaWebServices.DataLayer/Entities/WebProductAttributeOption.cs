@@ -28,6 +28,11 @@ public class WebProductAttributeOption : BaseEntity
     public int DisplayOrder { get; set; }
 
     /// <summary>
+    /// مقدار عددی (برای محاسبات - مثلاً مدت زمان به ماه)
+    /// </summary>
+    public int? NumericValue { get; set; }
+
+    /// <summary>
     /// آیا فعال است؟
     /// </summary>
     public bool IsActive { get; set; } = true;

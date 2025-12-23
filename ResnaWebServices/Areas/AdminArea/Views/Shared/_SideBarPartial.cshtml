@@ -176,6 +176,77 @@
                     </ul>
                 </li>
 
+                <!-- دسته‌بندی‌ها -->
+                <li class="nav-main-item @(currentController == "ProductCategories" ? "open" : "")">
+                    <a class="nav-main-link nav-main-link-submenu" data-toggle="submenu" aria-haspopup="true" aria-expanded="@(currentController == "ProductCategories" ? "true" : "false")" href="#">
+                        <i class="nav-main-link-icon fa fa-folder-tree text-success"></i>
+                        <span class="nav-main-link-name">دسته‌بندی‌ها</span>
+                    </a>
+                    <ul class="nav-main-submenu">
+                        <li class="nav-main-item">
+                            <a class="nav-main-link @(IsMenuItemActive(currentController, currentAction, "ProductCategories", "Index") ? "active" : "")" asp-area="AdminArea" asp-controller="ProductCategories" asp-action="Index">
+                                <span class="nav-main-link-name">لیست دسته‌بندی‌ها</span>
+                            </a>
+                        </li>
+                        <li class="nav-main-item">
+                            <a class="nav-main-link @(IsMenuItemActive(currentController, currentAction, "ProductCategories", "Create") ? "active" : "")" asp-area="AdminArea" asp-controller="ProductCategories" asp-action="Create">
+                                <span class="nav-main-link-name">افزودن دسته‌بندی</span>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+                <!-- ============== 💰 DISCOUNT MANAGEMENT SECTION ============== -->
+                <li class="nav-main-heading">مدیریت تخفیف‌ها</li>
+
+                <!-- تخفیف‌های پلکانی -->
+                <li class="nav-main-item @(currentController == "PricingTiers" ? "open" : "")">
+                    <a class="nav-main-link nav-main-link-submenu" data-toggle="submenu" aria-haspopup="true" aria-expanded="@(currentController == "PricingTiers" ? "true" : "false")" href="#">
+                        <i class="nav-main-link-icon fa fa-layer-group text-info"></i>
+                        <span class="nav-main-link-name">تخفیف پلکانی</span>
+                    </a>
+                    <ul class="nav-main-submenu">
+                        <li class="nav-main-item">
+                            <a class="nav-main-link @(IsMenuItemActive(currentController, currentAction, "PricingTiers", "Index") ? "active" : "")" asp-area="AdminArea" asp-controller="PricingTiers" asp-action="Index">
+                                <span class="nav-main-link-name">لیست تخفیف‌ها</span>
+                            </a>
+                        </li>
+                        <li class="nav-main-item">
+                            <a class="nav-main-link @(IsMenuItemActive(currentController, currentAction, "PricingTiers", "Create") ? "active" : "")" asp-area="AdminArea" asp-controller="PricingTiers" asp-action="Create">
+                                <span class="nav-main-link-name">افزودن تخفیف</span>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+                <!-- تخفیف‌های عمومی -->
+                <li class="nav-main-item @(currentController == "Discounts" ? "open" : "")">
+                    <a class="nav-main-link nav-main-link-submenu" data-toggle="submenu" aria-haspopup="true" aria-expanded="@(currentController == "Discounts" ? "true" : "false")" href="#">
+                        <i class="nav-main-link-icon fa fa-percent text-danger"></i>
+                        <span class="nav-main-link-name">کد تخفیف</span>
+                    </a>
+                    <ul class="nav-main-submenu">
+                        <li class="nav-main-item">
+                            <a class="nav-main-link @(IsMenuItemActive(currentController, currentAction, "Discounts", "Index") ? "active" : "")" asp-area="AdminArea" asp-controller="Discounts" asp-action="Index">
+                                <span class="nav-main-link-name">لیست کدهای تخفیف</span>
+                            </a>
+                        </li>
+                        <li class="nav-main-item">
+                            <a class="nav-main-link @(IsMenuItemActive(currentController, currentAction, "Discounts", "Create") ? "active" : "")" asp-area="AdminArea" asp-controller="Discounts" asp-action="Create">
+                                <span class="nav-main-link-name">افزودن کد تخفیف</span>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+                <!-- گزارش قیمت‌ها -->
+                <li class="nav-main-item @(IsMenuItemActive(currentController, currentAction, "PriceReports", "Index") ? "active" : "")">
+                    <a class="nav-main-link @(IsMenuItemActive(currentController, currentAction, "PriceReports", "Index") ? "active" : "")" asp-area="AdminArea" asp-controller="PriceReports" asp-action="Index">
+                        <i class="nav-main-link-icon fa fa-chart-line text-success"></i>
+                        <span class="nav-main-link-name">گزارش قیمت‌ها</span>
+                    </a>
+                </li>
+
                 <!-- ============== 🚪 LOGOUT ============== -->
                 <li class="nav-main-heading">خروج</li>
                 <li class="nav-main-item">

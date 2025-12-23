@@ -1,0 +1,154 @@
+﻿@model CreatePricingTierDto
+@{
+    ViewData["Title"] = "افزودن تخفیف پلکانی";
+    Layout = "_AdminLayout";
+}
+
+<!-- Header -->
+<div class="bg-body-light">
+    <div class="content content-full">
+        <div class="d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center">
+            <h1 class="flex-grow-1 fs-3 fw-semibold my-2 my-sm-3">افزودن تخفیف پلکانی</h1>
+            <nav class="flex-shrink-0 my-2 my-sm-0 ms-sm-3" aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a asp-area="AdminArea" asp-controller="Dashboard" asp-action="Index">داشبورد</a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a asp-action="Index">تخفیف‌های پلکانی</a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">افزودن</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+</div>
+
+<!-- محتوای صفحه -->
+<div class="content">
+    <div class="block block-rounded">
+        <div class="block-header block-header-default">
+            <h3 class="block-title">اطلاعات تخفیف</h3>
+        </div>
+        <div class="block-content">
+            <form asp-action="Create" method="post">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-4">
+                            <label class="form-label" for="Name">نام تخفیف <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="Name" name="Name" asp-for="Name" placeholder="مثال: تخفیف 6 ماهه">
+                            <span asp-validation-for="Name" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-4">
+                            <label class="form-label" for="NameEn">نام انگلیسی <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="NameEn" name="NameEn" asp-for="NameEn" placeholder="Example: 6 Month Discount" dir="ltr">
+                            <span asp-validation-for="NameEn" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-4">
+                            <label class="form-label" for="TierTypeId">نوع پله <span class="text-danger">*</span></label>
+                            <select class="form-select" id="TierTypeId" name="TierTypeId" asp-for="TierTypeId" asp-items="ViewBag.TierTypes">
+                                <option value="">-- انتخاب کنید --</option>
+                            </select>
+                            <span asp-validation-for="TierTypeId" class="text-danger"></span>
+                            <small class="text-muted">مدت زمان: بر اساس ماه | تعداد: بر اساس تعداد خرید</small>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-4">
+                            <label class="form-label" for="DiscountTypeId">نوع تخفیف <span class="text-danger">*</span></label>
+                            <select class="form-select" id="DiscountTypeId" name="DiscountTypeId" asp-for="DiscountTypeId" asp-items="ViewBag.DiscountTypes">
+                                <option value="">-- انتخاب کنید --</option>
+                            </select>
+                            <span asp-validation-for="DiscountTypeId" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="mb-4">
+                            <label class="form-label" for="MinValue">حداقل مقدار <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control" id="MinValue" name="MinValue" asp-for="MinValue" min="1">
+                            <span asp-validation-for="MinValue" class="text-danger"></span>
+                            <small class="text-muted">مثلاً 3 (ماه یا تعداد)</small>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="mb-4">
+                            <label class="form-label" for="MaxValue">حداکثر مقدار</label>
+                            <input type="number" class="form-control" id="MaxValue" name="MaxValue" asp-for="MaxValue" min="1">
+                            <small class="text-muted">خالی = بدون محدودیت</small>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="mb-4">
+                            <label class="form-label" for="DiscountValue">مقدار تخفیف <span class="text-danger">*</span></label>
+                            <input type="number" class="form-control" id="DiscountValue" name="DiscountValue" asp-for="DiscountValue" step="0.01" min="0.01">
+                            <span asp-validation-for="DiscountValue" class="text-danger"></span>
+                            <small class="text-muted">درصد یا مبلغ (بر اساس نوع تخفیف)</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-4">
+                            <label class="form-label" for="WebProductId">محصول (اختیاری)</label>
+                            <select class="form-select" id="WebProductId" name="WebProductId" asp-for="WebProductId" asp-items="ViewBag.Products">
+                                <option value="">-- همه محصولات --</option>
+                            </select>
+                            <small class="text-muted">اگر انتخاب نشود، روی همه محصولات اعمال می‌شود</small>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-4">
+                            <label class="form-label" for="CategoryId">دسته‌بندی (اختیاری)</label>
+                            <select class="form-select" id="CategoryId" name="CategoryId" asp-for="CategoryId" asp-items="ViewBag.Categories">
+                                <option value="">-- همه دسته‌ها --</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-4">
+                            <label class="form-label" for="Priority">اولویت</label>
+                            <input type="number" class="form-control" id="Priority" name="Priority" asp-for="Priority" value="0">
+                            <small class="text-muted">عدد بزرگتر = اولویت بالاتر</small>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-4">
+                            <label class="form-label" for="Description">توضیحات</label>
+                            <input type="text" class="form-control" id="Description" name="Description" asp-for="Description">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" id="IsActive" name="IsActive" asp-for="IsActive" value="true" checked>
+                        <label class="form-check-label" for="IsActive">فعال</label>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <button type="submit" class="btn btn-alt-primary">
+                        <i class="fa fa-check me-1"></i> ذخیره
+                    </button>
+                    <a asp-action="Index" class="btn btn-alt-secondary">
+                        <i class="fa fa-times me-1"></i> انصراف
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

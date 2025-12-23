@@ -23,12 +23,19 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
     )
 );
 
+
 // Dependency Injection: Unit of Work
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
 // Dependency Injection: Audit Log Service
 builder.Services.AddScoped<ResnaWebServices.DataLayer.Services.AuditLogService>();
 builder.Services.AddHttpContextAccessor();
+
+// Dependency Injection: Pricing Service
+builder.Services.AddScoped<ResnaWebServices.DataLayer.Services.IPricingService, ResnaWebServices.DataLayer.Services.PricingService>();
+
+// Dependency Injection: Price Report Service
+builder.Services.AddScoped<ResnaWebServices.DataLayer.Services.IPriceReportService, ResnaWebServices.DataLayer.Services.PriceReportService>();
 
 // Session برای لاگین
 builder.Services.AddSession(options =>

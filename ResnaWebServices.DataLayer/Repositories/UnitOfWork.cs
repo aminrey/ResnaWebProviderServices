@@ -24,6 +24,13 @@ public class UnitOfWork : IUnitOfWork
     private IWebProductAttributeMapRepository? _productAttributeMaps;
     private IWebProductItemAttributeValueRepository? _productItemAttributeValues;
     private IWebProductImageRepository? _productImages;
+    private IWebProductCategoryRepository? _productCategories;
+    private IWebDiscountTypeRepository? _discountTypes;
+    private IWebPricingTierTypeRepository? _pricingTierTypes;
+    private IWebDiscountScopeTypeRepository? _discountScopeTypes;
+    private IWebPricingTierRepository? _pricingTiers;
+    private IWebDiscountRepository? _discounts;
+    private IWebDiscountScopeRepository? _discountScopes;
 
     // Properties with lazy loading using null-coalescing assignment operator
     public IUserRepository Users => _users ??= new UserRepository(_context);
@@ -37,6 +44,13 @@ public class UnitOfWork : IUnitOfWork
     public IWebProductAttributeMapRepository ProductAttributeMaps => _productAttributeMaps ??= new WebProductAttributeMapRepository(_context);
     public IWebProductItemAttributeValueRepository ProductItemAttributeValues => _productItemAttributeValues ??= new WebProductItemAttributeValueRepository(_context);
     public IWebProductImageRepository ProductImages => _productImages ??= new WebProductImageRepository(_context);
+    public IWebProductCategoryRepository ProductCategories => _productCategories ??= new WebProductCategoryRepository(_context);
+    public IWebDiscountTypeRepository DiscountTypes => _discountTypes ??= new WebDiscountTypeRepository(_context);
+    public IWebPricingTierTypeRepository PricingTierTypes => _pricingTierTypes ??= new WebPricingTierTypeRepository(_context);
+    public IWebDiscountScopeTypeRepository DiscountScopeTypes => _discountScopeTypes ??= new WebDiscountScopeTypeRepository(_context);
+    public IWebPricingTierRepository PricingTiers => _pricingTiers ??= new WebPricingTierRepository(_context);
+    public IWebDiscountRepository Discounts => _discounts ??= new WebDiscountRepository(_context);
+    public IWebDiscountScopeRepository DiscountScopes => _discountScopes ??= new WebDiscountScopeRepository(_context);
 
     public UnitOfWork(ApplicationDbContext context)
     {

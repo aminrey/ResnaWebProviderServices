@@ -1,0 +1,178 @@
+﻿@model UpdateDiscountDto
+@{
+    ViewData["Title"] = "ویرایش تخفیف";
+    Layout = "_AdminLayout";
+}
+
+<!-- Header -->
+<div class="bg-body-light">
+    <div class="content content-full">
+        <div class="d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center">
+            <h1 class="flex-grow-1 fs-3 fw-semibold my-2 my-sm-3">ویرایش تخفیف</h1>
+            <nav class="flex-shrink-0 my-2 my-sm-0 ms-sm-3" aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a asp-area="AdminArea" asp-controller="Dashboard" asp-action="Index">داشبورد</a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a asp-action="Index">تخفیف‌ها</a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">ویرایش</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+</div>
+
+<!-- محتوای صفحه -->
+<div class="content">
+    <form asp-action="Edit" method="post">
+        <input type="hidden" asp-for="Id" />
+
+        <div class="row">
+            <div class="col-md-8">
+                <div class="block block-rounded">
+                    <div class="block-header block-header-default">
+                        <h3 class="block-title">اطلاعات تخفیف</h3>
+                    </div>
+                    <div class="block-content">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-4">
+                                    <label class="form-label" for="Name">نام تخفیف <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" id="Name" name="Name" asp-for="Name">
+                                    <span asp-validation-for="Name" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-4">
+                                    <label class="form-label" for="NameEn">نام انگلیسی <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" id="NameEn" name="NameEn" asp-for="NameEn" dir="ltr">
+                                    <span asp-validation-for="NameEn" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-4">
+                                    <label class="form-label" for="Code">کد تخفیف</label>
+                                    <input type="text" class="form-control" id="Code" name="Code" asp-for="Code" dir="ltr">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-4">
+                                    <label class="form-label" for="DiscountTypeId">نوع تخفیف <span class="text-danger">*</span></label>
+                                    <select class="form-select" id="DiscountTypeId" name="DiscountTypeId" asp-for="DiscountTypeId" asp-items="ViewBag.DiscountTypes">
+                                    </select>
+                                    <span asp-validation-for="DiscountTypeId" class="text-danger"></span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="mb-4">
+                                    <label class="form-label" for="DiscountValue">مقدار تخفیف <span class="text-danger">*</span></label>
+                                    <input type="number" class="form-control" id="DiscountValue" name="DiscountValue" asp-for="DiscountValue" step="0.01" min="0.01">
+                                    <span asp-validation-for="DiscountValue" class="text-danger"></span>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-4">
+                                    <label class="form-label" for="MinPurchaseAmount">حداقل مبلغ خرید</label>
+                                    <input type="number" class="form-control" id="MinPurchaseAmount" name="MinPurchaseAmount" asp-for="MinPurchaseAmount" min="0">
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-4">
+                                    <label class="form-label" for="MaxDiscountAmount">حداکثر مبلغ تخفیف</label>
+                                    <input type="number" class="form-control" id="MaxDiscountAmount" name="MaxDiscountAmount" asp-for="MaxDiscountAmount" min="0">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-4">
+                                    <label class="form-label" for="StartDate">تاریخ شروع</label>
+                                    <input type="datetime-local" class="form-control" id="StartDate" name="StartDate" asp-for="StartDate">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-4">
+                                    <label class="form-label" for="EndDate">تاریخ پایان</label>
+                                    <input type="datetime-local" class="form-control" id="EndDate" name="EndDate" asp-for="EndDate">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="mb-4">
+                                    <label class="form-label" for="MaxUsageCount">حداکثر استفاده کل</label>
+                                    <input type="number" class="form-control" id="MaxUsageCount" name="MaxUsageCount" asp-for="MaxUsageCount" min="1">
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-4">
+                                    <label class="form-label" for="MaxUsagePerUser">حداکثر برای هر کاربر</label>
+                                    <input type="number" class="form-control" id="MaxUsagePerUser" name="MaxUsagePerUser" asp-for="MaxUsagePerUser" min="1">
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="mb-4">
+                                    <label class="form-label" for="Priority">اولویت</label>
+                                    <input type="number" class="form-control" id="Priority" name="Priority" asp-for="Priority">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label" for="Description">توضیحات</label>
+                            <textarea class="form-control" id="Description" name="Description" asp-for="Description" rows="2"></textarea>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="form-check mb-4">
+                                    <input class="form-check-input" type="checkbox" id="IsFirstPurchaseOnly" name="IsFirstPurchaseOnly" asp-for="IsFirstPurchaseOnly" value="true">
+                                    <label class="form-check-label" for="IsFirstPurchaseOnly">فقط برای اولین خرید</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-check mb-4">
+                                    <input class="form-check-input" type="checkbox" id="IsActive" name="IsActive" asp-for="IsActive" value="true">
+                                    <label class="form-check-label" for="IsActive">فعال</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="block block-rounded">
+                    <div class="block-header block-header-default">
+                        <h3 class="block-title">راهنما</h3>
+                    </div>
+                    <div class="block-content">
+                        <div class="alert alert-warning">
+                            <i class="fa fa-exclamation-triangle me-1"></i>
+                            تغییر در تخفیف‌های فعال ممکن است روی سفارشات جاری تأثیر بگذارد.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="mb-4">
+            <button type="submit" class="btn btn-alt-primary">
+                <i class="fa fa-check me-1"></i> ذخیره تغییرات
+            </button>
+            <a asp-action="Index" class="btn btn-alt-secondary">
+                <i class="fa fa-times me-1"></i> انصراف
+            </a>
+        </div>
+    </form>
+</div>

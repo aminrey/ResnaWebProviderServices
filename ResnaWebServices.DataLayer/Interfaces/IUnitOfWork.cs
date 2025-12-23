@@ -61,6 +61,41 @@ public interface IUnitOfWork : IDisposable
     IWebProductImageRepository ProductImages { get; }
 
     /// <summary>
+    /// ریپازیتوری دسته‌بندی محصولات
+    /// </summary>
+    IWebProductCategoryRepository ProductCategories { get; }
+
+    /// <summary>
+    /// ریپازیتوری انواع تخفیف
+    /// </summary>
+    IWebDiscountTypeRepository DiscountTypes { get; }
+
+    /// <summary>
+    /// ریپازیتوری انواع پله تخفیف
+    /// </summary>
+    IWebPricingTierTypeRepository PricingTierTypes { get; }
+
+    /// <summary>
+    /// ریپازیتوری انواع محدوده تخفیف
+    /// </summary>
+    IWebDiscountScopeTypeRepository DiscountScopeTypes { get; }
+
+    /// <summary>
+    /// ریپازیتوری تخفیف‌های پلکانی
+    /// </summary>
+    IWebPricingTierRepository PricingTiers { get; }
+
+    /// <summary>
+    /// ریپازیتوری تخفیف‌های عمومی
+    /// </summary>
+    IWebDiscountRepository Discounts { get; }
+
+    /// <summary>
+    /// ریپازیتوری محدوده تخفیف
+    /// </summary>
+    IWebDiscountScopeRepository DiscountScopes { get; }
+
+    /// <summary>
     /// ذخیره تغییرات
     /// </summary>
     Task<int> SaveChangesAsync();

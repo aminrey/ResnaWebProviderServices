@@ -35,6 +35,16 @@ public class UpdateProductItemDto
     [Range(0, int.MaxValue, ErrorMessage = "موجودی باید عدد مثبت باشد")]
     public int Stock { get; set; }
 
+    /// <summary>
+    /// قیمت پایه ماهانه (قبل از تخفیف)
+    /// </summary>
+    [Range(0, double.MaxValue, ErrorMessage = "قیمت پایه باید عدد مثبت باشد")]
+    [Display(Name = "قیمت پایه ماهانه")]
+    public decimal? BasePrice { get; set; }
+
+    /// <summary>
+    /// قیمت نهایی (بعد از تخفیف - محاسبه خودکار)
+    /// </summary>
     [Range(0, double.MaxValue, ErrorMessage = "قیمت باید عدد مثبت باشد")]
     public decimal? Price { get; set; }
 

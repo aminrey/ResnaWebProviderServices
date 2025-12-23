@@ -366,6 +366,456 @@ namespace ResnaWebServices.RepositoryLayer.Migrations
                     b.ToTable("UserRoles");
                 });
 
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebDiscount", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Code")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DeletedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("DiscountTypeId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("DiscountValue")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime?>("EndDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsFirstPurchaseOnly")
+                        .HasColumnType("bit");
+
+                    b.Property<decimal?>("MaxDiscountAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int?>("MaxUsageCount")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("MaxUsagePerUser")
+                        .HasColumnType("int");
+
+                    b.Property<decimal?>("MinPurchaseAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("NameEn")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int>("Priority")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("StartDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("UsageCount")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique()
+                        .HasFilter("[Code] IS NOT NULL");
+
+                    b.HasIndex("DiscountTypeId");
+
+                    b.HasIndex("EndDate");
+
+                    b.HasIndex("IsActive");
+
+                    b.HasIndex("Priority");
+
+                    b.HasIndex("StartDate");
+
+                    b.ToTable("WebDiscounts");
+                });
+
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebDiscountScope", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DeletedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("DiscountId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("EntityId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("ScopeTypeId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DiscountId");
+
+                    b.HasIndex("EntityId");
+
+                    b.HasIndex("ScopeTypeId");
+
+                    b.ToTable("WebDiscountScopes");
+                });
+
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebDiscountScopeType", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DeletedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("NameEn")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Key")
+                        .IsUnique();
+
+                    b.ToTable("WebDiscountScopeTypes");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CreatedDate = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Description = "تخفیف برای تمام محصولات اعمال می‌شود",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Key = "AllProducts",
+                            Name = "همه محصولات",
+                            NameEn = "All Products"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CreatedDate = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Description = "تخفیف برای محصولات یک دسته‌بندی خاص",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Key = "Category",
+                            Name = "دسته‌بندی",
+                            NameEn = "Category"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            CreatedDate = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Description = "تخفیف برای یک محصول پایه خاص",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Key = "Product",
+                            Name = "محصول پایه",
+                            NameEn = "Product"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            CreatedDate = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Description = "تخفیف برای یک آیتم محصول خاص",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Key = "ProductItem",
+                            Name = "آیتم محصول",
+                            NameEn = "Product Item"
+                        });
+                });
+
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebDiscountType", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DeletedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("NameEn")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Key")
+                        .IsUnique();
+
+                    b.ToTable("WebDiscountTypes");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CreatedDate = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Description = "تخفیف به صورت درصد از قیمت",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Key = "Percentage",
+                            Name = "درصدی",
+                            NameEn = "Percentage"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CreatedDate = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Description = "تخفیف به صورت مبلغ ثابت",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Key = "FixedAmount",
+                            Name = "مبلغی",
+                            NameEn = "Fixed Amount"
+                        });
+                });
+
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebPricingTier", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("CategoryId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DeletedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("DiscountTypeId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("DiscountValue")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("MaxValue")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MinValue")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("NameEn")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int>("Priority")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TierTypeId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("WebProductId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CategoryId");
+
+                    b.HasIndex("DiscountTypeId");
+
+                    b.HasIndex("IsActive");
+
+                    b.HasIndex("Priority");
+
+                    b.HasIndex("TierTypeId");
+
+                    b.HasIndex("WebProductId");
+
+                    b.ToTable("WebPricingTiers");
+                });
+
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebPricingTierType", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DeletedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("NameEn")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Key")
+                        .IsUnique();
+
+                    b.ToTable("WebPricingTierTypes");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CreatedDate = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Description = "تخفیف بر اساس مدت زمان خرید (ماهانه)",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Key = "Duration",
+                            Name = "مدت زمان",
+                            NameEn = "Duration"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CreatedDate = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Description = "تخفیف بر اساس تعداد خرید",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Key = "Quantity",
+                            Name = "تعداد",
+                            NameEn = "Quantity"
+                        });
+                });
+
             modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebProduct", b =>
                 {
                     b.Property<int>("Id")
@@ -373,6 +823,9 @@ namespace ResnaWebServices.RepositoryLayer.Migrations
                         .HasColumnType("int");
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("CategoryId")
+                        .HasColumnType("int");
 
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
@@ -418,6 +871,8 @@ namespace ResnaWebServices.RepositoryLayer.Migrations
                         .HasColumnType("nvarchar(200)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CategoryId");
 
                     b.HasIndex("DisplayOrder");
 
@@ -548,6 +1003,9 @@ namespace ResnaWebServices.RepositoryLayer.Migrations
                     b.Property<DateTime?>("ModifiedDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<int?>("NumericValue")
+                        .HasColumnType("int");
+
                     b.Property<string>("Value")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -567,6 +1025,74 @@ namespace ResnaWebServices.RepositoryLayer.Migrations
                     b.HasIndex("IsActive");
 
                     b.ToTable("WebProductAttributeOptions");
+                });
+
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebProductCategory", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DeletedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DescriptionEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ImagePath")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("NameEn")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int?>("ParentId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DisplayOrder");
+
+                    b.HasIndex("IsActive");
+
+                    b.HasIndex("ParentId");
+
+                    b.HasIndex("Slug")
+                        .IsUnique();
+
+                    b.ToTable("WebProductCategories");
                 });
 
             modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebProductImage", b =>
@@ -631,6 +1157,9 @@ namespace ResnaWebServices.RepositoryLayer.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<decimal?>("BasePrice")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
 
@@ -680,6 +1209,12 @@ namespace ResnaWebServices.RepositoryLayer.Migrations
 
                     b.Property<int>("Stock")
                         .HasColumnType("int");
+
+                    b.Property<decimal?>("TierDiscountAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("TierDiscountPercent")
+                        .HasColumnType("decimal(5,2)");
 
                     b.Property<string>("Title")
                         .IsRequired()
@@ -796,6 +1331,79 @@ namespace ResnaWebServices.RepositoryLayer.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebDiscount", b =>
+                {
+                    b.HasOne("ResnaWebServices.DataLayer.Entities.WebDiscountType", "DiscountType")
+                        .WithMany("Discounts")
+                        .HasForeignKey("DiscountTypeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("DiscountType");
+                });
+
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebDiscountScope", b =>
+                {
+                    b.HasOne("ResnaWebServices.DataLayer.Entities.WebDiscount", "Discount")
+                        .WithMany("Scopes")
+                        .HasForeignKey("DiscountId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ResnaWebServices.DataLayer.Entities.WebDiscountScopeType", "ScopeType")
+                        .WithMany("DiscountScopes")
+                        .HasForeignKey("ScopeTypeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Discount");
+
+                    b.Navigation("ScopeType");
+                });
+
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebPricingTier", b =>
+                {
+                    b.HasOne("ResnaWebServices.DataLayer.Entities.WebProductCategory", "Category")
+                        .WithMany("PricingTiers")
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("ResnaWebServices.DataLayer.Entities.WebDiscountType", "DiscountType")
+                        .WithMany("PricingTiers")
+                        .HasForeignKey("DiscountTypeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ResnaWebServices.DataLayer.Entities.WebPricingTierType", "TierType")
+                        .WithMany("PricingTiers")
+                        .HasForeignKey("TierTypeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ResnaWebServices.DataLayer.Entities.WebProduct", "WebProduct")
+                        .WithMany("PricingTiers")
+                        .HasForeignKey("WebProductId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.Navigation("Category");
+
+                    b.Navigation("DiscountType");
+
+                    b.Navigation("TierType");
+
+                    b.Navigation("WebProduct");
+                });
+
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebProduct", b =>
+                {
+                    b.HasOne("ResnaWebServices.DataLayer.Entities.WebProductCategory", "Category")
+                        .WithMany("Products")
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Category");
+                });
+
             modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebProductAttributeMap", b =>
                 {
                     b.HasOne("ResnaWebServices.DataLayer.Entities.WebProductAttribute", "Attribute")
@@ -824,6 +1432,16 @@ namespace ResnaWebServices.RepositoryLayer.Migrations
                         .IsRequired();
 
                     b.Navigation("Attribute");
+                });
+
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebProductCategory", b =>
+                {
+                    b.HasOne("ResnaWebServices.DataLayer.Entities.WebProductCategory", "Parent")
+                        .WithMany("Children")
+                        .HasForeignKey("ParentId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Parent");
                 });
 
             modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebProductImage", b =>
@@ -892,11 +1510,35 @@ namespace ResnaWebServices.RepositoryLayer.Migrations
                     b.Navigation("UserRoles");
                 });
 
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebDiscount", b =>
+                {
+                    b.Navigation("Scopes");
+                });
+
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebDiscountScopeType", b =>
+                {
+                    b.Navigation("DiscountScopes");
+                });
+
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebDiscountType", b =>
+                {
+                    b.Navigation("Discounts");
+
+                    b.Navigation("PricingTiers");
+                });
+
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebPricingTierType", b =>
+                {
+                    b.Navigation("PricingTiers");
+                });
+
             modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebProduct", b =>
                 {
                     b.Navigation("AttributeMaps");
 
                     b.Navigation("Images");
+
+                    b.Navigation("PricingTiers");
 
                     b.Navigation("ProductItems");
                 });
@@ -906,6 +1548,15 @@ namespace ResnaWebServices.RepositoryLayer.Migrations
                     b.Navigation("AttributeMaps");
 
                     b.Navigation("Options");
+                });
+
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebProductCategory", b =>
+                {
+                    b.Navigation("Children");
+
+                    b.Navigation("PricingTiers");
+
+                    b.Navigation("Products");
                 });
 
             modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebProductItem", b =>

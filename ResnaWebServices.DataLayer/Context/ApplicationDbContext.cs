@@ -73,6 +73,41 @@ public class ApplicationDbContext : DbContext
     /// </summary>
     public DbSet<WebProductImage> WebProductImages { get; set; }
 
+    /// <summary>
+    /// جدول دسته‌بندی محصولات
+    /// </summary>
+    public DbSet<WebProductCategory> WebProductCategories { get; set; }
+
+    /// <summary>
+    /// جدول انواع تخفیف
+    /// </summary>
+    public DbSet<WebDiscountType> WebDiscountTypes { get; set; }
+
+    /// <summary>
+    /// جدول انواع پله تخفیف
+    /// </summary>
+    public DbSet<WebPricingTierType> WebPricingTierTypes { get; set; }
+
+    /// <summary>
+    /// جدول انواع محدوده تخفیف
+    /// </summary>
+    public DbSet<WebDiscountScopeType> WebDiscountScopeTypes { get; set; }
+
+    /// <summary>
+    /// جدول تخفیف‌های پلکانی
+    /// </summary>
+    public DbSet<WebPricingTier> WebPricingTiers { get; set; }
+
+    /// <summary>
+    /// جدول تخفیف‌های عمومی
+    /// </summary>
+    public DbSet<WebDiscount> WebDiscounts { get; set; }
+
+    /// <summary>
+    /// جدول محدوده اعمال تخفیف
+    /// </summary>
+    public DbSet<WebDiscountScope> WebDiscountScopes { get; set; }
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -182,7 +217,13 @@ public class ApplicationDbContext : DbContext
             entity.Property(e => e.Slug).IsRequired().HasMaxLength(200);
             entity.Property(e => e.ImagePath).HasMaxLength(500);
 
+            entity.HasOne(e => e.Category)
+                .WithMany(c => c.Products)
+                .HasForeignKey(e => e.CategoryId)
+                .OnDelete(DeleteBehavior.SetNull);
+
             entity.HasIndex(e => e.Slug).IsUnique();
+            entity.HasIndex(e => e.CategoryId);
             entity.HasIndex(e => e.DisplayOrder);
             entity.HasIndex(e => e.IsActive);
 
@@ -199,6 +240,9 @@ public class ApplicationDbContext : DbContext
             entity.Property(e => e.SKU).HasMaxLength(50);
             entity.Property(e => e.Currency).HasMaxLength(10);
             entity.Property(e => e.ImagePath).HasMaxLength(500);
+            entity.Property(e => e.BasePrice).HasColumnType("decimal(18,2)");
+            entity.Property(e => e.TierDiscountPercent).HasColumnType("decimal(5,2)");
+            entity.Property(e => e.TierDiscountAmount).HasColumnType("decimal(18,2)");
             entity.Property(e => e.Price).HasColumnType("decimal(18,2)");
 
             entity.HasOne(e => e.WebProduct)
@@ -320,6 +364,150 @@ public class ApplicationDbContext : DbContext
             entity.HasQueryFilter(e => !e.IsDeleted);
         });
 
+        // تنظیمات WebProductCategory
+        modelBuilder.Entity<WebProductCategory>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Name).IsRequired().HasMaxLength(200);
+            entity.Property(e => e.NameEn).IsRequired().HasMaxLength(200);
+            entity.Property(e => e.Slug).IsRequired().HasMaxLength(200);
+            entity.Property(e => e.ImagePath).HasMaxLength(500);
+
+            entity.HasOne(e => e.Parent)
+                .WithMany(e => e.Children)
+                .HasForeignKey(e => e.ParentId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasIndex(e => e.Slug).IsUnique();
+            entity.HasIndex(e => e.ParentId);
+            entity.HasIndex(e => e.DisplayOrder);
+            entity.HasIndex(e => e.IsActive);
+
+            entity.HasQueryFilter(e => !e.IsDeleted);
+        });
+
+        // تنظیمات WebDiscountType
+        modelBuilder.Entity<WebDiscountType>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Name).IsRequired().HasMaxLength(100);
+            entity.Property(e => e.NameEn).IsRequired().HasMaxLength(100);
+            entity.Property(e => e.Key).IsRequired().HasMaxLength(50);
+
+            entity.HasIndex(e => e.Key).IsUnique();
+
+            entity.HasQueryFilter(e => !e.IsDeleted);
+        });
+
+        // تنظیمات WebPricingTierType
+        modelBuilder.Entity<WebPricingTierType>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Name).IsRequired().HasMaxLength(100);
+            entity.Property(e => e.NameEn).IsRequired().HasMaxLength(100);
+            entity.Property(e => e.Key).IsRequired().HasMaxLength(50);
+
+            entity.HasIndex(e => e.Key).IsUnique();
+
+            entity.HasQueryFilter(e => !e.IsDeleted);
+        });
+
+        // تنظیمات WebDiscountScopeType
+        modelBuilder.Entity<WebDiscountScopeType>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Name).IsRequired().HasMaxLength(100);
+            entity.Property(e => e.NameEn).IsRequired().HasMaxLength(100);
+            entity.Property(e => e.Key).IsRequired().HasMaxLength(50);
+
+            entity.HasIndex(e => e.Key).IsUnique();
+
+            entity.HasQueryFilter(e => !e.IsDeleted);
+        });
+
+        // تنظیمات WebPricingTier
+        modelBuilder.Entity<WebPricingTier>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Name).IsRequired().HasMaxLength(200);
+            entity.Property(e => e.NameEn).IsRequired().HasMaxLength(200);
+            entity.Property(e => e.DiscountValue).HasColumnType("decimal(18,2)");
+
+            entity.HasOne(e => e.WebProduct)
+                .WithMany(p => p.PricingTiers)
+                .HasForeignKey(e => e.WebProductId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(e => e.Category)
+                .WithMany(c => c.PricingTiers)
+                .HasForeignKey(e => e.CategoryId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(e => e.TierType)
+                .WithMany(t => t.PricingTiers)
+                .HasForeignKey(e => e.TierTypeId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(e => e.DiscountType)
+                .WithMany(t => t.PricingTiers)
+                .HasForeignKey(e => e.DiscountTypeId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasIndex(e => e.WebProductId);
+            entity.HasIndex(e => e.CategoryId);
+            entity.HasIndex(e => e.Priority);
+            entity.HasIndex(e => e.IsActive);
+
+            entity.HasQueryFilter(e => !e.IsDeleted);
+        });
+
+        // تنظیمات WebDiscount
+        modelBuilder.Entity<WebDiscount>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Name).IsRequired().HasMaxLength(200);
+            entity.Property(e => e.NameEn).IsRequired().HasMaxLength(200);
+            entity.Property(e => e.Code).HasMaxLength(50);
+            entity.Property(e => e.DiscountValue).HasColumnType("decimal(18,2)");
+            entity.Property(e => e.MinPurchaseAmount).HasColumnType("decimal(18,2)");
+            entity.Property(e => e.MaxDiscountAmount).HasColumnType("decimal(18,2)");
+
+            entity.HasOne(e => e.DiscountType)
+                .WithMany(t => t.Discounts)
+                .HasForeignKey(e => e.DiscountTypeId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasIndex(e => e.Code).IsUnique().HasFilter("[Code] IS NOT NULL");
+            entity.HasIndex(e => e.StartDate);
+            entity.HasIndex(e => e.EndDate);
+            entity.HasIndex(e => e.Priority);
+            entity.HasIndex(e => e.IsActive);
+
+            entity.HasQueryFilter(e => !e.IsDeleted);
+        });
+
+        // تنظیمات WebDiscountScope
+        modelBuilder.Entity<WebDiscountScope>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+
+            entity.HasOne(e => e.Discount)
+                .WithMany(d => d.Scopes)
+                .HasForeignKey(e => e.DiscountId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(e => e.ScopeType)
+                .WithMany(t => t.DiscountScopes)
+                .HasForeignKey(e => e.ScopeTypeId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasIndex(e => e.DiscountId);
+            entity.HasIndex(e => e.ScopeTypeId);
+            entity.HasIndex(e => e.EntityId);
+
+            entity.HasQueryFilter(e => !e.IsDeleted);
+        });
+
         // Seed Data - نقش‌های پیش‌فرض
         modelBuilder.Entity<Role>().HasData(
             new Role
@@ -356,6 +544,98 @@ public class ApplicationDbContext : DbContext
                 DisplayName = "کاربر",
                 Description = "کاربر عادی",
                 IsSystemRole = true,
+                CreatedDate = new DateTime(2025, 1, 1)
+            }
+        );
+
+        // Seed Data - انواع تخفیف
+        modelBuilder.Entity<WebDiscountType>().HasData(
+            new WebDiscountType
+            {
+                Id = 1,
+                Name = "درصدی",
+                NameEn = "Percentage",
+                Key = "Percentage",
+                Description = "تخفیف به صورت درصد از قیمت",
+                IsActive = true,
+                CreatedDate = new DateTime(2025, 1, 1)
+            },
+            new WebDiscountType
+            {
+                Id = 2,
+                Name = "مبلغی",
+                NameEn = "Fixed Amount",
+                Key = "FixedAmount",
+                Description = "تخفیف به صورت مبلغ ثابت",
+                IsActive = true,
+                CreatedDate = new DateTime(2025, 1, 1)
+            }
+        );
+
+        // Seed Data - انواع پله تخفیف
+        modelBuilder.Entity<WebPricingTierType>().HasData(
+            new WebPricingTierType
+            {
+                Id = 1,
+                Name = "مدت زمان",
+                NameEn = "Duration",
+                Key = "Duration",
+                Description = "تخفیف بر اساس مدت زمان خرید (ماهانه)",
+                IsActive = true,
+                CreatedDate = new DateTime(2025, 1, 1)
+            },
+            new WebPricingTierType
+            {
+                Id = 2,
+                Name = "تعداد",
+                NameEn = "Quantity",
+                Key = "Quantity",
+                Description = "تخفیف بر اساس تعداد خرید",
+                IsActive = true,
+                CreatedDate = new DateTime(2025, 1, 1)
+            }
+        );
+
+        // Seed Data - انواع محدوده تخفیف
+        modelBuilder.Entity<WebDiscountScopeType>().HasData(
+            new WebDiscountScopeType
+            {
+                Id = 1,
+                Name = "همه محصولات",
+                NameEn = "All Products",
+                Key = "AllProducts",
+                Description = "تخفیف برای تمام محصولات اعمال می‌شود",
+                IsActive = true,
+                CreatedDate = new DateTime(2025, 1, 1)
+            },
+            new WebDiscountScopeType
+            {
+                Id = 2,
+                Name = "دسته‌بندی",
+                NameEn = "Category",
+                Key = "Category",
+                Description = "تخفیف برای محصولات یک دسته‌بندی خاص",
+                IsActive = true,
+                CreatedDate = new DateTime(2025, 1, 1)
+            },
+            new WebDiscountScopeType
+            {
+                Id = 3,
+                Name = "محصول پایه",
+                NameEn = "Product",
+                Key = "Product",
+                Description = "تخفیف برای یک محصول پایه خاص",
+                IsActive = true,
+                CreatedDate = new DateTime(2025, 1, 1)
+            },
+            new WebDiscountScopeType
+            {
+                Id = 4,
+                Name = "آیتم محصول",
+                NameEn = "Product Item",
+                Key = "ProductItem",
+                Description = "تخفیف برای یک آیتم محصول خاص",
+                IsActive = true,
                 CreatedDate = new DateTime(2025, 1, 1)
             }
         );

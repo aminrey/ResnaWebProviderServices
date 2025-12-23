@@ -143,6 +143,13 @@ public class ProductItemsController : Controller
 
         // ایجاد آیتم
         var productItem = _mapper.Map<WebProductItem>(input);
+        
+        // تنظیم قیمت نهایی برابر با قیمت پایه (در صورت نبود تخفیف)
+        if (productItem.BasePrice.HasValue && !productItem.Price.HasValue)
+        {
+            productItem.Price = productItem.BasePrice;
+        }
+        
         await _unitOfWork.ProductItems.AddAsync(productItem);
         await _unitOfWork.SaveChangesAsync();
 
@@ -280,6 +287,13 @@ public class ProductItemsController : Controller
 
         // به‌روزرسانی
         _mapper.Map(input, productItem);
+        
+        // تنظیم قیمت نهایی برابر با قیمت پایه (در صورت نبود تخفیف)
+        if (productItem.BasePrice.HasValue && !productItem.Price.HasValue)
+        {
+            productItem.Price = productItem.BasePrice;
+        }
+        
         _unitOfWork.ProductItems.Update(productItem);
 
         // به‌روزرسانی ویژگی‌ها

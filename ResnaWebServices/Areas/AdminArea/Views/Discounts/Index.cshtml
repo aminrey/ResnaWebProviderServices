@@ -1,0 +1,176 @@
+﻿@model List<WebDiscountViewModel>
+@{
+    ViewData["Title"] = "مدیریت تخفیف‌ها";
+    Layout = "_AdminLayout";
+}
+
+<!-- Header -->
+<div class="bg-body-light">
+    <div class="content content-full">
+        <div class="d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center">
+            <h1 class="flex-grow-1 fs-3 fw-semibold my-2 my-sm-3">مدیریت تخفیف‌ها</h1>
+            <nav class="flex-shrink-0 my-2 my-sm-0 ms-sm-3" aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a asp-area="AdminArea" asp-controller="Dashboard" asp-action="Index">داشبورد</a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">تخفیف‌ها</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+</div>
+
+<!-- محتوای صفحه -->
+<div class="content">
+    <!-- آمار سریع -->
+    <div class="row">
+        <div class="col-md-3">
+            <a class="block block-rounded block-link-shadow text-center" href="javascript:void(0)">
+                <div class="block-content block-content-full">
+                    <div class="fs-2 fw-bold text-primary">@Model.Count</div>
+                    <div class="fs-sm fw-semibold text-muted text-uppercase">کل تخفیف‌ها</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-3">
+            <a class="block block-rounded block-link-shadow text-center" href="javascript:void(0)">
+                <div class="block-content block-content-full">
+                    <div class="fs-2 fw-bold text-success">@Model.Count(d => d.StatusDisplay == "فعال")</div>
+                    <div class="fs-sm fw-semibold text-muted text-uppercase">فعال</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-3">
+            <a class="block block-rounded block-link-shadow text-center" href="javascript:void(0)">
+                <div class="block-content block-content-full">
+                    <div class="fs-2 fw-bold text-warning">@Model.Count(d => !string.IsNullOrEmpty(d.Code))</div>
+                    <div class="fs-sm fw-semibold text-muted text-uppercase">با کد تخفیف</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-md-3">
+            <a class="block block-rounded block-link-shadow text-center" href="javascript:void(0)">
+                <div class="block-content block-content-full">
+                    <div class="fs-2 fw-bold text-info">@Model.Sum(d => d.UsageCount)</div>
+                    <div class="fs-sm fw-semibold text-muted text-uppercase">کل استفاده</div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- جدول -->
+    <div class="block block-rounded">
+        <div class="block-header block-header-default">
+            <h3 class="block-title">
+                <i class="fa fa-percent me-1 text-muted"></i> لیست تخفیف‌ها
+            </h3>
+            <div class="block-options">
+                <a asp-action="Create" class="btn btn-sm btn-alt-primary">
+                    <i class="fa fa-plus me-1"></i> افزودن تخفیف
+                </a>
+            </div>
+        </div>
+        <div class="block-content block-content-full">
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="fa fa-check-circle me-1"></i> @TempData["SuccessMessage"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            @if (Model.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped table-vcenter">
+                        <thead>
+                            <tr>
+                                <th style="width: 60px;">شناسه</th>
+                                <th>نام</th>
+                                <th>کد</th>
+                                <th>نوع</th>
+                                <th>مقدار</th>
+                                <th class="text-center">استفاده</th>
+                                <th>بازه زمانی</th>
+                                <th class="text-center">وضعیت</th>
+                                <th style="width: 150px;" class="text-center">عملیات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var discount in Model)
+                            {
+                                <tr>
+                                    <td class="text-center fw-bold">@discount.Id</td>
+                                    <td>
+                                        <span class="fw-semibold">@discount.Name</span>
+                                    </td>
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(discount.Code))
+                                        {
+                                            <code>@discount.Code</code>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">-</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-secondary">@discount.DiscountTypeName</span>
+                                    </td>
+                                    <td class="text-success fw-bold">
+                                        @discount.DiscountDisplay
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge bg-info">@discount.UsageDisplay</span>
+                                    </td>
+                                    <td>
+                                        @if (discount.StartDate.HasValue || discount.EndDate.HasValue)
+                                        {
+                                            <small>
+                                                @(discount.StartDate?.ToString("yyyy/MM/dd") ?? "نامحدود")
+                                                -
+                                                @(discount.EndDate?.ToString("yyyy/MM/dd") ?? "نامحدود")
+                                            </small>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">همیشه</span>
+                                        }
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge bg-@discount.StatusCssClass">@discount.StatusDisplay</span>
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="btn-group">
+                                            <a asp-action="Details" asp-route-id="@discount.Id" class="btn btn-sm btn-alt-secondary" title="جزئیات">
+                                                <i class="fa fa-eye"></i>
+                                            </a>
+                                            <a asp-action="Edit" asp-route-id="@discount.Id" class="btn btn-sm btn-alt-primary" title="ویرایش">
+                                                <i class="fa fa-pencil-alt"></i>
+                                            </a>
+                                            <a asp-action="Delete" asp-route-id="@discount.Id" 
+                                               class="btn btn-sm btn-alt-danger" 
+                                               title="حذف"
+                                               onclick="return confirm('آیا از حذف این تخفیف اطمینان دارید؟');">
+                                                <i class="fa fa-trash-alt"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="alert alert-warning">
+                    <i class="fa fa-info-circle me-1"></i>
+                    هیچ تخفیفی یافت نشد.
+                    <a asp-action="Create" class="alert-link">اولین تخفیف را ایجاد کنید</a>
+                </div>
+            }
+        </div>
+    </div>
+</div>
