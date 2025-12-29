@@ -37,6 +37,18 @@ builder.Services.AddScoped<ResnaWebServices.DataLayer.Services.IPricingService, 
 // Dependency Injection: Price Report Service
 builder.Services.AddScoped<ResnaWebServices.DataLayer.Services.IPriceReportService, ResnaWebServices.DataLayer.Services.PriceReportService>();
 
+// Dependency Injection: Cart Service
+builder.Services.AddScoped<ResnaWebServices.DataLayer.Services.ICartService, ResnaWebServices.DataLayer.Services.CartService>();
+
+// Dependency Injection: Order Service
+builder.Services.AddScoped<ResnaWebServices.DataLayer.Services.IOrderService, ResnaWebServices.DataLayer.Services.OrderService>();
+
+// Dependency Injection: Payment Service
+builder.Services.AddScoped<ResnaWebServices.DataLayer.Services.IPaymentService, ResnaWebServices.DataLayer.Services.PaymentService>();
+
+// Dependency Injection: Payment Gateway Factory
+builder.Services.AddScoped<ResnaWebServices.DataLayer.Services.PaymentGateways.PaymentGatewayFactory>();
+
 // Session برای لاگین
 builder.Services.AddSession(options =>
 {

@@ -1,0 +1,268 @@
+﻿@model IEnumerable<ResnaWebServices.DataLayer.Entities.WebPaymentGateway>
+@{
+    ViewData["Title"] = "مدیریت درگاه‌های پرداخت";
+}
+
+<!-- Hero -->
+<div class="bg-body-light">
+    <div class="content content-full">
+        <div class="d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center">
+            <h1 class="flex-grow-1 fs-3 fw-semibold my-2 my-sm-3">
+                <i class="fa fa-credit-card text-primary me-2"></i>مدیریت درگاه‌های پرداخت
+            </h1>
+            <nav class="flex-shrink-0 my-2 my-sm-0 ms-sm-3" aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a asp-area="AdminArea" asp-controller="Dashboard" asp-action="Index">داشبورد</a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">درگاه‌های پرداخت</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+</div>
+
+<div class="content">
+    <div class="block block-rounded">
+        <div class="block-header block-header-default">
+            <h3 class="block-title">لیست درگاه‌های پرداخت</h3>
+            <div class="block-options">
+                <a asp-action="Create" class="btn btn-sm btn-primary">
+                    <i class="fa fa-plus me-1"></i> افزودن درگاه جدید
+                </a>
+            </div>
+        </div>
+        <div class="block-content">
+            @if (Model == null || !Model.Any())
+            {
+                <div class="text-center py-5">
+                    <i class="fa fa-credit-card fa-3x text-muted mb-3"></i>
+                    <p class="text-muted">درگاهی ثبت نشده است</p>
+                    <a asp-action="Create" class="btn btn-primary">
+                        <i class="fa fa-plus me-1"></i> افزودن اولین درگاه
+                    </a>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-borderless table-striped table-vcenter">
+                        <thead>
+                            <tr>
+                                <th>درگاه</th>
+                                <th class="text-center">کلید</th>
+                                <th class="text-center">وضعیت</th>
+                                <th class="text-center">پیش‌فرض</th>
+                                <th class="text-center">حالت تست</th>
+                                <th class="text-center">ترتیب</th>
+                                <th class="text-center" style="width: 150px;">عملیات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var gateway in Model.OrderBy(g => g.DisplayOrder))
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            @if (!string.IsNullOrEmpty(gateway.LogoPath))
+                                            {
+                                                <img src="@gateway.LogoPath" alt="@gateway.DisplayName" 
+                                                     class="me-3" style="height: 30px;">
+                                            }
+                                            else
+                                            {
+                                                <i class="fa fa-credit-card fa-2x text-muted me-3"></i>
+                                            }
+                                            <div>
+                                                <strong>@gateway.DisplayName</strong>
+                                                @if (!string.IsNullOrEmpty(gateway.Description))
+                                                {
+                                                    <br><small class="text-muted">@gateway.Description</small>
+                                                }
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="text-center">
+                                        <code>@gateway.Key</code>
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="form-check form-switch d-inline-block">
+                                            <input class="form-check-input" type="checkbox" 
+                                                   @(gateway.IsActive ? "checked" : "")
+                                                   onchange="toggleActive(@gateway.Id, this)">
+                                        </div>
+                                    </td>
+                                    <td class="text-center">
+                                        @if (gateway.IsDefault)
+                                        {
+                                            <span class="badge bg-success">
+                                                <i class="fa fa-check me-1"></i> پیش‌فرض
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <button type="button" class="btn btn-sm btn-alt-secondary" 
+                                                    onclick="setDefault(@gateway.Id)">
+                                                تنظیم
+                                            </button>
+                                        }
+                                    </td>
+                                    <td class="text-center">
+                                        @if (gateway.IsTestMode)
+                                        {
+                                            <span class="badge bg-warning">تست</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-primary">عملیاتی</span>
+                                        }
+                                    </td>
+                                    <td class="text-center">@gateway.DisplayOrder</td>
+                                    <td class="text-center">
+                                        <div class="btn-group">
+                                            <a asp-action="Edit" asp-route-id="@gateway.Id" 
+                                               class="btn btn-sm btn-alt-primary" title="ویرایش">
+                                                <i class="fa fa-pencil-alt"></i>
+                                            </a>
+                                            <button type="button" class="btn btn-sm btn-alt-danger" 
+                                                    onclick="deleteGateway(@gateway.Id, '@gateway.DisplayName')" title="حذف">
+                                                <i class="fa fa-trash-alt"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- راهنما -->
+    <div class="block block-rounded">
+        <div class="block-header block-header-default">
+            <h3 class="block-title">
+                <i class="fa fa-info-circle me-1"></i> راهنما
+            </h3>
+        </div>
+        <div class="block-content">
+            <div class="row">
+                <div class="col-md-6">
+                    <h6><i class="fa fa-check-circle text-success me-1"></i> درگاه‌های پشتیبانی شده:</h6>
+                    <ul class="mb-0">
+                        <li><strong>زرین‌پال:</strong> پرکاربردترین درگاه پرداخت ایرانی</li>
+                        <li><strong>آیدی‌پی:</strong> درگاه با کارمزد مناسب</li>
+                        <li><strong>بانک ملت:</strong> درگاه مستقیم بانکی</li>
+                        <li><strong>درگاه تست:</strong> برای توسعه و آزمایش</li>
+                    </ul>
+                </div>
+                <div class="col-md-6">
+                    <h6><i class="fa fa-exclamation-triangle text-warning me-1"></i> نکات مهم:</h6>
+                    <ul class="mb-0">
+                        <li>حتماً یک درگاه را به عنوان پیش‌فرض تنظیم کنید</li>
+                        <li>قبل از راه‌اندازی عملیاتی، حالت تست را غیرفعال کنید</li>
+                        <li>MerchantId و کلیدهای API را از پنل درگاه دریافت کنید</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+<script>
+    var token = $('input[name="__RequestVerificationToken"]').val();
+    if (!token) {
+        // اگر توکن در صفحه نیست، یک فرم مخفی بسازیم
+        $('body').append('@Html.AntiForgeryToken()');
+        token = $('input[name="__RequestVerificationToken"]').val();
+    }
+
+    // فعال/غیرفعال کردن درگاه
+    function toggleActive(id, checkbox) {
+        $.ajax({
+            url: '@Url.Action("ToggleActive", "PaymentGateways", new { area = "AdminArea" })',
+            type: 'POST',
+            data: { id: id, __RequestVerificationToken: token },
+            success: function(response) {
+                if (response.success) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'موفق',
+                        text: response.isActive ? 'درگاه فعال شد' : 'درگاه غیرفعال شد',
+                        timer: 1500,
+                        showConfirmButton: false
+                    });
+                } else {
+                    checkbox.checked = !checkbox.checked;
+                    Swal.fire('خطا', response.message, 'error');
+                }
+            },
+            error: function() {
+                checkbox.checked = !checkbox.checked;
+                Swal.fire('خطا', 'خطا در ارتباط با سرور', 'error');
+            }
+        });
+    }
+
+    // تنظیم پیش‌فرض
+    function setDefault(id) {
+        Swal.fire({
+            title: 'تنظیم پیش‌فرض',
+            text: 'آیا می‌خواهید این درگاه را به عنوان پیش‌فرض تنظیم کنید؟',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonText: 'بله',
+            cancelButtonText: 'انصراف'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.ajax({
+                    url: '@Url.Action("SetDefault", "PaymentGateways", new { area = "AdminArea" })',
+                    type: 'POST',
+                    data: { id: id, __RequestVerificationToken: token },
+                    success: function(response) {
+                        if (response.success) {
+                            Swal.fire('موفق', response.message, 'success').then(() => {
+                                location.reload();
+                            });
+                        } else {
+                            Swal.fire('خطا', response.message, 'error');
+                        }
+                    }
+                });
+            }
+        });
+    }
+
+    // حذف درگاه
+    function deleteGateway(id, name) {
+        Swal.fire({
+            title: 'حذف درگاه',
+            text: `آیا از حذف درگاه "${name}" اطمینان دارید؟`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            confirmButtonText: 'بله، حذف شود',
+            cancelButtonText: 'انصراف'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.ajax({
+                    url: '@Url.Action("Delete", "PaymentGateways", new { area = "AdminArea" })',
+                    type: 'POST',
+                    data: { id: id, __RequestVerificationToken: token },
+                    success: function(response) {
+                        if (response.success) {
+                            Swal.fire('موفق', response.message, 'success').then(() => {
+                                location.reload();
+                            });
+                        } else {
+                            Swal.fire('خطا', response.message, 'error');
+                        }
+                    }
+                });
+            }
+        });
+    }
+</script>
+}

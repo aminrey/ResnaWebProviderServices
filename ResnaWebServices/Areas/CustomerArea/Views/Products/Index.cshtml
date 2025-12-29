@@ -1,0 +1,321 @@
+﻿@model IEnumerable<ResnaWebServices.DataLayer.ViewModels.WebProductItemViewModel>
+@{
+    ViewData["Title"] = "محصولات";
+    Layout = "~/Areas/CustomerArea/Views/Shared/_CustomerLayout.cshtml";
+    var productTitle = ViewBag.ProductTitle as string;
+    var productDescription = ViewBag.ProductDescription as string;
+    var products = ViewBag.Products as IEnumerable<dynamic>;
+    var featuredItems = ViewBag.FeaturedItems as List<ResnaWebServices.DataLayer.ViewModels.WebProductItemViewModel>;
+}
+
+<!-- Hero -->
+<div class="bg-body-light">
+    <div class="content content-full">
+        <div class="d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center">
+            <h1 class="flex-grow-1 fs-3 fw-semibold my-2 my-sm-3">
+                <i class="fa fa-shopping-bag text-primary me-2"></i>
+                @if (!string.IsNullOrEmpty(productTitle))
+                {
+                    @productTitle
+                }
+                else
+                {
+                    @:فروشگاه محصولات
+                }
+            </h1>
+            <nav class="flex-shrink-0 my-2 my-sm-0 ms-sm-3" aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a asp-area="CustomerArea" asp-controller="Dashboard" asp-action="Index">داشبورد</a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">محصولات</li>
+                </ol>
+            </nav>
+        </div>
+        @if (!string.IsNullOrEmpty(productDescription))
+        {
+            <p class="text-muted mb-0">@productDescription</p>
+        }
+    </div>
+</div>
+
+<div class="content">
+    <!-- فیلتر محصولات -->
+    @if (products != null && products.Any())
+    {
+        <div class="block block-rounded">
+            <div class="block-content block-content-full">
+                <div class="row g-2 align-items-center">
+                    <div class="col-auto">
+                        <span class="text-muted">فیلتر بر اساس:</span>
+                    </div>
+                    <div class="col-auto">
+                        <a asp-action="Index" class="btn btn-sm @(ViewBag.ProductTitle == null ? "btn-primary" : "btn-alt-secondary")">
+                            همه محصولات
+                        </a>
+                    </div>
+                    @foreach (var product in products)
+                    {
+                        <div class="col-auto">
+                            <a asp-action="Index" asp-route-productId="@product.Id" 
+                               class="btn btn-sm @(ViewBag.ProductTitle == product.Title ? "btn-primary" : "btn-alt-secondary")">
+                                @product.Title
+                            </a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- آیتم‌های ویژه -->
+    @if (featuredItems != null && featuredItems.Any() && ViewBag.ProductTitle == null)
+    {
+        <div class="block block-rounded">
+            <div class="block-header block-header-default">
+                <h3 class="block-title">
+                    <i class="fa fa-star text-warning me-1"></i> محصولات ویژه
+                </h3>
+            </div>
+            <div class="block-content">
+                <div class="row g-3">
+                    @foreach (var item in featuredItems)
+                    {
+                        <div class="col-md-6 col-xl-3">
+                            <div class="card h-100 border-warning">
+                                @if (!string.IsNullOrEmpty(item.ImageUrl))
+                                {
+                                    <img src="@item.ImageUrl" class="card-img-top" alt="@item.Title" style="height: 150px; object-fit: cover;">
+                                }
+                                else
+                                {
+                                    <div class="card-img-top bg-body-light d-flex align-items-center justify-content-center" style="height: 150px;">
+                                        <i class="fa fa-box fa-3x text-muted"></i>
+                                    </div>
+                                }
+                                <div class="card-body">
+                                    <span class="badge bg-warning text-dark mb-2">
+                                        <i class="fa fa-star me-1"></i> ویژه
+                                    </span>
+                                    <h5 class="card-title">@item.Title</h5>
+                                    <p class="card-text text-muted small">@item.ProductTitle</p>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <span class="fs-5 fw-bold text-primary">@item.FinalPriceDisplay</span>
+                                        @if (item.DiscountPercent > 0)
+                                        {
+                                            <span class="badge bg-danger">@item.DiscountPercent% تخفیف</span>
+                                        }
+                                    </div>
+                                </div>
+                                <div class="card-footer">
+                                    <div class="d-grid gap-2">
+                                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-alt-primary">
+                                            <i class="fa fa-eye me-1"></i> مشاهده جزئیات
+                                        </a>
+                                        <button type="button" class="btn btn-sm btn-success add-to-cart" data-id="@item.Id">
+                                            <i class="fa fa-cart-plus me-1"></i> افزودن به سبد
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+
+    <!-- لیست محصولات -->
+    <div class="block block-rounded">
+        <div class="block-header block-header-default">
+            <h3 class="block-title">
+                <i class="fa fa-list me-1"></i>
+                @if (!string.IsNullOrEmpty(productTitle))
+                {
+                    @:آیتم‌های @productTitle
+                }
+                else
+                {
+                    @:همه محصولات
+                }
+                <span class="badge bg-primary ms-2">@Model.Count() آیتم</span>
+            </h3>
+        </div>
+        <div class="block-content">
+            @if (!Model.Any())
+            {
+                <div class="text-center py-5">
+                    <i class="fa fa-box-open fa-4x text-muted mb-3"></i>
+                    <h4>محصولی یافت نشد</h4>
+                    <p class="text-muted">در حال حاضر محصولی برای نمایش وجود ندارد</p>
+                </div>
+            }
+            else
+            {
+                <div class="row g-3">
+                    @foreach (var item in Model)
+                    {
+                        <div class="col-md-6 col-lg-4 col-xl-3">
+                            <div class="card h-100 product-card">
+                                @if (!string.IsNullOrEmpty(item.ImageUrl))
+                                {
+                                    <img src="@item.ImageUrl" class="card-img-top" alt="@item.Title" style="height: 180px; object-fit: cover;">
+                                }
+                                else
+                                {
+                                    <div class="card-img-top bg-body-light d-flex align-items-center justify-content-center" style="height: 180px;">
+                                        <i class="fa fa-box fa-4x text-muted"></i>
+                                    </div>
+                                }
+                                
+                                <!-- بج‌ها -->
+                                <div class="position-absolute top-0 start-0 p-2">
+                                    @if (item.IsFeatured)
+                                    {
+                                        <span class="badge bg-warning text-dark me-1">
+                                            <i class="fa fa-star"></i>
+                                        </span>
+                                    }
+                                    @if (item.DiscountPercent > 0)
+                                    {
+                                        <span class="badge bg-danger">@item.DiscountPercent%</span>
+                                    }
+                                </div>
+                                
+                                <div class="card-body">
+                                    <h6 class="card-subtitle mb-2 text-muted">@item.ProductTitle</h6>
+                                    <h5 class="card-title">@item.Title</h5>
+                                    
+                                    @if (!string.IsNullOrEmpty(item.ShortDescription))
+                                    {
+                                        <p class="card-text text-muted small">
+                                            @(item.ShortDescription.Length > 80 ? item.ShortDescription.Substring(0, 80) + "..." : item.ShortDescription)
+                                        </p>
+                                    }
+                                    
+                                    <!-- اطلاعات مدت و قیمت -->
+                                    <div class="mb-2">
+                                        @if (item.DurationMonths > 0)
+                                        {
+                                            <span class="badge bg-info me-1">
+                                                <i class="fa fa-clock me-1"></i> @item.DurationMonths ماهه
+                                            </span>
+                                        }
+                                        @if (item.StockQuantity.HasValue && item.StockQuantity <= 5)
+                                        {
+                                            <span class="badge bg-warning text-dark">
+                                                <i class="fa fa-exclamation-triangle me-1"></i> موجودی محدود
+                                            </span>
+                                        }
+                                    </div>
+                                    
+                                    <div class="d-flex justify-content-between align-items-end">
+                                        <div>
+                                            @if (item.HasDiscount)
+                                            {
+                                                <small class="text-decoration-line-through text-muted">@item.BasePriceDisplay</small>
+                                                <br>
+                                            }
+                                            <span class="fs-5 fw-bold text-primary">@item.FinalPriceDisplay</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="card-footer bg-transparent">
+                                    <div class="d-grid gap-2">
+                                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-alt-primary">
+                                            <i class="fa fa-eye me-1"></i> جزئیات
+                                        </a>
+                                        <button type="button" class="btn btn-sm btn-success add-to-cart" 
+                                                data-id="@item.Id" data-title="@item.Title">
+                                            <i class="fa fa-cart-plus me-1"></i> افزودن به سبد
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section styles {
+<style>
+    .product-card {
+        transition: transform 0.3s, box-shadow 0.3s;
+    }
+    .product-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+    }
+</style>
+}
+
+@section scripts {
+<script>
+    // افزودن به سبد خرید
+    $(document).on('click', '.add-to-cart', function() {
+        var btn = $(this);
+        var productItemId = btn.data('id');
+        var title = btn.data('title');
+        
+        btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> در حال افزودن...');
+        
+        $.ajax({
+            url: '@Url.Action("AddToCart", "Cart", new { area = "CustomerArea" })',
+            type: 'POST',
+            data: {
+                productItemId: productItemId,
+                quantity: 1,
+                durationMonths: 1,
+                __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val()
+            },
+            success: function(response) {
+                if (response.success) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'افزوده شد!',
+                        text: response.message,
+                        showCancelButton: true,
+                        confirmButtonText: 'مشاهده سبد',
+                        cancelButtonText: 'ادامه خرید',
+                        timer: 3000
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            window.location.href = '@Url.Action("Index", "Cart", new { area = "CustomerArea" })';
+                        }
+                    });
+                    
+                    // به‌روزرسانی تعداد سبد
+                    updateCartCount();
+                } else {
+                    Swal.fire('خطا', response.message, 'error');
+                }
+            },
+            error: function() {
+                Swal.fire('خطا', 'خطا در ارتباط با سرور', 'error');
+            },
+            complete: function() {
+                btn.prop('disabled', false).html('<i class="fa fa-cart-plus me-1"></i> افزودن به سبد');
+            }
+        });
+    });
+    
+    // به‌روزرسانی تعداد آیتم‌های سبد
+    function updateCartCount() {
+        $.get('@Url.Action("GetCartCount", "Cart", new { area = "CustomerArea" })', function(response) {
+            if (response.count > 0) {
+                $('.cart-count-badge').text(response.count).show();
+            } else {
+                $('.cart-count-badge').hide();
+            }
+        });
+    }
+    
+    // بارگذاری اولیه تعداد سبد
+    updateCartCount();
+</script>
+@Html.AntiForgeryToken()
+}

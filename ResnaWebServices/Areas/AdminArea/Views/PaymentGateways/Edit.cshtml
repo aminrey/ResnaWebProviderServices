@@ -1,0 +1,7 @@
+﻿@model ResnaWebServices.DataLayer.Entities.WebPaymentGateway
+@{
+    ViewData["Title"] = "ویرایش درگاه پرداخت";
+}
+
+<!-- استفاده از View مشترک Create -->
+@await Html.PartialAsync("Create", Model)

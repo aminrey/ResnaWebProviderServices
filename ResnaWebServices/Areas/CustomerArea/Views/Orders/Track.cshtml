@@ -1,0 +1,222 @@
+﻿@model ResnaWebServices.DataLayer.ViewModels.OrderViewModel?
+@{
+    ViewData["Title"] = "پیگیری سفارش";
+    Layout = "~/Areas/CustomerArea/Views/Shared/_CustomerLayout.cshtml";
+    var errorMessage = ViewBag.ErrorMessage as string;
+}
+
+<div class="content">
+    <div class="block block-rounded">
+        <div class="block-header block-header-default">
+            <h3 class="block-title">
+                <i class="fa fa-search me-2"></i> پیگیری سفارش
+            </h3>
+        </div>
+        <div class="block-content">
+            <form asp-action="Track" method="get" class="row g-3 justify-content-center">
+                <div class="col-md-6">
+                    <label class="form-label">شماره سفارش</label>
+                    <div class="input-group">
+                        <input type="text" name="orderNumber" class="form-control form-control-lg" 
+                               placeholder="مثال: ORD-20241229-123456" dir="ltr"
+                               value="@Context.Request.Query["orderNumber"]">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fa fa-search me-1"></i> جستجو
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    @if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="alert alert-danger">
+            <i class="fa fa-exclamation-circle me-2"></i> @errorMessage
+        </div>
+    }
+
+    @if (Model != null)
+    {
+        <div class="row">
+            <div class="col-lg-8">
+                <!-- اطلاعات سفارش -->
+                <div class="block block-rounded">
+                    <div class="block-header block-header-default">
+                        <h3 class="block-title">اطلاعات سفارش</h3>
+                    </div>
+                    <div class="block-content">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="text-muted">شماره سفارش:</label>
+                                <div class="fw-bold">@Model.OrderNumber</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="text-muted">تاریخ ثبت:</label>
+                                <div>@Model.CreatedDatePersian</div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="text-muted">وضعیت:</label>
+                                <div>
+                                    <span class="badge bg-@Model.StatusColorClass fs-6">
+                                        <i class="fa @Model.StatusIconClass me-1"></i>
+                                        @Model.StatusDisplayName
+                                    </span>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="text-muted">مبلغ کل:</label>
+                                <div class="fw-bold text-primary fs-5">@Model.TotalDisplay</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- آیتم‌های سفارش -->
+                <div class="block block-rounded">
+                    <div class="block-header block-header-default">
+                        <h3 class="block-title">
+                            <i class="fa fa-list me-1"></i> آیتم‌های سفارش
+                        </h3>
+                    </div>
+                    <div class="block-content">
+                        <div class="table-responsive">
+                            <table class="table table-borderless table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>محصول</th>
+                                        <th class="text-center">مدت</th>
+                                        <th class="text-center">تعداد</th>
+                                        <th class="text-center">قیمت</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var item in Model.Items)
+                                    {
+                                        <tr>
+                                            <td>
+                                                <strong>@item.ProductTitle</strong>
+                                                @if (!string.IsNullOrEmpty(item.ProductSKU))
+                                                {
+                                                    <br><small class="text-muted">@item.ProductSKU</small>
+                                                }
+                                            </td>
+                                            <td class="text-center">@item.DurationDisplay</td>
+                                            <td class="text-center">@item.Quantity</td>
+                                            <td class="text-center">@item.TotalDisplay</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <!-- وضعیت پیشرفت -->
+                <div class="block block-rounded">
+                    <div class="block-header block-header-default">
+                        <h3 class="block-title">
+                            <i class="fa fa-tasks me-1"></i> وضعیت پیشرفت
+                        </h3>
+                    </div>
+                    <div class="block-content">
+                        <ul class="list-group list-group-flush">
+                            <li class="list-group-item d-flex align-items-center">
+                                <i class="fa fa-check-circle text-success me-3 fa-lg"></i>
+                                <div>
+                                    <strong>ثبت سفارش</strong>
+                                    <small class="text-muted d-block">@Model.CreatedDatePersian</small>
+                                </div>
+                            </li>
+
+                            @if (Model.PaidDate.HasValue)
+                            {
+                                <li class="list-group-item d-flex align-items-center">
+                                    <i class="fa fa-check-circle text-success me-3 fa-lg"></i>
+                                    <div>
+                                        <strong>پرداخت شده</strong>
+                                        <small class="text-muted d-block">@Model.PaidDatePersian</small>
+                                    </div>
+                                </li>
+                            }
+                            else if (Model.StatusName == "Pending")
+                            {
+                                <li class="list-group-item d-flex align-items-center">
+                                    <i class="fa fa-clock text-warning me-3 fa-lg"></i>
+                                    <div>
+                                        <strong>در انتظار پرداخت</strong>
+                                    </div>
+                                </li>
+                            }
+
+                            @if (Model.ConfirmedDate.HasValue)
+                            {
+                                <li class="list-group-item d-flex align-items-center">
+                                    <i class="fa fa-check-circle text-success me-3 fa-lg"></i>
+                                    <div>
+                                        <strong>تأیید شده</strong>
+                                        <small class="text-muted d-block">@Model.ConfirmedDatePersian</small>
+                                    </div>
+                                </li>
+                            }
+                            else if (Model.StatusName == "Paid")
+                            {
+                                <li class="list-group-item d-flex align-items-center">
+                                    <i class="fa fa-hourglass-half text-info me-3 fa-lg"></i>
+                                    <div>
+                                        <strong>در انتظار تأیید</strong>
+                                    </div>
+                                </li>
+                            }
+
+                            @if (Model.ActivatedDate.HasValue)
+                            {
+                                <li class="list-group-item d-flex align-items-center">
+                                    <i class="fa fa-check-circle text-success me-3 fa-lg"></i>
+                                    <div>
+                                        <strong>فعال شده</strong>
+                                        <small class="text-muted d-block">@Model.ActivatedDatePersian</small>
+                                    </div>
+                                </li>
+                            }
+
+                            @if (Model.CancelledDate.HasValue)
+                            {
+                                <li class="list-group-item d-flex align-items-center">
+                                    <i class="fa fa-times-circle text-danger me-3 fa-lg"></i>
+                                    <div>
+                                        <strong>لغو شده</strong>
+                                        <small class="text-danger d-block">@Model.CancellationReason</small>
+                                    </div>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- دکمه‌ها -->
+                @if (Model.StatusName == "Pending")
+                {
+                    <a asp-action="Index" asp-controller="Checkout" asp-route-orderId="@Model.Id" 
+                       class="btn btn-success btn-lg w-100 mb-3">
+                        <i class="fa fa-credit-card me-2"></i> پرداخت سفارش
+                    </a>
+                }
+
+                <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-primary w-100">
+                    <i class="fa fa-eye me-2"></i> مشاهده جزئیات کامل
+                </a>
+            </div>
+        </div>
+    }
+    else if (!string.IsNullOrEmpty(Context.Request.Query["orderNumber"]))
+    {
+        <div class="text-center py-5">
+            <i class="fa fa-search fa-4x text-muted mb-3"></i>
+            <h4>سفارشی با این شماره یافت نشد</h4>
+            <p class="text-muted">لطفاً شماره سفارش را بررسی کنید</p>
+        </div>
+    }
+</div>

@@ -59,6 +59,43 @@
                     </ul>
                 </li>
 
+                <!-- فروشگاه -->
+                <li class="nav-main-heading">فروشگاه</li>
+                <li class="nav-main-item @(currentController == "Products" ? "active" : "")">
+                    <a class="nav-main-link @(currentController == "Products" ? "active" : "")" asp-area="CustomerArea" asp-controller="Products" asp-action="Index">
+                        <i class="nav-main-link-icon fa fa-shopping-bag text-success"></i>
+                        <span class="nav-main-link-name">محصولات</span>
+                    </a>
+                </li>
+                <li class="nav-main-item @(currentController == "Cart" ? "active" : "")">
+                    <a class="nav-main-link @(currentController == "Cart" ? "active" : "")" asp-area="CustomerArea" asp-controller="Cart" asp-action="Index">
+                        <i class="nav-main-link-icon fa fa-shopping-cart text-warning"></i>
+                        <span class="nav-main-link-name">سبد خرید</span>
+                        <span class="badge bg-warning text-dark ms-auto cart-count-badge" style="display: none;">0</span>
+                    </a>
+                </li>
+
+                <!-- سفارشات -->
+                <li class="nav-main-heading">سفارشات</li>
+                <li class="nav-main-item @(currentController == "Orders" || currentController == "Checkout" ? "open" : "")">
+                    <a class="nav-main-link nav-main-link-submenu" data-toggle="submenu" aria-haspopup="true" aria-expanded="@(currentController == "Orders" || currentController == "Checkout" ? "true" : "false")" href="#">
+                        <i class="nav-main-link-icon fa fa-receipt text-primary"></i>
+                        <span class="nav-main-link-name">سفارشات من</span>
+                    </a>
+                    <ul class="nav-main-submenu">
+                        <li class="nav-main-item">
+                            <a class="nav-main-link @(IsMenuItemActive(currentController, currentAction, "Orders", "Index") ? "active" : "")" asp-area="CustomerArea" asp-controller="Orders" asp-action="Index">
+                                <span class="nav-main-link-name">لیست سفارشات</span>
+                            </a>
+                        </li>
+                        <li class="nav-main-item">
+                            <a class="nav-main-link @(IsMenuItemActive(currentController, currentAction, "Orders", "Track") ? "active" : "")" asp-area="CustomerArea" asp-controller="Orders" asp-action="Track">
+                                <span class="nav-main-link-name">پیگیری سفارش</span>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
                 <!-- خروج -->
                 <li class="nav-main-heading">خروج</li>
                 <li class="nav-main-item">

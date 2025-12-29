@@ -247,6 +247,54 @@
                     </a>
                 </li>
 
+                <!-- ============== 🛒 ORDER MANAGEMENT SECTION ============== -->
+                <li class="nav-main-heading">سفارشات و پرداخت</li>
+
+                <!-- سفارشات -->
+                <li class="nav-main-item @(currentController == "Orders" ? "open" : "")">
+                    <a class="nav-main-link nav-main-link-submenu" data-toggle="submenu" aria-haspopup="true" aria-expanded="@(currentController == "Orders" ? "true" : "false")" href="#">
+                        <i class="nav-main-link-icon fa fa-receipt text-primary"></i>
+                        <span class="nav-main-link-name">سفارشات</span>
+                    </a>
+                    <ul class="nav-main-submenu">
+                        <li class="nav-main-item">
+                            <a class="nav-main-link @(IsMenuItemActive(currentController, currentAction, "Orders", "Index") ? "active" : "")" asp-area="AdminArea" asp-controller="Orders" asp-action="Index">
+                                <span class="nav-main-link-name">همه سفارشات</span>
+                            </a>
+                        </li>
+                        <li class="nav-main-item">
+                            <a class="nav-main-link @(IsMenuItemActive(currentController, currentAction, "Orders", "Pending") ? "active" : "")" asp-area="AdminArea" asp-controller="Orders" asp-action="Pending">
+                                <span class="nav-main-link-name">در انتظار تأیید</span>
+                            </a>
+                        </li>
+                        <li class="nav-main-item">
+                            <a class="nav-main-link @(IsMenuItemActive(currentController, currentAction, "Orders", "Report") ? "active" : "")" asp-area="AdminArea" asp-controller="Orders" asp-action="Report">
+                                <span class="nav-main-link-name">گزارش سفارشات</span>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+                <!-- درگاه‌های پرداخت -->
+                <li class="nav-main-item @(currentController == "PaymentGateways" ? "open" : "")">
+                    <a class="nav-main-link nav-main-link-submenu" data-toggle="submenu" aria-haspopup="true" aria-expanded="@(currentController == "PaymentGateways" ? "true" : "false")" href="#">
+                        <i class="nav-main-link-icon fa fa-credit-card text-info"></i>
+                        <span class="nav-main-link-name">درگاه‌های پرداخت</span>
+                    </a>
+                    <ul class="nav-main-submenu">
+                        <li class="nav-main-item">
+                            <a class="nav-main-link @(IsMenuItemActive(currentController, currentAction, "PaymentGateways", "Index") ? "active" : "")" asp-area="AdminArea" asp-controller="PaymentGateways" asp-action="Index">
+                                <span class="nav-main-link-name">لیست درگاه‌ها</span>
+                            </a>
+                        </li>
+                        <li class="nav-main-item">
+                            <a class="nav-main-link @(IsMenuItemActive(currentController, currentAction, "PaymentGateways", "Create") ? "active" : "")" asp-area="AdminArea" asp-controller="PaymentGateways" asp-action="Create">
+                                <span class="nav-main-link-name">افزودن درگاه</span>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
                 <!-- ============== 🚪 LOGOUT ============== -->
                 <li class="nav-main-heading">خروج</li>
                 <li class="nav-main-item">

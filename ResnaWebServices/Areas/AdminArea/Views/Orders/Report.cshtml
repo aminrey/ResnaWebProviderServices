@@ -1,0 +1,252 @@
+﻿@model List<ResnaWebServices.DataLayer.ViewModels.OrderListViewModel>
+@{
+    ViewData["Title"] = "گزارش سفارشات";
+    var fromDate = ViewBag.FromDate as DateTime?;
+    var toDate = ViewBag.ToDate as DateTime?;
+    var totalOrders = ViewBag.TotalOrders as int? ?? 0;
+    var totalAmount = ViewBag.TotalAmount as decimal? ?? 0;
+}
+
+<!-- Hero -->
+<div class="bg-body-light">
+    <div class="content content-full">
+        <div class="d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center">
+            <h1 class="flex-grow-1 fs-3 fw-semibold my-2 my-sm-3">
+                <i class="fa fa-chart-bar text-primary me-2"></i>گزارش سفارشات
+            </h1>
+            <nav class="flex-shrink-0 my-2 my-sm-0 ms-sm-3" aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a asp-area="AdminArea" asp-controller="Dashboard" asp-action="Index">داشبورد</a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a asp-area="AdminArea" asp-controller="Orders" asp-action="Index">سفارشات</a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">گزارش</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+</div>
+
+<div class="content">
+    <!-- فیلترها -->
+    <div class="block block-rounded">
+        <div class="block-header block-header-default">
+            <h3 class="block-title">
+                <i class="fa fa-filter me-1"></i> فیلترها
+            </h3>
+        </div>
+        <div class="block-content">
+            <form asp-action="Report" method="get">
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="form-label">از تاریخ</label>
+                        <input type="date" name="fromDate" class="form-control" 
+                               value="@(fromDate?.ToString("yyyy-MM-dd"))">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">تا تاریخ</label>
+                        <input type="date" name="toDate" class="form-control" 
+                               value="@(toDate?.ToString("yyyy-MM-dd"))">
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">&nbsp;</label>
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary flex-grow-1">
+                                <i class="fa fa-search me-1"></i> جستجو
+                            </button>
+                            <a asp-action="Report" class="btn btn-alt-secondary">
+                                <i class="fa fa-times"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- آمار کلی -->
+    <div class="row">
+        <div class="col-md-6 col-xl-3">
+            <div class="block block-rounded">
+                <div class="block-content block-content-full">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <p class="text-muted mb-0">تعداد سفارشات</p>
+                            <h3 class="mb-0">@totalOrders.ToString("N0")</h3>
+                        </div>
+                        <div class="ms-3">
+                            <i class="fa fa-receipt fa-2x text-primary"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-3">
+            <div class="block block-rounded">
+                <div class="block-content block-content-full">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <p class="text-muted mb-0">مجموع فروش</p>
+                            <h3 class="mb-0">@totalAmount.ToString("N0") <small class="text-muted">تومان</small></h3>
+                        </div>
+                        <div class="ms-3">
+                            <i class="fa fa-money-bill-wave fa-2x text-success"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-3">
+            <div class="block block-rounded">
+                <div class="block-content block-content-full">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <p class="text-muted mb-0">میانگین سفارش</p>
+                            <h3 class="mb-0">
+                                @(totalOrders > 0 ? (totalAmount / totalOrders).ToString("N0") : "0")
+                                <small class="text-muted">تومان</small>
+                            </h3>
+                        </div>
+                        <div class="ms-3">
+                            <i class="fa fa-chart-line fa-2x text-info"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-xl-3">
+            <div class="block block-rounded">
+                <div class="block-content block-content-full">
+                    <div class="d-flex align-items-center justify-content-between">
+                        <div>
+                            <p class="text-muted mb-0">دوره گزارش</p>
+                            <h5 class="mb-0">
+                                @if (fromDate.HasValue && toDate.HasValue)
+                                {
+                                    @:@((toDate.Value - fromDate.Value).Days) روز
+                                }
+                                else
+                                {
+                                    @:همه زمان‌ها
+                                }
+                            </h5>
+                        </div>
+                        <div class="ms-3">
+                            <i class="fa fa-calendar-alt fa-2x text-warning"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- لیست سفارشات -->
+    <div class="block block-rounded">
+        <div class="block-header block-header-default">
+            <h3 class="block-title">لیست سفارشات</h3>
+            <div class="block-options">
+                <button type="button" class="btn btn-sm btn-alt-success" onclick="exportToExcel()">
+                    <i class="fa fa-file-excel me-1"></i> خروجی اکسل
+                </button>
+            </div>
+        </div>
+        <div class="block-content">
+            @if (Model == null || !Model.Any())
+            {
+                <div class="text-center py-5">
+                    <i class="fa fa-search fa-3x text-muted mb-3"></i>
+                    <p class="text-muted">سفارشی با این فیلترها یافت نشد</p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-bordered table-striped table-vcenter" id="reportTable">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>شماره سفارش</th>
+                                <th>مشتری</th>
+                                <th class="text-center">تعداد آیتم</th>
+                                <th class="text-center">مبلغ</th>
+                                <th class="text-center">وضعیت</th>
+                                <th class="text-center">تاریخ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @{ var index = 1; }
+                            @foreach (var order in Model)
+                            {
+                                <tr>
+                                    <td>@(index++)</td>
+                                    <td>
+                                        <a asp-action="Details" asp-route-id="@order.Id">
+                                            @order.OrderNumber
+                                        </a>
+                                    </td>
+                                    <td>@order.UserFullName</td>
+                                    <td class="text-center">@order.ItemCount</td>
+                                    <td class="text-center">@order.TotalDisplay</td>
+                                    <td class="text-center">
+                                        <span class="badge bg-@order.StatusColorClass">@order.StatusDisplayName</span>
+                                    </td>
+                                    <td class="text-center">@order.CreatedDatePersian</td>
+                                </tr>
+                            }
+                        </tbody>
+                        <tfoot class="table-light">
+                            <tr class="fw-bold">
+                                <td colspan="4" class="text-end">جمع کل:</td>
+                                <td class="text-center">@totalAmount.ToString("N0") تومان</td>
+                                <td colspan="2"></td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section scripts {
+<script>
+    function exportToExcel() {
+        // استفاده از DataTables برای خروجی
+        var table = document.getElementById('reportTable');
+        if (!table) {
+            Swal.fire('خطا', 'جدولی برای خروجی وجود ندارد', 'error');
+            return;
+        }
+
+        var csv = [];
+        var rows = table.querySelectorAll('tr');
+
+        for (var i = 0; i < rows.length; i++) {
+            var row = [], cols = rows[i].querySelectorAll('td, th');
+            for (var j = 0; j < cols.length; j++) {
+                row.push(cols[j].innerText);
+            }
+            csv.push(row.join(','));
+        }
+
+        var csvFile = new Blob(['\uFEFF' + csv.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        var downloadLink = document.createElement('a');
+        downloadLink.download = 'orders-report-' + new Date().toISOString().split('T')[0] + '.csv';
+        downloadLink.href = window.URL.createObjectURL(csvFile);
+        downloadLink.style.display = 'none';
+        document.body.appendChild(downloadLink);
+        downloadLink.click();
+        document.body.removeChild(downloadLink);
+
+        Swal.fire({
+            icon: 'success',
+            title: 'موفق',
+            text: 'فایل گزارش دانلود شد',
+            timer: 1500,
+            showConfirmButton: false
+        });
+    }
+</script>
+}

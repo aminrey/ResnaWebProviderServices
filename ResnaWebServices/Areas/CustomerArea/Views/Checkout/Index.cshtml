@@ -1,0 +1,184 @@
+﻿@model ResnaWebServices.DataLayer.ViewModels.OrderViewModel
+@{
+    ViewData["Title"] = "پرداخت سفارش";
+    var gateways = ViewBag.PaymentGateways as List<ResnaWebServices.DataLayer.ViewModels.PaymentGatewayViewModel>;
+}
+
+<!-- Hero -->
+<div class="bg-body-light">
+    <div class="content content-full">
+        <div class="d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center">
+            <h1 class="flex-grow-1 fs-3 fw-semibold my-2 my-sm-3">
+                <i class="fa fa-credit-card text-primary me-2"></i>پرداخت سفارش
+            </h1>
+            <nav class="flex-shrink-0 my-2 my-sm-0 ms-sm-3" aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a asp-area="CustomerArea" asp-controller="Dashboard" asp-action="Index">داشبورد</a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a asp-area="CustomerArea" asp-controller="Orders" asp-action="Index">سفارشات</a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">پرداخت</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+</div>
+
+<div class="content">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <!-- خلاصه سفارش -->
+            <div class="block block-rounded">
+                <div class="block-header block-header-default">
+                    <h3 class="block-title">
+                        <i class="fa fa-receipt me-1"></i> سفارش @Model.OrderNumber
+                    </h3>
+                </div>
+                <div class="block-content">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p class="mb-2">
+                                <strong>تعداد آیتم:</strong>
+                                <span class="badge bg-secondary">@Model.Items.Count محصول</span>
+                            </p>
+                            <p class="mb-2">
+                                <strong>تاریخ ثبت:</strong>
+                                @Model.CreatedDatePersian
+                            </p>
+                        </div>
+                        <div class="col-md-6 text-md-end">
+                            <p class="mb-2">
+                                <strong>جمع کل:</strong>
+                                <span class="text-muted">@Model.SubTotal.ToString("N0") @Model.Currency</span>
+                            </p>
+                            @if (Model.TierDiscountTotal > 0 || Model.DiscountAmount > 0)
+                            {
+                                <p class="mb-2 text-success">
+                                    <strong>تخفیف:</strong>
+                                    -@((Model.TierDiscountTotal + Model.DiscountAmount).ToString("N0")) @Model.Currency
+                                </p>
+                            }
+                            <p class="mb-0 fs-4">
+                                <strong>مبلغ قابل پرداخت:</strong>
+                                <span class="text-primary fw-bold">@Model.TotalDisplay</span>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- انتخاب درگاه پرداخت -->
+            <div class="block block-rounded">
+                <div class="block-header block-header-default">
+                    <h3 class="block-title">
+                        <i class="fa fa-university me-1"></i> انتخاب درگاه پرداخت
+                    </h3>
+                </div>
+                <div class="block-content">
+                    @if (gateways == null || !gateways.Any())
+                    {
+                        <div class="alert alert-warning">
+                            <i class="fa fa-exclamation-triangle me-1"></i>
+                            در حال حاضر درگاه پرداخت فعالی وجود ندارد. لطفاً بعداً مراجعه کنید.
+                        </div>
+                    }
+                    else
+                    {
+                        <form asp-action="Pay" method="post">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="orderId" value="@Model.Id" />
+
+                            <div class="row g-3">
+                                @foreach (var gateway in gateways)
+                                {
+                                    <div class="col-md-6">
+                                        <div class="form-check form-check-inline-block p-3 border rounded gateway-option @(gateway.IsDefault ? "border-primary" : "")" 
+                                             style="cursor: pointer; width: 100%;">
+                                            <input class="form-check-input" type="radio" name="gatewayId" 
+                                                   id="gateway_@gateway.Id" value="@gateway.Id" 
+                                                   @(gateway.IsDefault ? "checked" : "") required>
+                                            <label class="form-check-label d-flex align-items-center w-100" for="gateway_@gateway.Id">
+                                                @if (!string.IsNullOrEmpty(gateway.LogoPath))
+                                                {
+                                                    <img src="@gateway.LogoPath" alt="@gateway.DisplayName" 
+                                                         class="me-3" style="height: 40px;">
+                                                }
+                                                else
+                                                {
+                                                    <i class="fa fa-credit-card fa-2x text-muted me-3"></i>
+                                                }
+                                                <div>
+                                                    <strong>@gateway.DisplayName</strong>
+                                                    @if (!string.IsNullOrEmpty(gateway.Description))
+                                                    {
+                                                        <br><small class="text-muted">@gateway.Description</small>
+                                                    }
+                                                    @if (gateway.IsDefault)
+                                                    {
+                                                        <br><span class="badge bg-primary">پیشنهادی</span>
+                                                    }
+                                                </div>
+                                            </label>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+
+                            <div class="mt-4 text-center">
+                                <button type="submit" class="btn btn-lg btn-success px-5">
+                                    <i class="fa fa-lock me-2"></i> پرداخت امن
+                                </button>
+                            </div>
+
+                            <div class="mt-3 text-center">
+                                <small class="text-muted">
+                                    <i class="fa fa-shield-alt me-1"></i>
+                                    پرداخت شما از طریق درگاه امن بانکی انجام می‌شود
+                                </small>
+                            </div>
+                        </form>
+                    }
+                </div>
+            </div>
+
+            <!-- راهنما -->
+            <div class="block block-rounded">
+                <div class="block-content">
+                    <div class="row text-center">
+                        <div class="col-md-4">
+                            <i class="fa fa-shield-alt fa-2x text-success mb-2"></i>
+                            <p class="mb-0"><strong>پرداخت امن</strong></p>
+                            <small class="text-muted">رمزنگاری SSL</small>
+                        </div>
+                        <div class="col-md-4">
+                            <i class="fa fa-undo fa-2x text-info mb-2"></i>
+                            <p class="mb-0"><strong>ضمانت بازگشت</strong></p>
+                            <small class="text-muted">7 روز ضمانت</small>
+                        </div>
+                        <div class="col-md-4">
+                            <i class="fa fa-headset fa-2x text-primary mb-2"></i>
+                            <p class="mb-0"><strong>پشتیبانی</strong></p>
+                            <small class="text-muted">24/7 آنلاین</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section scripts {
+<script>
+    // انتخاب درگاه با کلیک روی کادر
+    $('.gateway-option').on('click', function() {
+        $(this).find('input[type="radio"]').prop('checked', true);
+        $('.gateway-option').removeClass('border-primary bg-primary-light');
+        $(this).addClass('border-primary bg-primary-light');
+    });
+
+    // نشان دادن انتخاب اولیه
+    $('input[name="gatewayId"]:checked').closest('.gateway-option').addClass('border-primary bg-primary-light');
+</script>
+}

@@ -53,5 +53,45 @@ public enum LogType
     /// <summary>
     /// تغییر رمز عبور
     /// </summary>
-    ChangePassword = 10
+    ChangePassword = 10,
+
+    /// <summary>
+    /// افزودن به سبد خرید
+    /// </summary>
+    AddToCart = 11,
+
+    /// <summary>
+    /// حذف از سبد خرید
+    /// </summary>
+    RemoveFromCart = 12,
+
+    /// <summary>
+    /// ایجاد سفارش
+    /// </summary>
+    CreateOrder = 13,
+
+    /// <summary>
+    /// لغو سفارش
+    /// </summary>
+    CancelOrder = 14,
+
+    /// <summary>
+    /// درخواست پرداخت
+    /// </summary>
+    PaymentRequest = 15,
+
+    /// <summary>
+    /// پرداخت موفق
+    /// </summary>
+    PaymentSuccess = 16,
+
+    /// <summary>
+    /// پرداخت ناموفق
+    /// </summary>
+    PaymentFailed = 17,
+
+    /// <summary>
+    /// تأیید سفارش توسط ادمین
+    /// </summary>
+    ConfirmOrder = 18
 }

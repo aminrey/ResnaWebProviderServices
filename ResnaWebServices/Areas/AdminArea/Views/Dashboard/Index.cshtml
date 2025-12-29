@@ -53,6 +53,53 @@
 </div>
 <!-- END Hero Stats -->
 
+<!-- دسترسی سریع به سیستم سفارش و پرداخت -->
+<div class="block block-rounded">
+    <div class="block-header block-header-default">
+        <h3 class="block-title">
+            <i class="fa fa-rocket text-primary me-1"></i> دسترسی سریع - سیستم سفارش و پرداخت
+            <span class="badge bg-success">جدید</span>
+        </h3>
+    </div>
+    <div class="block-content">
+        <div class="row g-3">
+            <div class="col-md-3">
+                <a asp-area="AdminArea" asp-controller="Orders" asp-action="Index" class="block block-rounded block-link-shadow text-center">
+                    <div class="block-content block-content-full">
+                        <i class="fa fa-receipt fa-3x text-primary mb-3"></i>
+                        <p class="fw-semibold mb-0">مدیریت سفارشات</p>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-3">
+                <a asp-area="AdminArea" asp-controller="Orders" asp-action="Pending" class="block block-rounded block-link-shadow text-center">
+                    <div class="block-content block-content-full">
+                        <i class="fa fa-clock fa-3x text-warning mb-3"></i>
+                        <p class="fw-semibold mb-0">سفارشات در انتظار</p>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-3">
+                <a asp-area="AdminArea" asp-controller="PaymentGateways" asp-action="Index" class="block block-rounded block-link-shadow text-center">
+                    <div class="block-content block-content-full">
+                        <i class="fa fa-credit-card fa-3x text-info mb-3"></i>
+                        <p class="fw-semibold mb-0">درگاه‌های پرداخت</p>
+                    </div>
+                </a>
+            </div>
+            <div class="col-md-3">
+                <a asp-area="AdminArea" asp-controller="Orders" asp-action="Report" class="block block-rounded block-link-shadow text-center">
+                    <div class="block-content block-content-full">
+                        <i class="fa fa-chart-bar fa-3x text-success mb-3"></i>
+                        <p class="fw-semibold mb-0">گزارش فروش</p>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+<!-- END دسترسی سریع -->
+
 <!-- آخرین کاربران -->
 <div class="block block-rounded">
     <div class="block-header block-header-default">

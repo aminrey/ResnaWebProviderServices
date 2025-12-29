@@ -1,0 +1,89 @@
+﻿@model List<ResnaWebServices.DataLayer.ViewModels.OrderListViewModel>
+@{
+    ViewData["Title"] = "سفارشات من";
+}
+
+<!-- Hero -->
+<div class="bg-body-light">
+    <div class="content content-full">
+        <div class="d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center">
+            <h1 class="flex-grow-1 fs-3 fw-semibold my-2 my-sm-3">
+                <i class="fa fa-receipt text-primary me-2"></i>سفارشات من
+            </h1>
+            <nav class="flex-shrink-0 my-2 my-sm-0 ms-sm-3" aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a asp-area="CustomerArea" asp-controller="Dashboard" asp-action="Index">داشبورد</a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">سفارشات</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+</div>
+
+<div class="content">
+    @if (Model == null || !Model.Any())
+    {
+        <div class="block block-rounded">
+            <div class="block-content block-content-full text-center py-5">
+                <i class="fa fa-receipt fa-4x text-muted mb-4"></i>
+                <h3 class="text-muted">هنوز سفارشی ثبت نکرده‌اید</h3>
+                <p class="text-muted mb-4">با ثبت اولین سفارش، لیست سفارشات خود را اینجا مشاهده کنید</p>
+                <a asp-area="CustomerArea" asp-controller="Products" asp-action="Index" class="btn btn-primary">
+                    <i class="fa fa-shopping-bag me-1"></i> مشاهده محصولات
+                </a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="block block-rounded">
+            <div class="block-content">
+                <div class="table-responsive">
+                    <table class="table table-borderless table-striped table-vcenter">
+                        <thead>
+                            <tr>
+                                <th>شماره سفارش</th>
+                                <th class="text-center">تعداد آیتم</th>
+                                <th class="text-center">مبلغ کل</th>
+                                <th class="text-center">وضعیت</th>
+                                <th class="text-center">تاریخ</th>
+                                <th class="text-center" style="width: 120px;">عملیات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var order in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        <a asp-action="Details" asp-route-id="@order.Id" class="fw-semibold">
+                                            @order.OrderNumber
+                                        </a>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge bg-secondary">@order.ItemCount محصول</span>
+                                    </td>
+                                    <td class="text-center">
+                                        <strong class="text-primary">@order.TotalDisplay</strong>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge bg-@order.StatusColorClass">@order.StatusDisplayName</span>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="text-muted">@order.CreatedDatePersian</span>
+                                    </td>
+                                    <td class="text-center">
+                                        <a asp-action="Details" asp-route-id="@order.Id" class="btn btn-sm btn-alt-primary">
+                                            <i class="fa fa-eye me-1"></i> جزئیات
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+</div>

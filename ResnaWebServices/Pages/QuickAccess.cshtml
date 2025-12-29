@@ -1,0 +1,225 @@
+﻿@page
+@{
+    ViewData["Title"] = "راهنمای دسترسی سریع";
+    Layout = null;
+}
+<!DOCTYPE html>
+<html dir="rtl" lang="fa">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>راهنمای دسترسی سریع - سیستم سفارش و پرداخت</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; padding: 40px 0; }
+        .card { border: none; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+        .card-header { background: linear-gradient(45deg, #2196F3, #21CBF3); border-radius: 15px 15px 0 0 !important; }
+        .section-title { background: #f8f9fa; padding: 15px; border-radius: 10px; margin-bottom: 20px; }
+        .link-card { transition: transform 0.3s, box-shadow 0.3s; border-radius: 10px; }
+        .link-card:hover { transform: translateY(-5px); box-shadow: 0 5px 20px rgba(0,0,0,0.15); }
+        .badge-new { background: #28a745; font-size: 0.7rem; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card mb-4">
+            <div class="card-header text-white text-center py-4">
+                <h1><i class="fa fa-rocket me-2"></i> راهنمای دسترسی سریع</h1>
+                <p class="mb-0">سیستم سفارش و پرداخت - رسناسرویس</p>
+            </div>
+            <div class="card-body p-4">
+                
+                <!-- پنل مشتری -->
+                <div class="section-title">
+                    <h4><i class="fa fa-user text-primary me-2"></i> پنل مشتری (CustomerArea)</h4>
+                </div>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <div class="card link-card h-100">
+                            <div class="card-body">
+                                <h5><i class="fa fa-tachometer-alt text-primary me-2"></i> داشبورد</h5>
+                                <a href="/CustomerArea/Dashboard" class="btn btn-outline-primary btn-sm" target="_blank">
+                                    /CustomerArea/Dashboard
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card link-card h-100 border-warning">
+                            <div class="card-body">
+                                <h5>
+                                    <i class="fa fa-shopping-cart text-warning me-2"></i> سبد خرید
+                                    <span class="badge badge-new">جدید</span>
+                                </h5>
+                                <a href="/CustomerArea/Cart" class="btn btn-outline-warning btn-sm" target="_blank">
+                                    /CustomerArea/Cart
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card link-card h-100 border-success">
+                            <div class="card-body">
+                                <h5>
+                                    <i class="fa fa-receipt text-success me-2"></i> سفارشات من
+                                    <span class="badge badge-new">جدید</span>
+                                </h5>
+                                <a href="/CustomerArea/Orders" class="btn btn-outline-success btn-sm" target="_blank">
+                                    /CustomerArea/Orders
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card link-card h-100 border-info">
+                            <div class="card-body">
+                                <h5>
+                                    <i class="fa fa-search text-info me-2"></i> پیگیری سفارش
+                                    <span class="badge badge-new">جدید</span>
+                                </h5>
+                                <a href="/CustomerArea/Orders/Track" class="btn btn-outline-info btn-sm" target="_blank">
+                                    /CustomerArea/Orders/Track
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card link-card h-100">
+                            <div class="card-body">
+                                <h5><i class="fa fa-shopping-bag text-secondary me-2"></i> محصولات</h5>
+                                <a href="/CustomerArea/Products" class="btn btn-outline-secondary btn-sm" target="_blank">
+                                    /CustomerArea/Products
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- پنل ادمین -->
+                <div class="section-title">
+                    <h4><i class="fa fa-cog text-danger me-2"></i> پنل مدیریت (AdminArea)</h4>
+                </div>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-4">
+                        <div class="card link-card h-100">
+                            <div class="card-body">
+                                <h5><i class="fa fa-tachometer-alt text-danger me-2"></i> داشبورد ادمین</h5>
+                                <a href="/AdminArea/Dashboard" class="btn btn-outline-danger btn-sm" target="_blank">
+                                    /AdminArea/Dashboard
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card link-card h-100 border-primary">
+                            <div class="card-body">
+                                <h5>
+                                    <i class="fa fa-receipt text-primary me-2"></i> مدیریت سفارشات
+                                    <span class="badge badge-new">جدید</span>
+                                </h5>
+                                <a href="/AdminArea/Orders" class="btn btn-outline-primary btn-sm" target="_blank">
+                                    /AdminArea/Orders
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card link-card h-100 border-info">
+                            <div class="card-body">
+                                <h5>
+                                    <i class="fa fa-credit-card text-info me-2"></i> درگاه‌های پرداخت
+                                    <span class="badge badge-new">جدید</span>
+                                </h5>
+                                <a href="/AdminArea/PaymentGateways" class="btn btn-outline-info btn-sm" target="_blank">
+                                    /AdminArea/PaymentGateways
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card link-card h-100 border-success">
+                            <div class="card-body">
+                                <h5>
+                                    <i class="fa fa-chart-bar text-success me-2"></i> گزارش سفارشات
+                                    <span class="badge badge-new">جدید</span>
+                                </h5>
+                                <a href="/AdminArea/Orders/Report" class="btn btn-outline-success btn-sm" target="_blank">
+                                    /AdminArea/Orders/Report
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card link-card h-100">
+                            <div class="card-body">
+                                <h5><i class="fa fa-box text-warning me-2"></i> محصولات</h5>
+                                <a href="/AdminArea/Products" class="btn btn-outline-warning btn-sm" target="_blank">
+                                    /AdminArea/Products
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="card link-card h-100">
+                            <div class="card-body">
+                                <h5><i class="fa fa-users text-secondary me-2"></i> کاربران</h5>
+                                <a href="/AdminArea/Users" class="btn btn-outline-secondary btn-sm" target="_blank">
+                                    /AdminArea/Users
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- جریان خرید -->
+                <div class="section-title">
+                    <h4><i class="fa fa-shopping-bag text-success me-2"></i> جریان خرید (تست)</h4>
+                </div>
+                <div class="alert alert-info">
+                    <h5><i class="fa fa-info-circle me-2"></i> مراحل تست سیستم خرید:</h5>
+                    <ol class="mb-0">
+                        <li><strong>ورود به سیستم:</strong> با کاربر مشتری وارد شوید</li>
+                        <li><strong>مشاهده محصولات:</strong> <a href="/CustomerArea/Products" target="_blank">/CustomerArea/Products</a></li>
+                        <li><strong>افزودن به سبد:</strong> روی دکمه "افزودن به سبد" کلیک کنید</li>
+                        <li><strong>مشاهده سبد:</strong> <a href="/CustomerArea/Cart" target="_blank">/CustomerArea/Cart</a></li>
+                        <li><strong>تکمیل سفارش:</strong> روی "تکمیل سفارش" کلیک کنید</li>
+                        <li><strong>پرداخت:</strong> درگاه تست را انتخاب و پرداخت کنید</li>
+                        <li><strong>پیگیری:</strong> <a href="/CustomerArea/Orders" target="_blank">/CustomerArea/Orders</a></li>
+                    </ol>
+                </div>
+
+                <!-- اطلاعات ورود -->
+                <div class="section-title">
+                    <h4><i class="fa fa-key text-warning me-2"></i> اطلاعات ورود پیش‌فرض</h4>
+                </div>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h5 class="card-title"><i class="fa fa-user-shield text-danger me-2"></i> ادمین</h5>
+                                <p class="mb-1"><strong>نام کاربری:</strong> admin</p>
+                                <p class="mb-0"><strong>رمز عبور:</strong> admin123</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <h5 class="card-title"><i class="fa fa-user text-primary me-2"></i> صفحه ورود</h5>
+                                <a href="/Login" class="btn btn-primary" target="_blank">
+                                    <i class="fa fa-sign-in-alt me-1"></i> ورود به سیستم
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+            <div class="card-footer text-center text-muted">
+                <small>© 2024 رسناسرویس - سیستم مدیریت سفارشات</small>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

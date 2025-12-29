@@ -1,0 +1,306 @@
+﻿@model ResnaWebServices.DataLayer.ViewModels.OrderViewModel
+@{
+    ViewData["Title"] = $"سفارش {Model.OrderNumber}";
+}
+
+<!-- Hero -->
+<div class="bg-body-light">
+    <div class="content content-full">
+        <div class="d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center">
+            <h1 class="flex-grow-1 fs-3 fw-semibold my-2 my-sm-3">
+                <i class="fa fa-receipt text-primary me-2"></i>سفارش @Model.OrderNumber
+            </h1>
+            <nav class="flex-shrink-0 my-2 my-sm-0 ms-sm-3" aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a asp-area="CustomerArea" asp-controller="Dashboard" asp-action="Index">داشبورد</a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a asp-area="CustomerArea" asp-controller="Orders" asp-action="Index">سفارشات</a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">@Model.OrderNumber</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+</div>
+
+<div class="content">
+    <div class="row">
+        <!-- اطلاعات سفارش -->
+        <div class="col-lg-8">
+            <!-- وضعیت سفارش -->
+            <div class="block block-rounded">
+                <div class="block-content block-content-full bg-@Model.StatusColorClass-light">
+                    <div class="d-flex align-items-center">
+                        <div class="flex-shrink-0">
+                            <i class="fa @Model.StatusIconClass fa-2x text-@Model.StatusColorClass"></i>
+                        </div>
+                        <div class="flex-grow-1 ms-3">
+                            <h4 class="mb-0 text-@Model.StatusColorClass">@Model.StatusDisplayName</h4>
+                            <small class="text-muted">تاریخ ثبت: @Model.CreatedDatePersian</small>
+                        </div>
+                        @if (Model.StatusName == "Pending")
+                        {
+                            <a asp-area="CustomerArea" asp-controller="Checkout" asp-action="Index" asp-route-orderId="@Model.Id" 
+                               class="btn btn-success">
+                                <i class="fa fa-credit-card me-1"></i> پرداخت
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <!-- آیتم‌های سفارش -->
+            <div class="block block-rounded">
+                <div class="block-header block-header-default">
+                    <h3 class="block-title">
+                        <i class="fa fa-list me-1"></i> آیتم‌های سفارش
+                    </h3>
+                </div>
+                <div class="block-content">
+                    <div class="table-responsive">
+                        <table class="table table-borderless table-striped table-vcenter">
+                            <thead>
+                                <tr>
+                                    <th>محصول</th>
+                                    <th class="text-center">مدت زمان</th>
+                                    <th class="text-center">تعداد</th>
+                                    <th class="text-center">قیمت واحد</th>
+                                    <th class="text-center">تخفیف</th>
+                                    <th class="text-center">جمع</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.Items)
+                                {
+                                    <tr>
+                                        <td>
+                                            <strong>@item.ProductTitle</strong>
+                                            @if (!string.IsNullOrEmpty(item.ProductSKU))
+                                            {
+                                                <br><small class="text-muted">کد: @item.ProductSKU</small>
+                                            }
+                                        </td>
+                                        <td class="text-center">@item.DurationDisplay</td>
+                                        <td class="text-center">@item.Quantity</td>
+                                        <td class="text-center">@item.UnitPriceDisplay</td>
+                                        <td class="text-center">
+                                            @if (item.TierDiscountPercent > 0)
+                                            {
+                                                <span class="badge bg-success">@item.TierDiscountPercent%</span>
+                                            }
+                                            else
+                                            {
+                                                <span>-</span>
+                                            }
+                                        </td>
+                                        <td class="text-center">
+                                            <strong class="text-primary">@item.TotalDisplay</strong>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- تاریخچه پرداخت‌ها -->
+            @if (Model.Payments.Any())
+            {
+                <div class="block block-rounded">
+                    <div class="block-header block-header-default">
+                        <h3 class="block-title">
+                            <i class="fa fa-credit-card me-1"></i> تاریخچه پرداخت‌ها
+                        </h3>
+                    </div>
+                    <div class="block-content">
+                        <div class="table-responsive">
+                            <table class="table table-borderless table-striped table-vcenter">
+                                <thead>
+                                    <tr>
+                                        <th>کد پیگیری</th>
+                                        <th class="text-center">درگاه</th>
+                                        <th class="text-center">مبلغ</th>
+                                        <th class="text-center">وضعیت</th>
+                                        <th class="text-center">شماره مرجع</th>
+                                        <th class="text-center">تاریخ</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var payment in Model.Payments)
+                                    {
+                                        <tr>
+                                            <td><code>@payment.TrackingCode</code></td>
+                                            <td class="text-center">@payment.GatewayDisplayName</td>
+                                            <td class="text-center">@payment.AmountDisplay</td>
+                                            <td class="text-center">
+                                                <span class="badge bg-@payment.StatusColorClass">@payment.StatusDisplayName</span>
+                                            </td>
+                                            <td class="text-center">
+                                                @(payment.ReferenceId ?? "-")
+                                            </td>
+                                            <td class="text-center">@payment.RequestDatePersian</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- خلاصه مالی -->
+        <div class="col-lg-4">
+            <div class="block block-rounded">
+                <div class="block-header block-header-default">
+                    <h3 class="block-title">
+                        <i class="fa fa-calculator me-1"></i> خلاصه مالی
+                    </h3>
+                </div>
+                <div class="block-content">
+                    <table class="table table-borderless mb-0">
+                        <tbody>
+                            <tr>
+                                <td>جمع کل:</td>
+                                <td class="text-end">@Model.SubTotal.ToString("N0") @Model.Currency</td>
+                            </tr>
+                            @if (Model.TierDiscountTotal > 0)
+                            {
+                                <tr class="text-success">
+                                    <td>تخفیف پلکانی:</td>
+                                    <td class="text-end">- @Model.TierDiscountTotal.ToString("N0") @Model.Currency</td>
+                                </tr>
+                            }
+                            @if (Model.DiscountAmount > 0)
+                            {
+                                <tr class="text-success">
+                                    <td>تخفیف کد (@Model.DiscountCode):</td>
+                                    <td class="text-end">- @Model.DiscountAmount.ToString("N0") @Model.Currency</td>
+                                </tr>
+                            }
+                            <tr class="border-top">
+                                <td class="fw-bold">مبلغ کل:</td>
+                                <td class="text-end fw-bold text-primary">@Model.TotalDisplay</td>
+                            </tr>
+                            <tr>
+                                <td>مبلغ پرداختی:</td>
+                                <td class="text-end text-success">@Model.PaidAmountDisplay</td>
+                            </tr>
+                            @if (!Model.IsFullyPaid)
+                            {
+                                <tr class="border-top">
+                                    <td class="fw-bold text-danger">مانده:</td>
+                                    <td class="text-end fw-bold text-danger">@Model.RemainingDisplay</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- اطلاعات زمانی -->
+            <div class="block block-rounded">
+                <div class="block-header block-header-default">
+                    <h3 class="block-title">
+                        <i class="fa fa-clock me-1"></i> اطلاعات زمانی
+                    </h3>
+                </div>
+                <div class="block-content">
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>تاریخ ثبت:</span>
+                            <span>@Model.CreatedDatePersian</span>
+                        </li>
+                        @if (Model.PaidDate.HasValue)
+                        {
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span>تاریخ پرداخت:</span>
+                                <span>@Model.PaidDatePersian</span>
+                            </li>
+                        }
+                        @if (Model.ConfirmedDate.HasValue)
+                        {
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span>تاریخ تأیید:</span>
+                                <span>@Model.ConfirmedDatePersian</span>
+                            </li>
+                        }
+                        @if (Model.ActivatedDate.HasValue)
+                        {
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span>تاریخ فعال‌سازی:</span>
+                                <span>@Model.ActivatedDatePersian</span>
+                            </li>
+                        }
+                        @if (Model.ExpiryDate.HasValue)
+                        {
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span>تاریخ انقضا:</span>
+                                <span>@Model.ExpiryDatePersian</span>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+
+            <!-- دکمه‌های عملیات -->
+            @if (Model.StatusName == "Pending")
+            {
+                <div class="block block-rounded">
+                    <div class="block-content">
+                        <button type="button" class="btn btn-danger w-100" onclick="cancelOrder()">
+                            <i class="fa fa-times me-1"></i> لغو سفارش
+                        </button>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section scripts {
+<script>
+    function cancelOrder() {
+        Swal.fire({
+            title: 'لغو سفارش',
+            text: 'لطفاً دلیل لغو سفارش را وارد کنید:',
+            input: 'textarea',
+            inputPlaceholder: 'دلیل لغو...',
+            showCancelButton: true,
+            confirmButtonText: 'لغو سفارش',
+            cancelButtonText: 'انصراف',
+            confirmButtonColor: '#d33',
+            inputValidator: (value) => {
+                if (!value) {
+                    return 'لطفاً دلیل لغو را وارد کنید';
+                }
+            }
+        }).then((result) => {
+            if (result.isConfirmed) {
+                var token = $('input[name="__RequestVerificationToken"]').val();
+                $.ajax({
+                    url: '@Url.Action("Cancel", "Orders", new { area = "CustomerArea" })',
+                    type: 'POST',
+                    data: { 
+                        id: @Model.Id, 
+                        reason: result.value,
+                        __RequestVerificationToken: token 
+                    },
+                    success: function(response) {
+                        if (response.success) {
+                            Swal.fire('موفق', response.message, 'success').then(() => {
+                                location.reload();
+                            });
+                        } else {
+                            Swal.fire('خطا', response.message, 'error');
+                        }
+                    }
+                });
+            }
+        });
+    }
+</script>
+}

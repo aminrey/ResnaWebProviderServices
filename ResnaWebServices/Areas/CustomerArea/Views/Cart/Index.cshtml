@@ -1,0 +1,365 @@
+﻿@model ResnaWebServices.DataLayer.ViewModels.CartViewModel
+@{
+    ViewData["Title"] = "سبد خرید";
+}
+
+<!-- Hero -->
+<div class="bg-body-light">
+    <div class="content content-full">
+        <div class="d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center">
+            <h1 class="flex-grow-1 fs-3 fw-semibold my-2 my-sm-3">
+                <i class="fa fa-shopping-cart text-primary me-2"></i>سبد خرید
+            </h1>
+            <nav class="flex-shrink-0 my-2 my-sm-0 ms-sm-3" aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a asp-area="CustomerArea" asp-controller="Dashboard" asp-action="Index">داشبورد</a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">سبد خرید</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+</div>
+
+<div class="content">
+    @if (Model == null || Model.IsEmpty)
+    {
+        <!-- سبد خالی -->
+        <div class="block block-rounded">
+            <div class="block-content block-content-full text-center py-5">
+                <i class="fa fa-shopping-cart fa-4x text-muted mb-4"></i>
+                <h3 class="text-muted">سبد خرید شما خالی است</h3>
+                <p class="text-muted mb-4">محصولات مورد نظر خود را به سبد خرید اضافه کنید</p>
+                <a asp-area="CustomerArea" asp-controller="Products" asp-action="Index" class="btn btn-primary">
+                    <i class="fa fa-shopping-bag me-1"></i> مشاهده محصولات
+                </a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            <!-- آیتم‌های سبد خرید -->
+            <div class="col-lg-8">
+                <div class="block block-rounded">
+                    <div class="block-header block-header-default">
+                        <h3 class="block-title">
+                            <i class="fa fa-list me-1"></i> آیتم‌های سبد خرید
+                            <span class="badge bg-primary ms-2">@Model.ItemCount محصول</span>
+                        </h3>
+                        <div class="block-options">
+                            <button type="button" class="btn btn-sm btn-alt-danger" onclick="clearCart()">
+                                <i class="fa fa-trash me-1"></i> خالی کردن سبد
+                            </button>
+                        </div>
+                    </div>
+                    <div class="block-content">
+                        <div class="table-responsive">
+                            <table class="table table-borderless table-striped table-vcenter">
+                                <thead>
+                                    <tr>
+                                        <th>محصول</th>
+                                        <th class="text-center" style="width: 120px;">مدت زمان</th>
+                                        <th class="text-center" style="width: 100px;">تعداد</th>
+                                        <th class="text-center" style="width: 120px;">قیمت واحد</th>
+                                        <th class="text-center" style="width: 100px;">تخفیف</th>
+                                        <th class="text-center" style="width: 120px;">جمع</th>
+                                        <th class="text-center" style="width: 60px;"></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="cart-items">
+                                    @foreach (var item in Model.Items)
+                                    {
+                                        <tr data-item-id="@item.Id">
+                                            <td>
+                                                <div class="d-flex align-items-center">
+                                                    @if (!string.IsNullOrEmpty(item.ProductImage))
+                                                    {
+                                                        <img src="@item.ProductImage" alt="@item.ProductTitle" 
+                                                             class="img-thumbnail me-3" style="width: 60px; height: 60px; object-fit: cover;">
+                                                    }
+                                                    else
+                                                    {
+                                                        <div class="bg-light rounded me-3 d-flex align-items-center justify-content-center" 
+                                                             style="width: 60px; height: 60px;">
+                                                            <i class="fa fa-box text-muted"></i>
+                                                        </div>
+                                                    }
+                                                    <div>
+                                                        <h6 class="mb-0">@item.ProductTitle</h6>
+                                                        @if (!string.IsNullOrEmpty(item.ProductSKU))
+                                                        {
+                                                            <small class="text-muted">کد: @item.ProductSKU</small>
+                                                        }
+                                                    </div>
+                                                </div>
+                                            </td>
+                                            <td class="text-center">
+                                                <select class="form-select form-select-sm duration-select" 
+                                                        data-item-id="@item.Id" 
+                                                        data-original-duration="@item.DurationMonths">
+                                                    @Html.Raw($"<option value=\"1\" {(item.DurationMonths == 1 ? "selected" : "")}>ماهانه</option>")
+                                                    @Html.Raw($"<option value=\"3\" {(item.DurationMonths == 3 ? "selected" : "")}>3 ماهه</option>")
+                                                    @Html.Raw($"<option value=\"6\" {(item.DurationMonths == 6 ? "selected" : "")}>6 ماهه</option>")
+                                                    @Html.Raw($"<option value=\"12\" {(item.DurationMonths == 12 ? "selected" : "")}>سالانه</option>")
+                                                </select>
+                                            </td>
+                                            <td class="text-center">
+                                                <input type="number" class="form-control form-control-sm text-center quantity-input" 
+                                                       value="@item.Quantity" min="1" max="100" 
+                                                       data-item-id="@item.Id" style="width: 70px;">
+                                            </td>
+                                            <td class="text-center">
+                                                <span class="text-muted">@item.UnitPriceDisplay</span>
+                                            </td>
+                                            <td class="text-center">
+                                                @if (item.TierDiscountPercent > 0)
+                                                {
+                                                    <span class="badge bg-success">@item.TierDiscountPercent%</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted">-</span>
+                                                }
+                                            </td>
+                                            <td class="text-center">
+                                                <strong class="text-primary">@item.TotalDisplay</strong>
+                                            </td>
+                                            <td class="text-center">
+                                                <button type="button" class="btn btn-sm btn-alt-danger" 
+                                                        onclick="removeItem(@item.Id)">
+                                                    <i class="fa fa-times"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- خلاصه سبد خرید -->
+            <div class="col-lg-4">
+                <!-- کد تخفیف -->
+                <div class="block block-rounded">
+                    <div class="block-header block-header-default">
+                        <h3 class="block-title">
+                            <i class="fa fa-tag me-1"></i> کد تخفیف
+                        </h3>
+                    </div>
+                    <div class="block-content">
+                        @if (!string.IsNullOrEmpty(Model.DiscountCode))
+                        {
+                            <div class="alert alert-success d-flex align-items-center justify-content-between mb-0">
+                                <div>
+                                    <i class="fa fa-check-circle me-1"></i>
+                                    کد <strong>@Model.DiscountCode</strong> اعمال شد
+                                </div>
+                                <button type="button" class="btn btn-sm btn-danger" onclick="removeDiscountCode()">
+                                    <i class="fa fa-times"></i>
+                                </button>
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="discountCode" placeholder="کد تخفیف">
+                                <button type="button" class="btn btn-primary" onclick="applyDiscountCode()">
+                                    اعمال
+                                </button>
+                            </div>
+                        }
+                    </div>
+                </div>
+
+                <!-- خلاصه قیمت -->
+                <div class="block block-rounded">
+                    <div class="block-header block-header-default">
+                        <h3 class="block-title">
+                            <i class="fa fa-calculator me-1"></i> خلاصه سفارش
+                        </h3>
+                    </div>
+                    <div class="block-content">
+                        <table class="table table-borderless mb-0">
+                            <tbody>
+                                <tr>
+                                    <td>جمع کل:</td>
+                                    <td class="text-end" id="subtotal">@Model.SubTotalDisplay</td>
+                                </tr>
+                                @if (Model.TierDiscountTotal > 0)
+                                {
+                                    <tr class="text-success">
+                                        <td>تخفیف پلکانی:</td>
+                                        <td class="text-end" id="tierDiscount">- @Model.TierDiscountDisplay</td>
+                                    </tr>
+                                }
+                                @if (Model.DiscountAmount > 0)
+                                {
+                                    <tr class="text-success">
+                                        <td>تخفیف کد:</td>
+                                        <td class="text-end" id="discountAmount">- @Model.DiscountAmountDisplay</td>
+                                    </tr>
+                                }
+                                <tr class="border-top">
+                                    <td class="fw-bold fs-5">مبلغ قابل پرداخت:</td>
+                                    <td class="text-end fw-bold fs-5 text-primary" id="total">@Model.TotalDisplay</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="block-content block-content-full bg-body-light">
+                        <form asp-area="CustomerArea" asp-controller="Orders" asp-action="Create" method="post">
+                            @Html.AntiForgeryToken()
+                            <div class="mb-3">
+                                <label class="form-label">توضیحات (اختیاری)</label>
+                                <textarea name="customerNotes" class="form-control" rows="2" placeholder="توضیحات سفارش..."></textarea>
+                            </div>
+                            <button type="submit" class="btn btn-success btn-lg w-100">
+                                <i class="fa fa-check me-1"></i> ثبت سفارش و پرداخت
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section scripts {
+<script>
+    // توکن ضد جعل
+    var token = $('input[name="__RequestVerificationToken"]').val();
+
+    // به‌روزرسانی تعداد
+    $('.quantity-input').on('change', function() {
+        var itemId = $(this).data('item-id');
+        var quantity = $(this).val();
+        updateCartItem(itemId, { Quantity: parseInt(quantity) });
+    });
+
+    // به‌روزرسانی مدت زمان
+    $('.duration-select').on('change', function() {
+        var itemId = $(this).data('item-id');
+        var duration = $(this).val();
+        updateCartItem(itemId, { DurationMonths: parseInt(duration) });
+    });
+
+    // به‌روزرسانی آیتم
+    function updateCartItem(itemId, data) {
+        data.CartItemId = itemId;
+        $.ajax({
+            url: '@Url.Action("UpdateItem", "Cart", new { area = "CustomerArea" })',
+            type: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify(data),
+            headers: { 'RequestVerificationToken': token },
+            success: function(response) {
+                if (response.success) {
+                    location.reload();
+                } else {
+                    Swal.fire('خطا', response.message, 'error');
+                }
+            }
+        });
+    }
+
+    // حذف آیتم
+    function removeItem(itemId) {
+        Swal.fire({
+            title: 'حذف آیتم',
+            text: 'آیا از حذف این آیتم اطمینان دارید؟',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'بله، حذف شود',
+            cancelButtonText: 'انصراف'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.ajax({
+                    url: '@Url.Action("RemoveItem", "Cart", new { area = "CustomerArea" })',
+                    type: 'POST',
+                    data: { cartItemId: itemId, __RequestVerificationToken: token },
+                    success: function(response) {
+                        if (response.success) {
+                            location.reload();
+                        } else {
+                            Swal.fire('خطا', response.message, 'error');
+                        }
+                    }
+                });
+            }
+        });
+    }
+
+    // خالی کردن سبد
+    function clearCart() {
+        Swal.fire({
+            title: 'خالی کردن سبد',
+            text: 'آیا از خالی کردن سبد خرید اطمینان دارید؟',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'بله، خالی شود',
+            cancelButtonText: 'انصراف'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                $.ajax({
+                    url: '@Url.Action("Clear", "Cart", new { area = "CustomerArea" })',
+                    type: 'POST',
+                    data: { __RequestVerificationToken: token },
+                    success: function(response) {
+                        if (response.success) {
+                            location.reload();
+                        } else {
+                            Swal.fire('خطا', response.message, 'error');
+                        }
+                    }
+                });
+            }
+        });
+    }
+
+    // اعمال کد تخفیف
+    function applyDiscountCode() {
+        var code = $('#discountCode').val();
+        if (!code) {
+            Swal.fire('خطا', 'لطفاً کد تخفیف را وارد کنید', 'error');
+            return;
+        }
+
+        $.ajax({
+            url: '@Url.Action("ApplyDiscountCode", "Cart", new { area = "CustomerArea" })',
+            type: 'POST',
+            contentType: 'application/json',
+            data: JSON.stringify({ DiscountCode: code }),
+            headers: { 'RequestVerificationToken': token },
+            success: function(response) {
+                if (response.success) {
+                    Swal.fire('موفق', response.message, 'success').then(() => {
+                        location.reload();
+                    });
+                } else {
+                    Swal.fire('خطا', response.message, 'error');
+                }
+            }
+        });
+    }
+
+    // حذف کد تخفیف
+    function removeDiscountCode() {
+        $.ajax({
+            url: '@Url.Action("RemoveDiscountCode", "Cart", new { area = "CustomerArea" })',
+            type: 'POST',
+            data: { __RequestVerificationToken: token },
+            success: function(response) {
+                if (response.success) {
+                    location.reload();
+                } else {
+                    Swal.fire('خطا', response.message, 'error');
+                }
+            }
+        });
+    }
+</script>
+}

@@ -32,6 +32,16 @@ public class UnitOfWork : IUnitOfWork
     private IWebDiscountRepository? _discounts;
     private IWebDiscountScopeRepository? _discountScopes;
 
+    // سفارش و پرداخت
+    private IWebOrderStatusRepository? _orderStatuses;
+    private IWebPaymentStatusRepository? _paymentStatuses;
+    private IWebPaymentGatewayRepository? _paymentGateways;
+    private IWebCartRepository? _carts;
+    private IWebCartItemRepository? _cartItems;
+    private IWebOrderRepository? _orders;
+    private IWebOrderItemRepository? _orderItems;
+    private IWebPaymentRepository? _payments;
+
     // Properties with lazy loading using null-coalescing assignment operator
     public IUserRepository Users => _users ??= new UserRepository(_context);
     public IRoleRepository Roles => _roles ??= new RoleRepository(_context);
@@ -52,11 +62,22 @@ public class UnitOfWork : IUnitOfWork
     public IWebDiscountRepository Discounts => _discounts ??= new WebDiscountRepository(_context);
     public IWebDiscountScopeRepository DiscountScopes => _discountScopes ??= new WebDiscountScopeRepository(_context);
 
+    // سفارش و پرداخت
+    public IWebOrderStatusRepository OrderStatuses => _orderStatuses ??= new WebOrderStatusRepository(_context);
+    public IWebPaymentStatusRepository PaymentStatuses => _paymentStatuses ??= new WebPaymentStatusRepository(_context);
+    public IWebPaymentGatewayRepository PaymentGateways => _paymentGateways ??= new WebPaymentGatewayRepository(_context);
+    public IWebCartRepository Carts => _carts ??= new WebCartRepository(_context);
+    public IWebCartItemRepository CartItems => _cartItems ??= new WebCartItemRepository(_context);
+    public IWebOrderRepository Orders => _orders ??= new WebOrderRepository(_context);
+    public IWebOrderItemRepository OrderItems => _orderItems ??= new WebOrderItemRepository(_context);
+    public IWebPaymentRepository Payments => _payments ??= new WebPaymentRepository(_context);
+
     public UnitOfWork(ApplicationDbContext context)
     {
         _context = context;
         // Repositories will be initialized lazily when accessed
     }
+
 
     public async Task<int> SaveChangesAsync()
     {

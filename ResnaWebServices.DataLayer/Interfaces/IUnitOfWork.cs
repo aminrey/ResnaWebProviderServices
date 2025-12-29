@@ -95,6 +95,50 @@ public interface IUnitOfWork : IDisposable
     /// </summary>
     IWebDiscountScopeRepository DiscountScopes { get; }
 
+    #region سفارش و پرداخت
+
+    /// <summary>
+    /// ریپازیتوری وضعیت سفارش
+    /// </summary>
+    IWebOrderStatusRepository OrderStatuses { get; }
+
+    /// <summary>
+    /// ریپازیتوری وضعیت پرداخت
+    /// </summary>
+    IWebPaymentStatusRepository PaymentStatuses { get; }
+
+    /// <summary>
+    /// ریپازیتوری درگاه پرداخت
+    /// </summary>
+    IWebPaymentGatewayRepository PaymentGateways { get; }
+
+    /// <summary>
+    /// ریپازیتوری سبد خرید
+    /// </summary>
+    IWebCartRepository Carts { get; }
+
+    /// <summary>
+    /// ریپازیتوری آیتم سبد خرید
+    /// </summary>
+    IWebCartItemRepository CartItems { get; }
+
+    /// <summary>
+    /// ریپازیتوری سفارش
+    /// </summary>
+    IWebOrderRepository Orders { get; }
+
+    /// <summary>
+    /// ریپازیتوری آیتم سفارش
+    /// </summary>
+    IWebOrderItemRepository OrderItems { get; }
+
+    /// <summary>
+    /// ریپازیتوری پرداخت
+    /// </summary>
+    IWebPaymentRepository Payments { get; }
+
+    #endregion
+
     /// <summary>
     /// ذخیره تغییرات
     /// </summary>

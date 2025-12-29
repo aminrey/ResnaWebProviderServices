@@ -1,0 +1,153 @@
+﻿@{
+    ViewData["Title"] = "تست درگاه پرداخت";
+    Layout = null;
+    var authority = ViewBag.Authority as string;
+    var amount = ViewBag.Amount as decimal?;
+    var description = ViewBag.Description as string;
+    var callbackUrl = ViewBag.CallbackUrl as string;
+}
+<!DOCTYPE html>
+<html dir="rtl" lang="fa">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>درگاه پرداخت تست</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.rtl.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .payment-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 450px;
+            width: 100%;
+        }
+        .payment-header {
+            background: #f8f9fa;
+            border-radius: 20px 20px 0 0;
+            padding: 30px;
+            text-align: center;
+        }
+        .payment-body {
+            padding: 30px;
+        }
+        .bank-logo {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(45deg, #2196F3, #21CBF3);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+        }
+        .bank-logo i {
+            font-size: 40px;
+            color: white;
+        }
+        .amount-display {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #333;
+        }
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px dashed #eee;
+        }
+        .btn-pay {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            border-radius: 10px;
+        }
+        .btn-cancel {
+            background: #dc3545;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            border-radius: 10px;
+        }
+        .test-badge {
+            background: #ffc107;
+            color: #333;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="payment-card">
+        <div class="payment-header">
+            <span class="test-badge">⚠️ محیط تست</span>
+            <div class="bank-logo">
+                <i class="bi bi-credit-card-2-front"></i>
+                💳
+            </div>
+            <h4>درگاه پرداخت اینترنتی</h4>
+            <p class="text-muted mb-0">پرداخت امن آنلاین</p>
+        </div>
+        <div class="payment-body">
+            <div class="text-center mb-4">
+                <p class="text-muted mb-1">مبلغ قابل پرداخت</p>
+                <div class="amount-display">@(amount?.ToString("N0") ?? "0") <small class="fs-5">تومان</small></div>
+            </div>
+
+            <div class="info-row">
+                <span class="text-muted">شرح:</span>
+                <span>@description</span>
+            </div>
+            <div class="info-row">
+                <span class="text-muted">شماره تراکنش:</span>
+                <span dir="ltr">@authority</span>
+            </div>
+
+            <div class="alert alert-info mt-4">
+                <strong>توجه:</strong> این یک درگاه تست است و پرداخت واقعی انجام نمی‌شود.
+            </div>
+
+            <!-- شماره کارت فرضی -->
+            <div class="mb-4">
+                <label class="form-label">شماره کارت</label>
+                <input type="text" class="form-control form-control-lg text-center" dir="ltr" 
+                       value="6219-8610-0000-1234" readonly>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-6">
+                    <label class="form-label">CVV2</label>
+                    <input type="text" class="form-control text-center" value="123" readonly>
+                </div>
+                <div class="col-6">
+                    <label class="form-label">تاریخ انقضا</label>
+                    <input type="text" class="form-control text-center" value="12/05" readonly>
+                </div>
+            </div>
+
+            <div class="d-grid gap-2 mt-4">
+                <a href="@callbackUrl?Authority=@authority&Status=OK" class="btn btn-pay btn-lg text-white">
+                    ✓ پرداخت موفق
+                </a>
+                <a href="@callbackUrl?Authority=@authority&Status=NOK" class="btn btn-cancel btn-lg text-white">
+                    ✗ انصراف از پرداخت
+                </a>
+            </div>
+
+            <p class="text-center text-muted mt-3 small">
+                با کلیک روی «پرداخت موفق» به صفحه فروشگاه برمی‌گردید
+            </p>
+        </div>
+    </div>
+</body>
+</html>

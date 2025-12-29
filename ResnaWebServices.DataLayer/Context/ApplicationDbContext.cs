@@ -93,6 +93,7 @@ public class ApplicationDbContext : DbContext
     /// </summary>
     public DbSet<WebDiscountScopeType> WebDiscountScopeTypes { get; set; }
 
+
     /// <summary>
     /// جدول تخفیف‌های پلکانی
     /// </summary>
@@ -107,6 +108,50 @@ public class ApplicationDbContext : DbContext
     /// جدول محدوده اعمال تخفیف
     /// </summary>
     public DbSet<WebDiscountScope> WebDiscountScopes { get; set; }
+
+    #region سفارش و پرداخت
+
+    /// <summary>
+    /// جدول وضعیت سفارش
+    /// </summary>
+    public DbSet<WebOrderStatus> WebOrderStatuses { get; set; }
+
+    /// <summary>
+    /// جدول وضعیت پرداخت
+    /// </summary>
+    public DbSet<WebPaymentStatus> WebPaymentStatuses { get; set; }
+
+    /// <summary>
+    /// جدول درگاه پرداخت
+    /// </summary>
+    public DbSet<WebPaymentGateway> WebPaymentGateways { get; set; }
+
+    /// <summary>
+    /// جدول سبد خرید
+    /// </summary>
+    public DbSet<WebCart> WebCarts { get; set; }
+
+    /// <summary>
+    /// جدول آیتم سبد خرید
+    /// </summary>
+    public DbSet<WebCartItem> WebCartItems { get; set; }
+
+    /// <summary>
+    /// جدول سفارش
+    /// </summary>
+    public DbSet<WebOrder> WebOrders { get; set; }
+
+    /// <summary>
+    /// جدول آیتم سفارش
+    /// </summary>
+    public DbSet<WebOrderItem> WebOrderItems { get; set; }
+
+    /// <summary>
+    /// جدول پرداخت
+    /// </summary>
+    public DbSet<WebPayment> WebPayments { get; set; }
+
+    #endregion
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -639,5 +684,388 @@ public class ApplicationDbContext : DbContext
                 CreatedDate = new DateTime(2025, 1, 1)
             }
         );
+
+        #region تنظیمات سفارش و پرداخت
+
+        // تنظیمات WebOrderStatus
+        modelBuilder.Entity<WebOrderStatus>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Name).IsRequired().HasMaxLength(100);
+            entity.Property(e => e.DisplayName).IsRequired().HasMaxLength(100);
+            entity.Property(e => e.Key).IsRequired().HasMaxLength(50);
+            entity.Property(e => e.ColorClass).HasMaxLength(50);
+            entity.Property(e => e.IconClass).HasMaxLength(50);
+
+            entity.HasIndex(e => e.Key).IsUnique();
+
+            entity.HasQueryFilter(e => !e.IsDeleted);
+        });
+
+        // تنظیمات WebPaymentStatus
+        modelBuilder.Entity<WebPaymentStatus>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Name).IsRequired().HasMaxLength(100);
+            entity.Property(e => e.DisplayName).IsRequired().HasMaxLength(100);
+            entity.Property(e => e.Key).IsRequired().HasMaxLength(50);
+            entity.Property(e => e.ColorClass).HasMaxLength(50);
+            entity.Property(e => e.IconClass).HasMaxLength(50);
+
+            entity.HasIndex(e => e.Key).IsUnique();
+
+            entity.HasQueryFilter(e => !e.IsDeleted);
+        });
+
+        // تنظیمات WebPaymentGateway
+        modelBuilder.Entity<WebPaymentGateway>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Name).IsRequired().HasMaxLength(100);
+            entity.Property(e => e.DisplayName).IsRequired().HasMaxLength(100);
+            entity.Property(e => e.Key).IsRequired().HasMaxLength(50);
+            entity.Property(e => e.MerchantId).HasMaxLength(200);
+            entity.Property(e => e.ApiUrl).HasMaxLength(500);
+            entity.Property(e => e.CallbackUrl).HasMaxLength(500);
+            entity.Property(e => e.LogoPath).HasMaxLength(500);
+            entity.Property(e => e.MinAmount).HasColumnType("decimal(18,2)");
+            entity.Property(e => e.MaxAmount).HasColumnType("decimal(18,2)");
+
+            entity.HasIndex(e => e.Key).IsUnique();
+
+            entity.HasQueryFilter(e => !e.IsDeleted);
+        });
+
+        // تنظیمات WebCart
+        modelBuilder.Entity<WebCart>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.DiscountCode).HasMaxLength(50);
+            entity.Property(e => e.DiscountAmount).HasColumnType("decimal(18,2)");
+            entity.Property(e => e.SubTotal).HasColumnType("decimal(18,2)");
+            entity.Property(e => e.TierDiscountTotal).HasColumnType("decimal(18,2)");
+            entity.Property(e => e.Total).HasColumnType("decimal(18,2)");
+
+            entity.HasOne(e => e.User)
+                .WithMany()
+                .HasForeignKey(e => e.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(e => e.Discount)
+                .WithMany()
+                .HasForeignKey(e => e.DiscountId)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            entity.HasIndex(e => e.UserId);
+            entity.HasIndex(e => e.IsActive);
+
+            entity.HasQueryFilter(e => !e.IsDeleted);
+        });
+
+        // تنظیمات WebCartItem
+        modelBuilder.Entity<WebCartItem>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.UnitPrice).HasColumnType("decimal(18,2)");
+            entity.Property(e => e.SubTotal).HasColumnType("decimal(18,2)");
+            entity.Property(e => e.TierDiscountPercent).HasColumnType("decimal(18,2)");
+            entity.Property(e => e.TierDiscountAmount).HasColumnType("decimal(18,2)");
+            entity.Property(e => e.Total).HasColumnType("decimal(18,2)");
+
+            entity.HasOne(e => e.Cart)
+                .WithMany(c => c.Items)
+                .HasForeignKey(e => e.CartId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(e => e.ProductItem)
+                .WithMany()
+                .HasForeignKey(e => e.ProductItemId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasIndex(e => e.CartId);
+            entity.HasIndex(e => e.ProductItemId);
+
+            entity.HasQueryFilter(e => !e.IsDeleted);
+        });
+
+        // تنظیمات WebOrder
+        modelBuilder.Entity<WebOrder>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.OrderNumber).IsRequired().HasMaxLength(50);
+            entity.Property(e => e.DiscountCode).HasMaxLength(50);
+            entity.Property(e => e.DiscountAmount).HasColumnType("decimal(18,2)");
+            entity.Property(e => e.SubTotal).HasColumnType("decimal(18,2)");
+            entity.Property(e => e.TierDiscountTotal).HasColumnType("decimal(18,2)");
+            entity.Property(e => e.Total).HasColumnType("decimal(18,2)");
+            entity.Property(e => e.PaidAmount).HasColumnType("decimal(18,2)");
+            entity.Property(e => e.Currency).HasMaxLength(20);
+            entity.Property(e => e.CustomerIp).HasMaxLength(50);
+
+            entity.HasOne(e => e.User)
+                .WithMany()
+                .HasForeignKey(e => e.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(e => e.Status)
+                .WithMany(s => s.Orders)
+                .HasForeignKey(e => e.StatusId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(e => e.Discount)
+                .WithMany()
+                .HasForeignKey(e => e.DiscountId)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            entity.HasOne(e => e.ConfirmedByUser)
+                .WithMany()
+                .HasForeignKey(e => e.ConfirmedByUserId)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            entity.HasIndex(e => e.OrderNumber).IsUnique();
+            entity.HasIndex(e => e.UserId);
+            entity.HasIndex(e => e.StatusId);
+            entity.HasIndex(e => e.CreatedDate);
+
+            entity.HasQueryFilter(e => !e.IsDeleted);
+        });
+
+        // تنظیمات WebOrderItem
+        modelBuilder.Entity<WebOrderItem>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.ProductTitle).IsRequired().HasMaxLength(300);
+            entity.Property(e => e.ProductTitleEn).HasMaxLength(300);
+            entity.Property(e => e.ProductSKU).HasMaxLength(50);
+            entity.Property(e => e.UnitPrice).HasColumnType("decimal(18,2)");
+            entity.Property(e => e.SubTotal).HasColumnType("decimal(18,2)");
+            entity.Property(e => e.TierDiscountPercent).HasColumnType("decimal(18,2)");
+            entity.Property(e => e.TierDiscountAmount).HasColumnType("decimal(18,2)");
+            entity.Property(e => e.Total).HasColumnType("decimal(18,2)");
+
+            entity.HasOne(e => e.Order)
+                .WithMany(o => o.Items)
+                .HasForeignKey(e => e.OrderId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(e => e.ProductItem)
+                .WithMany()
+                .HasForeignKey(e => e.ProductItemId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasIndex(e => e.OrderId);
+            entity.HasIndex(e => e.ProductItemId);
+
+            entity.HasQueryFilter(e => !e.IsDeleted);
+        });
+
+        // تنظیمات WebPayment
+        modelBuilder.Entity<WebPayment>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.TrackingCode).IsRequired().HasMaxLength(50);
+            entity.Property(e => e.Amount).HasColumnType("decimal(18,2)");
+            entity.Property(e => e.Currency).HasMaxLength(20);
+            entity.Property(e => e.GatewayTransactionId).HasMaxLength(100);
+            entity.Property(e => e.ReferenceId).HasMaxLength(100);
+            entity.Property(e => e.CardNumber).HasMaxLength(20);
+            entity.Property(e => e.GatewayResponseCode).HasMaxLength(50);
+            entity.Property(e => e.GatewayResponseMessage).HasMaxLength(500);
+            entity.Property(e => e.IpAddress).HasMaxLength(50);
+            entity.Property(e => e.UserAgent).HasMaxLength(500);
+
+            entity.HasOne(e => e.Order)
+                .WithMany(o => o.Payments)
+                .HasForeignKey(e => e.OrderId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(e => e.Gateway)
+                .WithMany(g => g.Payments)
+                .HasForeignKey(e => e.GatewayId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(e => e.Status)
+                .WithMany(s => s.Payments)
+                .HasForeignKey(e => e.StatusId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasIndex(e => e.TrackingCode).IsUnique();
+            entity.HasIndex(e => e.OrderId);
+            entity.HasIndex(e => e.GatewayId);
+            entity.HasIndex(e => e.StatusId);
+            entity.HasIndex(e => e.RequestDate);
+
+            entity.HasQueryFilter(e => !e.IsDeleted);
+        });
+
+        #endregion
+
+        #region Seed Data سفارش و پرداخت
+
+        // Seed Data - وضعیت‌های سفارش
+        modelBuilder.Entity<WebOrderStatus>().HasData(
+            new WebOrderStatus
+            {
+                Id = 1,
+                Name = "Pending",
+                DisplayName = "در انتظار پرداخت",
+                Key = OrderStatusKeys.Pending,
+                Description = "سفارش ایجاد شده و در انتظار پرداخت است",
+                ColorClass = "warning",
+                IconClass = "fa-clock",
+                DisplayOrder = 1,
+                IsActive = true,
+                CreatedDate = new DateTime(2025, 1, 1)
+            },
+            new WebOrderStatus
+            {
+                Id = 2,
+                Name = "Paid",
+                DisplayName = "پرداخت شده",
+                Key = OrderStatusKeys.Paid,
+                Description = "پرداخت انجام شده و در انتظار تأیید ادمین است",
+                ColorClass = "info",
+                IconClass = "fa-credit-card",
+                DisplayOrder = 2,
+                IsActive = true,
+                CreatedDate = new DateTime(2025, 1, 1)
+            },
+            new WebOrderStatus
+            {
+                Id = 3,
+                Name = "Confirmed",
+                DisplayName = "تأیید شده",
+                Key = OrderStatusKeys.Confirmed,
+                Description = "سفارش توسط ادمین تأیید شده است",
+                ColorClass = "primary",
+                IconClass = "fa-check-circle",
+                DisplayOrder = 3,
+                IsActive = true,
+                CreatedDate = new DateTime(2025, 1, 1)
+            },
+            new WebOrderStatus
+            {
+                Id = 4,
+                Name = "Active",
+                DisplayName = "فعال",
+                Key = OrderStatusKeys.Active,
+                Description = "سرویس فعال و در حال استفاده است",
+                ColorClass = "success",
+                IconClass = "fa-play-circle",
+                DisplayOrder = 4,
+                IsActive = true,
+                CreatedDate = new DateTime(2025, 1, 1)
+            },
+            new WebOrderStatus
+            {
+                Id = 5,
+                Name = "Expired",
+                DisplayName = "منقضی شده",
+                Key = OrderStatusKeys.Expired,
+                Description = "سرویس منقضی شده است",
+                ColorClass = "secondary",
+                IconClass = "fa-calendar-times",
+                DisplayOrder = 5,
+                IsActive = true,
+                CreatedDate = new DateTime(2025, 1, 1)
+            },
+            new WebOrderStatus
+            {
+                Id = 6,
+                Name = "Cancelled",
+                DisplayName = "لغو شده",
+                Key = OrderStatusKeys.Cancelled,
+                Description = "سفارش لغو شده است",
+                ColorClass = "danger",
+                IconClass = "fa-times-circle",
+                DisplayOrder = 6,
+                IsActive = true,
+                CreatedDate = new DateTime(2025, 1, 1)
+            },
+            new WebOrderStatus
+            {
+                Id = 7,
+                Name = "Refunded",
+                DisplayName = "مرجوع شده",
+                Key = OrderStatusKeys.Refunded,
+                Description = "وجه سفارش بازگردانده شده است",
+                ColorClass = "dark",
+                IconClass = "fa-undo",
+                DisplayOrder = 7,
+                IsActive = true,
+                CreatedDate = new DateTime(2025, 1, 1)
+            }
+        );
+
+        // Seed Data - وضعیت‌های پرداخت
+        modelBuilder.Entity<WebPaymentStatus>().HasData(
+            new WebPaymentStatus
+            {
+                Id = 1,
+                Name = "Pending",
+                DisplayName = "در انتظار پرداخت",
+                Key = PaymentStatusKeys.Pending,
+                Description = "درخواست پرداخت ایجاد شده است",
+                ColorClass = "warning",
+                IconClass = "fa-clock",
+                DisplayOrder = 1,
+                IsActive = true,
+                CreatedDate = new DateTime(2025, 1, 1)
+            },
+            new WebPaymentStatus
+            {
+                Id = 2,
+                Name = "Success",
+                DisplayName = "موفق",
+                Key = PaymentStatusKeys.Success,
+                Description = "پرداخت با موفقیت انجام شد",
+                ColorClass = "success",
+                IconClass = "fa-check-circle",
+                DisplayOrder = 2,
+                IsActive = true,
+                CreatedDate = new DateTime(2025, 1, 1)
+            },
+            new WebPaymentStatus
+            {
+                Id = 3,
+                Name = "Failed",
+                DisplayName = "ناموفق",
+                Key = PaymentStatusKeys.Failed,
+                Description = "پرداخت ناموفق بود",
+                ColorClass = "danger",
+                IconClass = "fa-times-circle",
+                DisplayOrder = 3,
+                IsActive = true,
+                CreatedDate = new DateTime(2025, 1, 1)
+            },
+            new WebPaymentStatus
+            {
+                Id = 4,
+                Name = "Cancelled",
+                DisplayName = "لغو شده",
+                Key = PaymentStatusKeys.Cancelled,
+                Description = "پرداخت توسط کاربر لغو شد",
+                ColorClass = "secondary",
+                IconClass = "fa-ban",
+                DisplayOrder = 4,
+                IsActive = true,
+                CreatedDate = new DateTime(2025, 1, 1)
+            },
+            new WebPaymentStatus
+            {
+                Id = 5,
+                Name = "Refunded",
+                DisplayName = "مرجوع شده",
+                Key = PaymentStatusKeys.Refunded,
+                Description = "وجه پرداخت بازگردانده شده است",
+                ColorClass = "info",
+                IconClass = "fa-undo",
+                DisplayOrder = 5,
+                IsActive = true,
+                CreatedDate = new DateTime(2025, 1, 1)
+            }
+        );
+
+        #endregion
     }
 }

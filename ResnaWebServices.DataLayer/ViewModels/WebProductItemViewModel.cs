@@ -14,8 +14,15 @@ public class WebProductItemViewModel
     public required string Slug { get; set; }
     public string? Description { get; set; }
     public string? DescriptionEn { get; set; }
+    public string? ShortDescription { get; set; }
     public string? SKU { get; set; }
     public int Stock { get; set; }
+    public int? StockQuantity => Stock;
+    
+    /// <summary>
+    /// مدت زمان (ماه)
+    /// </summary>
+    public int DurationMonths { get; set; }
     
     /// <summary>
     /// قیمت پایه ماهانه
@@ -28,6 +35,7 @@ public class WebProductItemViewModel
     public decimal? Price { get; set; }
     public string? Currency { get; set; }
     public string? ImagePath { get; set; }
+    public string? ImageUrl => ImagePath;
     public bool IsActive { get; set; }
     public bool IsFeatured { get; set; }
     public int DisplayOrder { get; set; }
@@ -38,6 +46,7 @@ public class WebProductItemViewModel
     /// نام محصول پایه
     /// </summary>
     public string? ProductName { get; set; }
+    public string? ProductTitle => ProductName;
 
     /// <summary>
     /// ویژگی‌های این آیتم
@@ -62,12 +71,17 @@ public class WebProductItemViewModel
     /// <summary>
     /// قیمت پایه نمایشی
     /// </summary>
-    public string BasePriceDisplay => BasePrice.HasValue ? $"{BasePrice:N0} {Currency}" : "تعیین نشده";
+    public string BasePriceDisplay => BasePrice.HasValue ? $"{BasePrice:N0} {Currency ?? "تومان"}" : "تعیین نشده";
 
     /// <summary>
     /// قیمت نهایی نمایشی
     /// </summary>
-    public string PriceDisplay => Price.HasValue ? $"{Price:N0} {Currency}" : "تعیین نشده";
+    public string PriceDisplay => Price.HasValue ? $"{Price:N0} {Currency ?? "تومان"}" : "تعیین نشده";
+    
+    /// <summary>
+    /// قیمت نهایی نمایشی (Alias)
+    /// </summary>
+    public string FinalPriceDisplay => PriceDisplay;
     
     /// <summary>
     /// آیا تخفیف دارد

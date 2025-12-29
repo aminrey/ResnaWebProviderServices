@@ -1,0 +1,337 @@
+﻿@model ResnaWebServices.DataLayer.ViewModels.ProductDetailViewModel
+@{
+    ViewData["Title"] = Model.Title;
+    Layout = "~/Areas/CustomerArea/Views/Shared/_CustomerLayout.cshtml";
+}
+
+<!-- Hero -->
+<div class="bg-body-light">
+    <div class="content content-full">
+        <div class="d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center">
+            <h1 class="flex-grow-1 fs-3 fw-semibold my-2 my-sm-3">
+                @Model.Title
+            </h1>
+            <nav class="flex-shrink-0 my-2 my-sm-0 ms-sm-3" aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a asp-area="CustomerArea" asp-controller="Dashboard" asp-action="Index">داشبورد</a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a asp-area="CustomerArea" asp-controller="Products" asp-action="Index">محصولات</a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">@Model.Title</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+</div>
+
+<div class="content">
+    <div class="row">
+        <!-- تصویر و گالری -->
+        <div class="col-lg-5 mb-4">
+            <div class="block block-rounded">
+                <div class="block-content block-content-full">
+                    @if (!string.IsNullOrEmpty(Model.ImageUrl))
+                    {
+                        <img src="@Model.ImageUrl" alt="@Model.Title" class="img-fluid rounded" id="mainImage">
+                    }
+                    else
+                    {
+                        <div class="bg-body-light d-flex align-items-center justify-content-center rounded" style="height: 300px;">
+                            <i class="fa fa-box fa-5x text-muted"></i>
+                        </div>
+                    }
+                    
+                    <!-- گالری تصاویر -->
+                    @if (Model.Images != null && Model.Images.Any())
+                    {
+                        <div class="row g-2 mt-3">
+                            @foreach (var img in Model.Images.Take(4))
+                            {
+                                <div class="col-3">
+                                    <img src="@img.ImageUrl" alt="@img.Title" 
+                                         class="img-fluid rounded cursor-pointer gallery-thumb"
+                                         onclick="document.getElementById('mainImage').src='@img.ImageUrl'">
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- اطلاعات محصول -->
+        <div class="col-lg-7">
+            <div class="block block-rounded">
+                <div class="block-content">
+                    <!-- عنوان و دسته‌بندی -->
+                    <div class="mb-3">
+                        <span class="badge bg-primary mb-2">@Model.ProductTitle</span>
+                        @if (Model.IsFeatured)
+                        {
+                            <span class="badge bg-warning text-dark mb-2">
+                                <i class="fa fa-star me-1"></i> ویژه
+                            </span>
+                        }
+                        <h2 class="mb-1">@Model.Title</h2>
+                        @if (!string.IsNullOrEmpty(Model.SKU))
+                        {
+                            <small class="text-muted">کد محصول: @Model.SKU</small>
+                        }
+                    </div>
+
+                    <!-- قیمت -->
+                    <div class="bg-body-light rounded p-3 mb-3">
+                        <div class="row align-items-center">
+                            <div class="col">
+                                @if (Model.HasDiscount)
+                                {
+                                    <small class="text-decoration-line-through text-muted fs-5">@Model.BasePriceDisplay</small>
+                                    <span class="badge bg-danger ms-2">@Model.DiscountPercent% تخفیف</span>
+                                    <br>
+                                }
+                                <span class="fs-2 fw-bold text-primary">@Model.FinalPriceDisplay</span>
+                            </div>
+                            <div class="col-auto">
+                                @if (Model.StockQuantity.HasValue)
+                                {
+                                    if (Model.StockQuantity > 0)
+                                    {
+                                        <span class="badge bg-success fs-6">
+                                            <i class="fa fa-check me-1"></i> موجود
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-danger fs-6">
+                                            <i class="fa fa-times me-1"></i> ناموجود
+                                        </span>
+                                    }
+                                }
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- توضیحات کوتاه -->
+                    @if (!string.IsNullOrEmpty(Model.ShortDescription))
+                    {
+                        <p class="lead">@Model.ShortDescription</p>
+                    }
+
+                    <!-- ویژگی‌ها -->
+                    @if (Model.Attributes != null && Model.Attributes.Any())
+                    {
+                        <div class="mb-3">
+                            <h5><i class="fa fa-tags me-1"></i> ویژگی‌ها:</h5>
+                            <div class="row g-2">
+                                @foreach (var attr in Model.Attributes)
+                                {
+                                    <div class="col-md-6">
+                                        <div class="d-flex justify-content-between p-2 bg-body-light rounded">
+                                            <span class="text-muted">@attr.AttributeName:</span>
+                                            <strong>@attr.Value</strong>
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+
+                    <!-- فرم افزودن به سبد -->
+                    <form id="addToCartForm" class="mb-3">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="productItemId" value="@Model.Id" />
+                        
+                        <div class="row g-3 align-items-end">
+                            <!-- مدت زمان -->
+                            @if (Model.DurationMonths > 0)
+                            {
+                                <div class="col-md-4">
+                                    <label class="form-label">مدت اشتراک</label>
+                                    <select name="durationMonths" class="form-select" id="durationSelect">
+                                        <option value="1">1 ماهه - @Model.FinalPriceDisplay</option>
+                                        <option value="3">3 ماهه</option>
+                                        <option value="6">6 ماهه</option>
+                                        <option value="12">12 ماهه</option>
+                                    </select>
+                                </div>
+                            }
+                            
+                            <!-- تعداد -->
+                            <div class="col-md-3">
+                                <label class="form-label">تعداد</label>
+                                <div class="input-group">
+                                    <button type="button" class="btn btn-alt-secondary" onclick="changeQty(-1)">
+                                        <i class="fa fa-minus"></i>
+                                    </button>
+                                    <input type="number" name="quantity" id="quantityInput" 
+                                           class="form-control text-center" value="1" min="1" max="10">
+                                    <button type="button" class="btn btn-alt-secondary" onclick="changeQty(1)">
+                                        <i class="fa fa-plus"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            
+                            <!-- دکمه افزودن -->
+                            <div class="col-md-5">
+                                <button type="submit" class="btn btn-success btn-lg w-100" 
+                                        @(Model.StockQuantity.HasValue && Model.StockQuantity <= 0 ? "disabled" : "")>
+                                    <i class="fa fa-cart-plus me-2"></i> افزودن به سبد خرید
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+
+                    <!-- دکمه‌های اضافی -->
+                    <div class="d-flex gap-2">
+                        <a asp-action="Index" class="btn btn-alt-secondary">
+                            <i class="fa fa-arrow-right me-1"></i> بازگشت به محصولات
+                        </a>
+                        <a asp-area="CustomerArea" asp-controller="Cart" asp-action="Index" class="btn btn-alt-primary">
+                            <i class="fa fa-shopping-cart me-1"></i> مشاهده سبد خرید
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- توضیحات کامل -->
+            @if (!string.IsNullOrEmpty(Model.Description))
+            {
+                <div class="block block-rounded">
+                    <div class="block-header block-header-default">
+                        <h3 class="block-title">
+                            <i class="fa fa-info-circle me-1"></i> توضیحات محصول
+                        </h3>
+                    </div>
+                    <div class="block-content">
+                        @Html.Raw(Model.Description)
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+
+    <!-- محصولات مشابه -->
+    @if (Model.RelatedProducts != null && Model.RelatedProducts.Any())
+    {
+        <div class="block block-rounded">
+            <div class="block-header block-header-default">
+                <h3 class="block-title">
+                    <i class="fa fa-th-large me-1"></i> محصولات مشابه
+                </h3>
+            </div>
+            <div class="block-content">
+                <div class="row g-3">
+                    @foreach (var related in Model.RelatedProducts)
+                    {
+                        <div class="col-md-6 col-lg-3">
+                            <div class="card h-100">
+                                @if (!string.IsNullOrEmpty(related.ImageUrl))
+                                {
+                                    <img src="@related.ImageUrl" class="card-img-top" alt="@related.Title" style="height: 150px; object-fit: cover;">
+                                }
+                                else
+                                {
+                                    <div class="card-img-top bg-body-light d-flex align-items-center justify-content-center" style="height: 150px;">
+                                        <i class="fa fa-box fa-3x text-muted"></i>
+                                    </div>
+                                }
+                                <div class="card-body">
+                                    <h6 class="card-title">@related.Title</h6>
+                                    <p class="card-text fw-bold text-primary">@related.FinalPriceDisplay</p>
+                                </div>
+                                <div class="card-footer">
+                                    <a asp-action="Details" asp-route-id="@related.Id" class="btn btn-sm btn-alt-primary w-100">
+                                        <i class="fa fa-eye me-1"></i> مشاهده
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section styles {
+<style>
+    .gallery-thumb {
+        cursor: pointer;
+        opacity: 0.7;
+        transition: opacity 0.3s;
+    }
+    .gallery-thumb:hover {
+        opacity: 1;
+    }
+</style>
+}
+
+@section scripts {
+<script>
+    // تغییر تعداد
+    function changeQty(delta) {
+        var input = document.getElementById('quantityInput');
+        var newVal = parseInt(input.value) + delta;
+        if (newVal >= 1 && newVal <= 10) {
+            input.value = newVal;
+        }
+    }
+    
+    // فرم افزودن به سبد
+    $('#addToCartForm').on('submit', function(e) {
+        e.preventDefault();
+        
+        var form = $(this);
+        var btn = form.find('button[type="submit"]');
+        var originalText = btn.html();
+        
+        btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin me-2"></i> در حال افزودن...');
+        
+        $.ajax({
+            url: '@Url.Action("AddToCart", "Cart", new { area = "CustomerArea" })',
+            type: 'POST',
+            data: form.serialize(),
+            success: function(response) {
+                if (response.success) {
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'به سبد خرید افزوده شد!',
+                        text: response.message,
+                        showCancelButton: true,
+                        confirmButtonText: 'مشاهده سبد خرید',
+                        cancelButtonText: 'ادامه خرید'
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            window.location.href = '@Url.Action("Index", "Cart", new { area = "CustomerArea" })';
+                        }
+                    });
+                    
+                    // به‌روزرسانی شمارنده سبد
+                    updateCartCount();
+                } else {
+                    Swal.fire('خطا', response.message, 'error');
+                }
+            },
+            error: function() {
+                Swal.fire('خطا', 'خطا در ارتباط با سرور', 'error');
+            },
+            complete: function() {
+                btn.prop('disabled', false).html(originalText);
+            }
+        });
+    });
+    
+    // به‌روزرسانی تعداد سبد
+    function updateCartCount() {
+        $.get('@Url.Action("GetCartCount", "Cart", new { area = "CustomerArea" })', function(response) {
+            if (response.count > 0) {
+                $('.cart-count-badge').text(response.count).show();
+            } else {
+                $('.cart-count-badge').hide();
+            }
+        });
+    }
+</script>
+}

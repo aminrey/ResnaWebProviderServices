@@ -1,0 +1,217 @@
+﻿@model ResnaWebServices.DataLayer.Entities.WebPaymentGateway
+@{
+    ViewData["Title"] = "افزودن درگاه پرداخت";
+    var isEdit = Model?.Id > 0;
+    if (isEdit)
+    {
+        ViewData["Title"] = "ویرایش درگاه پرداخت";
+    }
+}
+
+<!-- Hero -->
+<div class="bg-body-light">
+    <div class="content content-full">
+        <div class="d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center">
+            <h1 class="flex-grow-1 fs-3 fw-semibold my-2 my-sm-3">
+                <i class="fa fa-credit-card text-primary me-2"></i>@ViewData["Title"]
+            </h1>
+            <nav class="flex-shrink-0 my-2 my-sm-0 ms-sm-3" aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a asp-area="AdminArea" asp-controller="Dashboard" asp-action="Index">داشبورد</a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a asp-area="AdminArea" asp-controller="PaymentGateways" asp-action="Index">درگاه‌ها</a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">@(isEdit ? "ویرایش" : "افزودن")</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+</div>
+
+<div class="content">
+    <form asp-action="@(isEdit ? "Edit" : "Create")" method="post">
+        @Html.AntiForgeryToken()
+        @if (isEdit)
+        {
+            <input type="hidden" asp-for="Id" />
+        }
+
+        <div class="row">
+            <!-- اطلاعات اصلی -->
+            <div class="col-lg-8">
+                <div class="block block-rounded">
+                    <div class="block-header block-header-default">
+                        <h3 class="block-title">اطلاعات درگاه</h3>
+                    </div>
+                    <div class="block-content">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label" asp-for="Name">نام سیستمی *</label>
+                                <input type="text" class="form-control" asp-for="Name" placeholder="مثال: ZarinPal">
+                                <span asp-validation-for="Name" class="text-danger"></span>
+                                <small class="text-muted">فقط حروف انگلیسی بدون فاصله</small>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label" asp-for="Key">کلید یکتا *</label>
+                                <input type="text" class="form-control" asp-for="Key" placeholder="مثال: zarinpal">
+                                <span asp-validation-for="Key" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label" asp-for="DisplayName">نام نمایشی *</label>
+                            <input type="text" class="form-control" asp-for="DisplayName" placeholder="مثال: زرین‌پال">
+                            <span asp-validation-for="DisplayName" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label" asp-for="Description">توضیحات</label>
+                            <textarea class="form-control" asp-for="Description" rows="2" 
+                                      placeholder="توضیحات کوتاه درباره درگاه..."></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- تنظیمات API -->
+                <div class="block block-rounded">
+                    <div class="block-header block-header-default">
+                        <h3 class="block-title">تنظیمات API</h3>
+                    </div>
+                    <div class="block-content">
+                        <div class="mb-3">
+                            <label class="form-label" asp-for="MerchantId">شناسه پذیرنده (Merchant ID)</label>
+                            <input type="text" class="form-control" asp-for="MerchantId" 
+                                   placeholder="شناسه دریافتی از درگاه">
+                            <span asp-validation-for="MerchantId" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label" asp-for="ApiUrl">آدرس API</label>
+                            <input type="url" class="form-control" asp-for="ApiUrl" dir="ltr"
+                                   placeholder="https://api.example.com/payment">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label" asp-for="CallbackUrl">آدرس Callback</label>
+                            <input type="url" class="form-control" asp-for="CallbackUrl" dir="ltr"
+                                   placeholder="https://yoursite.com/payment/callback">
+                            <small class="text-muted">آدرس برگشت بعد از پرداخت</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label" asp-for="Settings">تنظیمات اضافی (JSON)</label>
+                            <textarea class="form-control" asp-for="Settings" rows="3" dir="ltr"
+                                      placeholder='{"apiKey": "xxx", "secretKey": "yyy"}'></textarea>
+                            <small class="text-muted">تنظیمات اختصاصی هر درگاه به فرمت JSON</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- محدودیت‌ها -->
+                <div class="block block-rounded">
+                    <div class="block-header block-header-default">
+                        <h3 class="block-title">محدودیت‌ها</h3>
+                    </div>
+                    <div class="block-content">
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label" asp-for="MinAmount">حداقل مبلغ (تومان)</label>
+                                <input type="number" class="form-control" asp-for="MinAmount" 
+                                       placeholder="مثال: 1000">
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label" asp-for="MaxAmount">حداکثر مبلغ (تومان)</label>
+                                <input type="number" class="form-control" asp-for="MaxAmount" 
+                                       placeholder="مثال: 50000000">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- تنظیمات -->
+            <div class="col-lg-4">
+                <div class="block block-rounded">
+                    <div class="block-header block-header-default">
+                        <h3 class="block-title">تنظیمات</h3>
+                    </div>
+                    <div class="block-content">
+                        <div class="mb-3">
+                            <label class="form-label" asp-for="DisplayOrder">ترتیب نمایش</label>
+                            <input type="number" class="form-control" asp-for="DisplayOrder" value="@(Model?.DisplayOrder ?? 1)">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label" asp-for="LogoPath">مسیر لوگو</label>
+                            <input type="text" class="form-control" asp-for="LogoPath" dir="ltr"
+                                   placeholder="/images/gateways/logo.png">
+                        </div>
+
+                        <div class="mb-4">
+                            <div class="form-check form-switch mb-2">
+                                <input class="form-check-input" type="checkbox" asp-for="IsActive">
+                                <label class="form-check-label" asp-for="IsActive">
+                                    <strong>فعال</strong>
+                                </label>
+                            </div>
+                            <div class="form-check form-switch mb-2">
+                                <input class="form-check-input" type="checkbox" asp-for="IsDefault">
+                                <label class="form-check-label" asp-for="IsDefault">
+                                    <strong>پیش‌فرض</strong>
+                                </label>
+                            </div>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" asp-for="IsTestMode">
+                                <label class="form-check-label" asp-for="IsTestMode">
+                                    <strong>حالت تست</strong>
+                                    <small class="text-warning d-block">در حالت تست، پرداخت واقعی انجام نمی‌شود</small>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- دکمه‌ها -->
+                <div class="block block-rounded">
+                    <div class="block-content">
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fa fa-save me-1"></i> @(isEdit ? "ذخیره تغییرات" : "ایجاد درگاه")
+                            </button>
+                            <a asp-action="Index" class="btn btn-alt-secondary">
+                                <i class="fa fa-arrow-right me-1"></i> بازگشت
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- راهنما -->
+                <div class="block block-rounded">
+                    <div class="block-header block-header-default">
+                        <h3 class="block-title">
+                            <i class="fa fa-lightbulb me-1"></i> راهنما
+                        </h3>
+                    </div>
+                    <div class="block-content fs-sm">
+                        <p><strong>زرین‌پال:</strong></p>
+                        <ul class="mb-3">
+                            <li>MerchantId از پنل زرین‌پال</li>
+                            <li>API URL: <code>https://api.zarinpal.com/pg/v4/payment/request.json</code></li>
+                        </ul>
+                        <p><strong>آیدی‌پی:</strong></p>
+                        <ul class="mb-0">
+                            <li>API Key در Settings</li>
+                            <li>API URL: <code>https://api.idpay.ir/v1.1/payment</code></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
