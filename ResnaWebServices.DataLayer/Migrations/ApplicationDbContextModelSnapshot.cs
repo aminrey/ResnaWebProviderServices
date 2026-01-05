@@ -492,6 +492,9 @@ namespace ResnaWebServices.RepositoryLayer.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<bool>("AllowTierDiscountWithCode")
+                        .HasColumnType("bit");
+
                     b.Property<string>("Code")
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
@@ -1956,6 +1959,9 @@ namespace ResnaWebServices.RepositoryLayer.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<int>("DisplayOrder")
+                        .HasColumnType("int");
+
+                    b.Property<int>("DurationMonths")
                         .HasColumnType("int");
 
                     b.Property<string>("ImagePath")

@@ -60,7 +60,7 @@
                                 <thead>
                                     <tr>
                                         <th>محصول</th>
-                                        <th class="text-center" style="width: 120px;">مدت زمان</th>
+                                        <!-- حذف ستون مدت -->
                                         <th class="text-center" style="width: 100px;">تعداد</th>
                                         <th class="text-center" style="width: 120px;">قیمت واحد</th>
                                         <th class="text-center" style="width: 100px;">تخفیف</th>
@@ -88,6 +88,10 @@
                                                     }
                                                     <div>
                                                         <h6 class="mb-0">@item.ProductTitle</h6>
+                                                        @if (!string.IsNullOrEmpty(item.BaseProductTitle))
+                                                        {
+                                                            <div class="text-muted small">@item.BaseProductTitle</div>
+                                                        }
                                                         @if (!string.IsNullOrEmpty(item.ProductSKU))
                                                         {
                                                             <small class="text-muted">کد: @item.ProductSKU</small>
@@ -95,16 +99,7 @@
                                                     </div>
                                                 </div>
                                             </td>
-                                            <td class="text-center">
-                                                <select class="form-select form-select-sm duration-select" 
-                                                        data-item-id="@item.Id" 
-                                                        data-original-duration="@item.DurationMonths">
-                                                    @Html.Raw($"<option value=\"1\" {(item.DurationMonths == 1 ? "selected" : "")}>ماهانه</option>")
-                                                    @Html.Raw($"<option value=\"3\" {(item.DurationMonths == 3 ? "selected" : "")}>3 ماهه</option>")
-                                                    @Html.Raw($"<option value=\"6\" {(item.DurationMonths == 6 ? "selected" : "")}>6 ماهه</option>")
-                                                    @Html.Raw($"<option value=\"12\" {(item.DurationMonths == 12 ? "selected" : "")}>سالانه</option>")
-                                                </select>
-                                            </td>
+                                            <!-- حذف مقدار مدت -->
                                             <td class="text-center">
                                                 <input type="number" class="form-control form-control-sm text-center quantity-input" 
                                                        value="@item.Quantity" min="1" max="100" 

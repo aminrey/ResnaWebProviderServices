@@ -263,8 +263,9 @@
         
         btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin"></i> در حال افزودن...');
         
+        
         $.ajax({
-            url: '@Url.Action("AddToCart", "Cart", new { area = "CustomerArea" })',
+            url: '@Url.Action("AddToCartForm", "Cart", new { area = "CustomerArea" })',
             type: 'POST',
             data: {
                 productItemId: productItemId,

@@ -107,7 +107,12 @@ public interface IWebCartItemRepository : IGenericRepository<WebCartItem>
     Task<WebCartItem?> GetWithProductDetailsAsync(int cartItemId);
 
     /// <summary>
-    /// بررسی وجود آیتم در سبد
+    /// بررسی وجود آیتم در سبد (بدون در نظر گرفتن مدت زمان)
+    /// </summary>
+    Task<WebCartItem?> GetByCartAndProductItemAsync(int cartId, int productItemId);
+
+    /// <summary>
+    /// بررسی وجود آیتم در سبد (با در نظر گرفتن مدت زمان)
     /// </summary>
     Task<WebCartItem?> GetByCartAndProductItemAsync(int cartId, int productItemId, int durationMonths);
 

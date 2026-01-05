@@ -149,28 +149,40 @@
 
                             <!-- قیمت پایه و موجودی -->
                             <div class="row">
-                                <div class="col-md-4">
+                                <div class="col-md-3">
                                     <div class="mb-4">
                                         <label class="form-label" asp-for="BasePrice">
-                                            قیمت پایه ماهانه <span class="text-danger">*</span>
+                                            قیمت پایه <span class="text-danger">*</span>
                                         </label>
                                         <div class="input-group">
                                             <input type="number" class="form-control" asp-for="BasePrice" step="1" min="0" placeholder="مثال: 500000" />
                                             <span class="input-group-text">تومان</span>
                                         </div>
                                         <span asp-validation-for="BasePrice" class="text-danger"></span>
-                                        <small class="form-text text-muted">
-                                            <i class="fa fa-info-circle"></i> این قیمت پایه است و تخفیف‌های پلکانی بر اساس آن محاسبه می‌شود
-                                        </small>
                                     </div>
                                 </div>
-                                <div class="col-md-4">
+                                <div class="col-md-3">
+                                    <div class="mb-4">
+                                        <label class="form-label" asp-for="DurationMonths">
+                                            مدت زمان (ماه) <span class="text-danger">*</span>
+                                        </label>
+                                        <select class="form-select" asp-for="DurationMonths">
+                                            <option value="1">1 ماهه</option>
+                                            <option value="3">3 ماهه</option>
+                                            <option value="6">6 ماهه</option>
+                                            <option value="12">12 ماهه (سالانه)</option>
+                                            <option value="24">24 ماهه</option>
+                                        </select>
+                                        <span asp-validation-for="DurationMonths" class="text-danger"></span>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
                                     <div class="mb-4">
                                         <label class="form-label" asp-for="Currency">واحد پولی</label>
                                         <input type="text" class="form-control" asp-for="Currency" placeholder="تومان" value="تومان" />
                                     </div>
                                 </div>
-                                <div class="col-md-4">
+                                <div class="col-md-3">
                                     <div class="mb-4">
                                         <label class="form-label" asp-for="Stock">موجودی</label>
                                         <input type="number" class="form-control" asp-for="Stock" value="0" min="0" />

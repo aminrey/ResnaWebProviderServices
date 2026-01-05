@@ -45,7 +45,7 @@ public class CartController : Controller
     }
 
     /// <summary>
-    /// افزودن به سبد خرید
+    /// افزودن به سبد خرید (JSON)
     /// </summary>
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -65,6 +65,54 @@ public class CartController : Controller
         catch (Exception ex)
         {
             return Json(new { success = false, message = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// افزودن به سبد خرید (Form Data)
+    /// </summary>
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> AddToCartForm(int productItemId, int quantity = 1, int durationMonths = 1)
+    {
+        try
+        {
+            var userId = GetCurrentUserId();
+            var dto = new AddToCartDto
+            {
+                ProductItemId = productItemId,
+                Quantity = quantity,
+                DurationMonths = durationMonths
+            };
+            var cart = await _cartService.AddToCartAsync(userId, dto);
+
+            await _auditLogService.LogAsync(
+                LogType.AddToCart,
+                $"افزودن محصول {productItemId} به سبد خرید");
+
+            return Json(new { success = true, message = "محصول به سبد خرید اضافه شد", itemCount = cart.ItemCount });
+        }
+        catch (Exception ex)
+        {
+            return Json(new { success = false, message = ex.Message });
+        }
+    }
+
+    /// <summary>
+    /// دریافت تعداد آیتم‌های سبد
+    /// </summary>
+    [HttpGet]
+    public async Task<IActionResult> GetCartCount()
+    {
+        try
+        {
+            var userId = GetCurrentUserId();
+            var cart = await _cartService.GetCartAsync(userId);
+            return Json(new { count = cart?.ItemCount ?? 0 });
+        }
+        catch
+        {
+            return Json(new { count = 0 });
         }
     }
 

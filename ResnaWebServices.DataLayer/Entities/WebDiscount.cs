@@ -96,4 +96,9 @@ public class WebDiscount : BaseEntity
     /// محدوده‌های اعمال این تخفیف
     /// </summary>
     public virtual ICollection<WebDiscountScope> Scopes { get; set; } = new List<WebDiscountScope>();
+
+    /// <summary>
+    /// آیا تخفیف تیره با کد تخفیف مجاز است؟
+    /// </summary>
+    public bool AllowTierDiscountWithCode { get; set; } = true;
 }

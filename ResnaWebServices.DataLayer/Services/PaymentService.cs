@@ -357,13 +357,14 @@ public class PaymentService : IPaymentService
                 // حالت تست - ریدایرکت به صفحه تست
                 if (gateway.IsTestMode || gateway.Key == "Test")
                 {
+                    var testAuthority = Guid.NewGuid().ToString("N");
                     var testCallbackUrl = callbackUrl.Replace("/Checkout/Callback", "/Checkout/TestCallback");
                     return new PaymentRequestResult
                     {
                         Success = true,
                         Message = "درخواست پرداخت موفق (حالت تست)",
-                        GatewayTransactionId = Guid.NewGuid().ToString("N"),
-                        RedirectUrl = $"/CustomerArea/Checkout/TestGateway?authority={Guid.NewGuid():N}&amount={payment.Amount}&description={Uri.EscapeDataString(payment.Description ?? "پرداخت")}&callbackUrl={Uri.EscapeDataString(testCallbackUrl)}"
+                        GatewayTransactionId = testAuthority,
+                        RedirectUrl = $"/CustomerArea/Checkout/TestGateway?authority={testAuthority}&amount={payment.Amount}&description={Uri.EscapeDataString(payment.Description ?? "پرداخت")}&callbackUrl={Uri.EscapeDataString(testCallbackUrl)}"
                     };
                 }
 

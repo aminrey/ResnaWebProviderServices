@@ -89,9 +89,10 @@ public class CartService : ICartService
         // دریافت یا ایجاد سبد خرید
         var cart = await GetOrCreateCartAsync(userId);
 
-        // بررسی وجود آیتم در سبد
+        // بررسی وجود آیتم در سبد (فقط بر اساس ProductItemId)
         var existingItem = await _unitOfWork.CartItems
-            .GetByCartAndProductItemAsync(cart.Id, dto.ProductItemId, dto.DurationMonths);
+            .GetByCartAndProductItemAsync(cart.Id, dto.ProductItemId);
+
 
         if (existingItem != null)
         {
@@ -107,12 +108,15 @@ public class CartService : ICartService
             if (productItem == null)
                 throw new InvalidOperationException("محصول یافت نشد");
 
+            // مدت زمان از ProductItem گرفته می‌شود نه از ورودی کاربر
+            var durationMonths = productItem.DurationMonths > 0 ? productItem.DurationMonths : 1;
+
             var cartItem = new WebCartItem
             {
                 CartId = cart.Id,
                 ProductItemId = dto.ProductItemId,
                 Quantity = dto.Quantity,
-                DurationMonths = dto.DurationMonths,
+                DurationMonths = durationMonths,
                 UnitPrice = productItem.BasePrice ?? 0
             };
 
@@ -127,7 +131,7 @@ public class CartService : ICartService
     }
 
     /// <summary>
-    /// به‌روزرسانی آیتم سبد خرید
+    /// به‌روزرسانی آیتم سبد خرید (فقط تعداد)
     /// </summary>
     public async Task<CartViewModel> UpdateCartItemAsync(int userId, UpdateCartItemDto dto)
     {
@@ -141,9 +145,6 @@ public class CartService : ICartService
 
         if (dto.Quantity.HasValue)
             cartItem.Quantity = dto.Quantity.Value;
-
-        if (dto.DurationMonths.HasValue)
-            cartItem.DurationMonths = dto.DurationMonths.Value;
 
         await RecalculateCartItemAsync(cartItem);
         _unitOfWork.CartItems.Update(cartItem);
@@ -412,7 +413,8 @@ public class CartService : ICartService
             {
                 Id = i.Id,
                 ProductItemId = i.ProductItemId,
-                ProductTitle = i.ProductItem?.Title,
+                ProductTitle = i.ProductItem?.Title, // عنوان آیتم محصول
+                BaseProductTitle = i.ProductItem?.WebProduct?.Title, // نام محصول پایه
                 ProductTitleEn = i.ProductItem?.TitleEn,
                 ProductSlug = i.ProductItem?.Slug,
                 ProductImage = i.ProductItem?.ImagePath,

@@ -434,5 +434,25 @@
             }
         });
     }
+
+    // Fix modal z-index issue
+    $(document).ready(function() {
+        // Ensure modals are moved to body and have correct z-index
+        $('.modal').on('show.bs.modal', function (e) {
+            var $modal = $(this);
+            var zIndex = 1050 + (10 * $('.modal:visible').length);
+            $modal.css('z-index', zIndex);
+            setTimeout(function() {
+                $('.modal-backdrop').not('.modal-stack').css('z-index', zIndex - 1).addClass('modal-stack');
+            }, 0);
+        });
+        
+        // Fix for modal not closing properly
+        $('.modal').on('hidden.bs.modal', function (e) {
+            if ($('.modal:visible').length) {
+                $('body').addClass('modal-open');
+            }
+        });
+    });
 </script>
 }

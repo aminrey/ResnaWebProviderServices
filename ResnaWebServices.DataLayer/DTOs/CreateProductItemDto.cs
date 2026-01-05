@@ -41,6 +41,13 @@ public class CreateProductItemDto
     public decimal? BasePrice { get; set; }
 
     /// <summary>
+    /// مدت زمان اشتراک (ماه)
+    /// </summary>
+    [Range(1, 120, ErrorMessage = "مدت زمان باید بین 1 تا 120 ماه باشد")]
+    [Display(Name = "مدت زمان (ماه)")]
+    public int DurationMonths { get; set; } = 1;
+
+    /// <summary>
     /// قیمت نهایی (بعد از تخفیف - محاسبه خودکار)
     /// </summary>
     [Range(0, double.MaxValue, ErrorMessage = "قیمت باید عدد مثبت باشد")]

@@ -176,3 +176,4 @@ public class CreateDiscountScopeDto
 
     public int? EntityId { get; set; }
 }
+

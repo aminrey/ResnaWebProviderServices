@@ -83,7 +83,18 @@ public class WebCartItemRepository : GenericRepository<WebCartItem>, IWebCartIte
     }
 
     /// <summary>
-    /// بررسی وجود آیتم در سبد
+    /// بررسی وجود آیتم در سبد (بدون در نظر گرفتن مدت زمان)
+    /// </summary>
+    public async Task<WebCartItem?> GetByCartAndProductItemAsync(int cartId, int productItemId)
+    {
+        return await _context.Set<WebCartItem>()
+            .FirstOrDefaultAsync(i => i.CartId == cartId 
+                && i.ProductItemId == productItemId 
+                && !i.IsDeleted);
+    }
+
+    /// <summary>
+    /// بررسی وجود آیتم در سبد (با در نظر گرفتن مدت زمان)
     /// </summary>
     public async Task<WebCartItem?> GetByCartAndProductItemAsync(int cartId, int productItemId, int durationMonths)
     {

@@ -81,7 +81,8 @@ public class CartItemViewModel
 {
     public int Id { get; set; }
     public int ProductItemId { get; set; }
-    public string? ProductTitle { get; set; }
+    public string? ProductTitle { get; set; } // عنوان آیتم محصول
+    public string? BaseProductTitle { get; set; } // نام محصول پایه
     public string? ProductTitleEn { get; set; }
     public string? ProductSlug { get; set; }
     public string? ProductImage { get; set; }
@@ -135,13 +136,12 @@ public class AddToCartDto
 }
 
 /// <summary>
-/// DTO به‌روزرسانی آیتم سبد
+/// DTO به‌روزرسانی آیتم سبد (فقط تعداد قابل تغییر است)
 /// </summary>
 public class UpdateCartItemDto
 {
     public int CartItemId { get; set; }
     public int? Quantity { get; set; }
-    public int? DurationMonths { get; set; }
 }
 
 /// <summary>

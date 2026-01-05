@@ -63,6 +63,11 @@ public class WebProductItem : BaseEntity
     public decimal? TierDiscountAmount { get; set; }
 
     /// <summary>
+    /// مدت زمان اشتراک (ماه)
+    /// </summary>
+    public int DurationMonths { get; set; } = 1;
+
+    /// <summary>
     /// قیمت نهایی (بعد از تخفیف پلکانی)
     /// </summary>
     public decimal? Price { get; set; }

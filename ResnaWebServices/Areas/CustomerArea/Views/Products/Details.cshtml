@@ -113,6 +113,7 @@
                         </div>
                     </div>
 
+
                     <!-- توضیحات کوتاه -->
                     @if (!string.IsNullOrEmpty(Model.ShortDescription))
                     {
@@ -138,25 +139,34 @@
                         </div>
                     }
 
+                    <!-- نمایش مدت زمان محصول -->
+                    @if (Model.DurationMonths > 0)
+                    {
+                        <div class="alert alert-info mb-3">
+                            <i class="fa fa-clock me-2"></i>
+                            <strong>مدت اشتراک:</strong>
+                            @if (Model.DurationMonths == 1)
+                            {
+                                @:ماهانه
+                            }
+                            else if (Model.DurationMonths == 12)
+                            {
+                                @:سالانه (12 ماهه)
+                            }
+                            else
+                            {
+                                @Model.DurationMonths@:ماهه
+                            }
+                        </div>
+                    }
+
                     <!-- فرم افزودن به سبد -->
                     <form id="addToCartForm" class="mb-3">
                         @Html.AntiForgeryToken()
                         <input type="hidden" name="productItemId" value="@Model.Id" />
+                        <input type="hidden" name="durationMonths" value="@Model.DurationMonths" />
                         
                         <div class="row g-3 align-items-end">
-                            <!-- مدت زمان -->
-                            @if (Model.DurationMonths > 0)
-                            {
-                                <div class="col-md-4">
-                                    <label class="form-label">مدت اشتراک</label>
-                                    <select name="durationMonths" class="form-select" id="durationSelect">
-                                        <option value="1">1 ماهه - @Model.FinalPriceDisplay</option>
-                                        <option value="3">3 ماهه</option>
-                                        <option value="6">6 ماهه</option>
-                                        <option value="12">12 ماهه</option>
-                                    </select>
-                                </div>
-                            }
                             
                             <!-- تعداد -->
                             <div class="col-md-3">
@@ -283,6 +293,7 @@
     $('#addToCartForm').on('submit', function(e) {
         e.preventDefault();
         
+        
         var form = $(this);
         var btn = form.find('button[type="submit"]');
         var originalText = btn.html();
@@ -290,7 +301,7 @@
         btn.prop('disabled', true).html('<i class="fa fa-spinner fa-spin me-2"></i> در حال افزودن...');
         
         $.ajax({
-            url: '@Url.Action("AddToCart", "Cart", new { area = "CustomerArea" })',
+            url: '@Url.Action("AddToCartForm", "Cart", new { area = "CustomerArea" })',
             type: 'POST',
             data: form.serialize(),
             success: function(response) {
