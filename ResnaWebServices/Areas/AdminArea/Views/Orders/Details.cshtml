@@ -43,19 +43,19 @@
                         <div class="btn-group">
                             @if (Model.StatusName == "Paid")
                             {
-                                <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#confirmModal">
+                                <button type="button" class="btn btn-success" data-toggle="modal-ajax" href="@Url.Action("ConfirmModal", "Orders", new { area = "AdminArea", id = Model.Id })">
                                     <i class="fa fa-check me-1"></i> تأیید سفارش
                                 </button>
                             }
                             @if (Model.StatusName == "Confirmed")
                             {
-                                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#activateModal">
+                                <button type="button" class="btn btn-primary" data-toggle="modal-ajax" href="@Url.Action("ActivateModal", "Orders", new { area = "AdminArea", id = Model.Id })">
                                     <i class="fa fa-play me-1"></i> فعال‌سازی
                                 </button>
                             }
                             @if (Model.StatusName == "Pending" || Model.StatusName == "Paid")
                             {
-                                <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#cancelModal">
+                                <button type="button" class="btn btn-danger" data-toggle="modal-ajax" href="@Url.Action("CancelModal", "Orders", new { area = "AdminArea", id = Model.Id })">
                                     <i class="fa fa-times me-1"></i> لغو
                                 </button>
                             }
@@ -385,144 +385,6 @@
                     </div>
                 </div>
             }
-        </div>
-    </div>
-</div>
-
-<!-- Modal تأیید سفارش -->
-<div class="modal fade" id="confirmModal" tabindex="-1" style="z-index: 1055 !important; pointer-events: auto !important;">
-    <div class="modal-dialog" role="document" style="pointer-events: auto !important;">
-        <div class="modal-content" style="pointer-events: auto !important;">
-            <div class="block block-rounded block-themed block-transparent mb-0" style="pointer-events: auto !important;">
-                <div class="block-header bg-success-light">
-                    <h3 class="block-title">تأیید سفارش</h3>
-                    <div class="block-options">
-                        <button aria-label="Close" class="btn-block-option" data-bs-dismiss="modal" type="button">
-                            <i class="fa fa-fw fa-times"></i>
-                        </button>
-                    </div>
-                </div>
-                
-                <form asp-action="Confirm" method="post">
-                    @Html.AntiForgeryToken()
-                    <input type="hidden" name="id" value="@Model.Id" />
-                    
-                    <div class="block-content">
-                        <div class="text-center py-4">
-                            <div class="display-4 text-success mb-3">
-                                <i class="fa fa-check-circle"></i>
-                            </div>
-                            <h4 class="fw-bold mb-3">آیا از تأیید سفارش <strong>@Model.OrderNumber</strong> اطمینان دارید؟</h4>
-                        </div>
-                        
-                        <div class="mb-3">
-                            <label class="form-label">یادداشت (اختیاری)</label>
-                            <textarea name="adminNotes" class="form-control" rows="2"></textarea>
-                        </div>
-                    </div>
-                    
-                    <div class="block-content block-content-full text-end bg-body">
-                        <button class="btn btn-sm btn-alt-secondary" data-bs-dismiss="modal" type="button">انصراف</button>
-                        <button class="btn btn-sm btn-success" type="submit">
-                            <i class="fa fa-check me-1"></i>تأیید سفارش
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Modal فعال‌سازی -->
-<div class="modal fade" id="activateModal" tabindex="-1" style="z-index: 1055 !important; pointer-events: auto !important;">
-    <div class="modal-dialog" role="document" style="pointer-events: auto !important;">
-        <div class="modal-content" style="pointer-events: auto !important;">
-            <div class="block block-rounded block-themed block-transparent mb-0" style="pointer-events: auto !important;">
-                <div class="block-header bg-primary-light">
-                    <h3 class="block-title">فعال‌سازی سرویس</h3>
-                    <div class="block-options">
-                        <button aria-label="Close" class="btn-block-option" data-bs-dismiss="modal" type="button">
-                            <i class="fa fa-fw fa-times"></i>
-                        </button>
-                    </div>
-                </div>
-                
-                <form asp-action="Activate" method="post">
-                    @Html.AntiForgeryToken()
-                    <input type="hidden" name="id" value="@Model.Id" />
-                    
-                    <div class="block-content">
-                        <div class="text-center py-4">
-                            <div class="display-4 text-primary mb-3">
-                                <i class="fa fa-play-circle"></i>
-                            </div>
-                            <h4 class="fw-bold mb-3">فعال‌سازی سرویس برای سفارش <strong>@Model.OrderNumber</strong></h4>
-                        </div>
-                        
-                        <div class="mb-3">
-                            <label class="form-label">تاریخ شروع سرویس</label>
-                            <input type="date" name="serviceStartDate" class="form-control" value="@DateTime.Now.ToString("yyyy-MM-dd")" />
-                            <small class="text-muted">خالی بگذارید برای امروز</small>
-                        </div>
-                    </div>
-                    
-                    <div class="block-content block-content-full text-end bg-body">
-                        <button class="btn btn-sm btn-alt-secondary" data-bs-dismiss="modal" type="button">انصراف</button>
-                        <button class="btn btn-sm btn-primary" type="submit">
-                            <i class="fa fa-play me-1"></i>فعال‌سازی
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Modal لغو -->
-<div class="modal fade" id="cancelModal" tabindex="-1" style="z-index: 1055 !important; pointer-events: auto !important;">
-    <div class="modal-dialog" role="document" style="pointer-events: auto !important;">
-        <div class="modal-content" style="pointer-events: auto !important;">
-            <div class="block block-rounded block-themed block-transparent mb-0" style="pointer-events: auto !important;">
-                <div class="block-header bg-danger-light">
-                    <h3 class="block-title">لغو سفارش</h3>
-                    <div class="block-options">
-                        <button aria-label="Close" class="btn-block-option" data-bs-dismiss="modal" type="button">
-                            <i class="fa fa-fw fa-times"></i>
-                        </button>
-                    </div>
-                </div>
-                
-                <form asp-action="Cancel" method="post">
-                    @Html.AntiForgeryToken()
-                    <input type="hidden" name="id" value="@Model.Id" />
-                    
-                    <div class="block-content">
-                        <div class="text-center py-4">
-                            <div class="display-4 text-danger mb-3">
-                                <i class="fa fa-times-circle"></i>
-                            </div>
-                            <h4 class="fw-bold mb-3">آیا از لغو سفارش <strong>@Model.OrderNumber</strong> اطمینان دارید؟</h4>
-                            
-                            <div class="alert alert-danger">
-                                <i class="fa fa-exclamation-triangle me-1"></i>
-                                <strong>هشدار:</strong> این عملیات غیرقابل بازگشت است!
-                            </div>
-                        </div>
-                        
-                        <div class="mb-3">
-                            <label class="form-label">دلیل لغو *</label>
-                            <textarea name="reason" class="form-control" rows="3" required placeholder="لطفاً دلیل لغو سفارش را وارد کنید..."></textarea>
-                        </div>
-                    </div>
-                    
-                    <div class="block-content block-content-full text-end bg-body">
-                        <button class="btn btn-sm btn-alt-secondary" data-bs-dismiss="modal" type="button">انصراف</button>
-                        <button class="btn btn-sm btn-danger" type="submit">
-                            <i class="fa fa-times me-1"></i>لغو سفارش
-                        </button>
-                    </div>
-                </form>
-            </div>
         </div>
     </div>
 </div>

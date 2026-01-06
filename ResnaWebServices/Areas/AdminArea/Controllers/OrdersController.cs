@@ -138,6 +138,20 @@ public class OrdersController : Controller
     }
 
     /// <summary>
+    /// نمایش مودال تأیید سفارش
+    /// </summary>
+    [HttpGet]
+    public async Task<IActionResult> ConfirmModal(int id)
+    {
+        var order = await _orderService.GetOrderAsync(id);
+        if (order == null)
+        {
+            return NotFound();
+        }
+        return PartialView("_ConfirmModal", order);
+    }
+
+    /// <summary>
     /// فعال‌سازی سرویس
     /// </summary>
     [HttpPost]
@@ -165,6 +179,20 @@ public class OrdersController : Controller
     }
 
     /// <summary>
+    /// نمایش مودال فعال‌سازی سرویس
+    /// </summary>
+    [HttpGet]
+    public async Task<IActionResult> ActivateModal(int id)
+    {
+        var order = await _orderService.GetOrderAsync(id);
+        if (order == null)
+        {
+            return NotFound();
+        }
+        return PartialView("_ActivateModal", order);
+    }
+
+    /// <summary>
     /// لغو سفارش
     /// </summary>
     [HttpPost]
@@ -189,6 +217,20 @@ public class OrdersController : Controller
             TempData["ErrorMessage"] = ex.Message;
             return RedirectToAction(nameof(Details), new { id });
         }
+    }
+
+    /// <summary>
+    /// نمایش مودال لغو سفارش
+    /// </summary>
+    [HttpGet]
+    public async Task<IActionResult> CancelModal(int id)
+    {
+        var order = await _orderService.GetOrderAsync(id);
+        if (order == null)
+        {
+            return NotFound();
+        }
+        return PartialView("_CancelModal", order);
     }
 
     /// <summary>
