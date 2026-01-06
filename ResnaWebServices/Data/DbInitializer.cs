@@ -84,6 +84,12 @@ public static class DbInitializer
 
         // مقداردهی اولیه درگاه‌های پرداخت
         await SeedPaymentGatewaysAsync(context);
+
+        // مقداردهی اولیه وضعیت‌های سرویس
+        await SeedServiceStatusesAsync(context);
+
+        // مقداردهی اولیه انواع Cloud Provider
+        await SeedCloudProviderTypesAsync(context);
     }
 
     /// <summary>
@@ -306,5 +312,189 @@ public static class DbInitializer
         await context.WebPaymentGateways.AddRangeAsync(gateways);
         await context.SaveChangesAsync();
         Console.WriteLine("✅ درگاه‌های پرداخت مقداردهی شد");
+    }
+
+    /// <summary>
+    /// مقداردهی وضعیت‌های سرویس
+    /// </summary>
+    private static async Task SeedServiceStatusesAsync(ApplicationDbContext context)
+    {
+        if (await context.WebServiceStatuses.AnyAsync())
+            return;
+
+        var statuses = new List<WebServiceStatus>
+        {
+            new()
+            {
+                Name = "در انتظار انتخاب سرور",
+                Key = ServiceStatusKeys.PendingProvider,
+                Description = "سرویس پرداخت شده و منتظر انتخاب سرور توسط ادمین است",
+                ColorClass = "info",
+                IconClass = "fa-hourglass-half",
+                DisplayOrder = 1,
+                IsActive = true
+            },
+            new()
+            {
+                Name = "در صف",
+                Key = ServiceStatusKeys.Queued,
+                Description = "سرور انتخاب شده و سرویس در صف ساخت است",
+                ColorClass = "secondary",
+                IconClass = "fa-list",
+                DisplayOrder = 2,
+                IsActive = true
+            },
+            new()
+            {
+                Name = "در حال ساخت",
+                Key = ServiceStatusKeys.Provisioning,
+                Description = "سرویس در حال ساخت روی سرور است",
+                ColorClass = "primary",
+                IconClass = "fa-cog fa-spin",
+                DisplayOrder = 3,
+                IsActive = true
+            },
+            new()
+            {
+                Name = "فعال",
+                Key = ServiceStatusKeys.Active,
+                Description = "سرویس فعال و در حال استفاده است",
+                ColorClass = "success",
+                IconClass = "fa-check-circle",
+                DisplayOrder = 4,
+                IsActive = true
+            },
+            new()
+            {
+                Name = "تعلیق شده",
+                Key = ServiceStatusKeys.Suspended,
+                Description = "سرویس به دلیل عدم پرداخت یا تخلف تعلیق شده است",
+                ColorClass = "warning",
+                IconClass = "fa-pause-circle",
+                DisplayOrder = 5,
+                IsActive = true
+            },
+            new()
+            {
+                Name = "منقضی شده",
+                Key = ServiceStatusKeys.Expired,
+                Description = "سرویس منقضی شده و نیاز به تمدید دارد",
+                ColorClass = "danger",
+                IconClass = "fa-calendar-times",
+                DisplayOrder = 6,
+                IsActive = true
+            },
+            new()
+            {
+                Name = "حذف شده",
+                Key = ServiceStatusKeys.Terminated,
+                Description = "سرویس حذف شده و قابل بازیابی نیست",
+                ColorClass = "dark",
+                IconClass = "fa-trash",
+                DisplayOrder = 7,
+                IsActive = true
+            },
+            new()
+            {
+                Name = "خطا در ساخت",
+                Key = ServiceStatusKeys.Failed,
+                Description = "ساخت سرویس با خطا مواجه شده است",
+                ColorClass = "danger",
+                IconClass = "fa-exclamation-triangle",
+                DisplayOrder = 8,
+                IsActive = true
+            },
+            new()
+            {
+                Name = "بدون ظرفیت",
+                Key = ServiceStatusKeys.NoCapacity,
+                Description = "سرور مناسبی با ظرفیت خالی یافت نشد",
+                ColorClass = "warning",
+                IconClass = "fa-server",
+                DisplayOrder = 9,
+                IsActive = true
+            }
+        };
+
+        await context.WebServiceStatuses.AddRangeAsync(statuses);
+        await context.SaveChangesAsync();
+        Console.WriteLine("✅ وضعیت‌های سرویس مقداردهی شد");
+    }
+
+    /// <summary>
+    /// مقداردهی انواع Cloud Provider
+    /// </summary>
+    private static async Task SeedCloudProviderTypesAsync(ApplicationDbContext context)
+    {
+        if (await context.WebCloudProviderTypes.AnyAsync())
+            return;
+
+        var types = new List<WebCloudProviderType>
+        {
+            new()
+            {
+                Key = "DirectAdmin",
+                Name = "دایرکت ادمین",
+                NameEn = "DirectAdmin",
+                Description = "سرور با کنترل پنل DirectAdmin",
+                IconClass = "fa-server",
+                IsActive = true,
+                DisplayOrder = 1
+            },
+            new()
+            {
+                Key = "cPanel",
+                Name = "سی‌پنل",
+                NameEn = "cPanel/WHM",
+                Description = "سرور با کنترل پنل cPanel/WHM",
+                IconClass = "fa-server",
+                IsActive = true,
+                DisplayOrder = 2
+            },
+            new()
+            {
+                Key = "Plesk",
+                Name = "پلسک",
+                NameEn = "Plesk",
+                Description = "سرور با کنترل پنل Plesk",
+                IconClass = "fa-server",
+                IsActive = true,
+                DisplayOrder = 3
+            },
+            new()
+            {
+                Key = "VPS",
+                Name = "سرور مجازی",
+                NameEn = "VPS",
+                Description = "سرور مجازی بدون کنترل پنل",
+                IconClass = "fa-hdd",
+                IsActive = true,
+                DisplayOrder = 4
+            },
+            new()
+            {
+                Key = "Dedicated",
+                Name = "سرور اختصاصی",
+                NameEn = "Dedicated Server",
+                Description = "سرور اختصاصی",
+                IconClass = "fa-database",
+                IsActive = true,
+                DisplayOrder = 5
+            },
+            new()
+            {
+                Key = "Manual",
+                Name = "دستی",
+                NameEn = "Manual",
+                Description = "ساخت دستی سرویس توسط اپراتور",
+                IconClass = "fa-hand-paper",
+                IsActive = true,
+                DisplayOrder = 99
+            }
+        };
+
+        await context.WebCloudProviderTypes.AddRangeAsync(types);
+        await context.SaveChangesAsync();
+        Console.WriteLine("✅ انواع Cloud Provider مقداردهی شد");
     }
 }

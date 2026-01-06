@@ -1,0 +1,476 @@
+﻿@model ResnaWebServices.DataLayer.ViewModels.ServiceDetailViewModel
+@{
+    ViewData["Title"] = $"جزئیات سرویس در حال استفاده: {Model.ServiceNumber}";
+}
+
+<div class="content">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="content-heading">
+            <i class="fa fa-cube text-primary me-2"></i>
+            @ViewData["Title"]
+        </h2>
+        <div>
+            <a asp-action="Index" class="btn btn-alt-secondary">
+                <i class="fa fa-arrow-right me-1"></i>بازگشت
+            </a>
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-alt-primary">
+                <i class="fa fa-edit me-1"></i>ویرایش
+            </a>
+        </div>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fa fa-check-circle me-1"></i>@TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fa fa-times-circle me-1"></i>@TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="row">
+        @* اطلاعات اصلی *@
+        <div class="col-lg-8">
+            <div class="block block-rounded">
+                <div class="block-header block-header-default">
+                    <h3 class="block-title">اطلاعات سرویس</h3>
+                    <div class="block-options">
+                        <span class="badge fs-6 @Model.StatusBadgeClass">@Model.StatusName</span>
+                    </div>
+                </div>
+                <div class="block-content">
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">شماره سرویس</label>
+                            <div class="fw-bold fs-5">@Model.ServiceNumber</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">محصول</label>
+                            <div>@Model.ProductName</div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">کاربر</label>
+                            <div>
+                                @Model.UserFullName
+                                <br /><small class="text-muted">@Model.UserEmail</small>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">سرور</label>
+                            <div>
+                                @if (!string.IsNullOrEmpty(Model.CloudProviderName))
+                                {
+                                    <span>@Model.CloudProviderName</span>
+                                    @if (!string.IsNullOrEmpty(Model.CloudProviderNodeName))
+                                    {
+                                        <span class="text-muted">/ @Model.CloudProviderNodeName</span>
+                                    }
+                                }
+                                else
+                                {
+                                    <span class="text-warning">تعیین نشده</span>
+                                    @if (Model.StatusKey == "pending_provider" || Model.StatusKey == "no_capacity")
+                                    {
+                                        <a asp-action="SelectProvider" asp-route-id="@Model.Id" class="btn btn-sm btn-primary ms-2">
+                                            انتخاب سرور
+                                        </a>
+                                    }
+                                }
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">آدرس IP</label>
+                            <div>
+                                @if (!string.IsNullOrEmpty(Model.IpAddress))
+                                {
+                                    <code class="fs-6">@Model.IpAddress</code>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">-</span>
+                                }
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label text-muted">دامنه</label>
+                            <div>
+                                @if (!string.IsNullOrEmpty(Model.Domain))
+                                {
+                                    <span>@Model.Domain</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">-</span>
+                                }
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted">تاریخ شروع</label>
+                            <div>@(Model.StartDatePersian ?? "-")</div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted">تاریخ انقضا</label>
+                            <div class="@(Model.IsExpiringSoon ? "text-danger fw-bold" : "")">
+                                @(Model.ExpiryDatePersian ?? "-")
+                                @if (Model.IsExpiringSoon && Model.DaysRemaining.HasValue)
+                                {
+                                    <br /><small>@Model.DaysRemaining روز مانده</small>
+                                }
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <label class="form-label text-muted">تاریخ ایجاد</label>
+                            <div>@Model.CreatedDatePersian</div>
+                        </div>
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(Model.AdminNotes))
+                    {
+                        <div class="mt-4">
+                            <label class="form-label text-muted">یادداشت‌های ادمین</label>
+                            <div class="alert alert-info mb-0">@Model.AdminNotes</div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            @* اطلاعات دسترسی *@
+            <div class="block block-rounded">
+                <div class="block-header block-header-default">
+                    <h3 class="block-title">
+                        <i class="fa fa-key me-1"></i>اطلاعات دسترسی
+                    </h3>
+                    <div class="block-options">
+                        <button type="button" class="btn btn-sm btn-alt-primary" data-bs-toggle="modal" data-bs-target="#addCredentialModal">
+                            <i class="fa fa-plus me-1"></i>افزودن
+                        </button>
+                    </div>
+                </div>
+                <div class="block-content">
+                    @if (Model.Credentials?.Any() == true)
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-vcenter">
+                                <thead>
+                                    <tr>
+                                        <th>نوع</th>
+                                        <th>برچسب</th>
+                                        <th>وضعیت</th>
+                                        <th class="text-center">عملیات</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var cred in Model.Credentials.OrderBy(c => c.DisplayOrder))
+                                    {
+                                        <tr>
+                                            <td>@cred.CredentialTypeName</td>
+                                            <td>@(cred.Label ?? "-")</td>
+                                            <td>
+                                                @if (cred.IsOneTimeView)
+                                                {
+                                                    @if (cred.IsViewed)
+                                                    {
+                                                        <span class="badge bg-danger">مشاهده شده - غیرقابل نمایش</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span class="badge bg-warning">یکبار مشاهده</span>
+                                                    }
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-success">قابل مشاهده</span>
+                                                }
+                                            </td>
+                                            <td class="text-center">
+                                                @if (!cred.IsOneTimeView || !cred.IsViewed)
+                                                {
+                                                    <button type="button" class="btn btn-sm btn-alt-info btn-view-credential"
+                                                            data-id="@cred.Id"
+                                                            data-type="@cred.CredentialTypeName">
+                                                        <i class="fa fa-eye"></i> مشاهده
+                                                    </button>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-4 text-muted">
+                            <i class="fa fa-key fa-2x mb-2"></i>
+                            <p>اطلاعات دسترسی ثبت نشده است</p>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            @* لاگ‌های اخیر *@
+            <div class="block block-rounded">
+                <div class="block-header block-header-default">
+                    <h3 class="block-title">
+                        <i class="fa fa-history me-1"></i>لاگ‌های اخیر
+                    </h3>
+                    <div class="block-options">
+                        <a asp-action="Logs" asp-route-id="@Model.Id" class="btn btn-sm btn-alt-secondary">
+                            مشاهده همه
+                        </a>
+                    </div>
+                </div>
+                <div class="block-content">
+                    @if (Model.RecentLogs?.Any() == true)
+                    {
+                        <div class="list-group list-group-flush">
+                            @foreach (var log in Model.RecentLogs.Take(10))
+                            {
+                                <div class="list-group-item d-flex justify-content-between align-items-start">
+                                    <div>
+                                        <span class="badge @log.ActionBadgeClass me-2">@log.ActionName</span>
+                                        @log.Message
+                                    </div>
+                                    <small class="text-muted">@log.CreatedDatePersian</small>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-4 text-muted">
+                            <p>لاگی ثبت نشده است</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        @* ستون کناری *@
+        <div class="col-lg-4">
+            @* عملیات سریع *@
+            <div class="block block-rounded">
+                <div class="block-header block-header-default">
+                    <h3 class="block-title">عملیات سریع</h3>
+                </div>
+                <div class="block-content">
+                    <div class="d-grid gap-2">
+                        @if (Model.StatusKey == "active")
+                        {
+                            <button type="button" class="btn btn-warning btn-suspend" data-id="@Model.Id">
+                                <i class="fa fa-pause me-1"></i>تعلیق سرویس
+                            </button>
+                        }
+                        @if (Model.StatusKey == "suspended")
+                        {
+                            <button type="button" class="btn btn-success btn-unsuspend" data-id="@Model.Id">
+                                <i class="fa fa-play me-1"></i>رفع تعلیق
+                            </button>
+                        }
+                        @if (Model.StatusKey != "terminated")
+                        {
+                            <button type="button" class="btn btn-danger btn-terminate" data-id="@Model.Id">
+                                <i class="fa fa-trash me-1"></i>حذف سرویس
+                            </button>
+                        }
+                        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-alt-primary">
+                            <i class="fa fa-edit me-1"></i>ویرایش
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            @* اطلاعات خارجی *@
+            @if (!string.IsNullOrEmpty(Model.ExternalServiceId) || !string.IsNullOrEmpty(Model.ExternalUsername))
+            {
+                <div class="block block-rounded">
+                    <div class="block-header block-header-default">
+                        <h3 class="block-title">اطلاعات پنل خارجی</h3>
+                    </div>
+                    <div class="block-content">
+                        @if (!string.IsNullOrEmpty(Model.ExternalServiceId))
+                        {
+                            <div class="mb-2">
+                                <small class="text-muted">شناسه خارجی</small>
+                                <div><code>@Model.ExternalServiceId</code></div>
+                            </div>
+                        }
+                        @if (!string.IsNullOrEmpty(Model.ExternalUsername))
+                        {
+                            <div class="mb-2">
+                                <small class="text-muted">نام کاربری خارجی</small>
+                                <div><code>@Model.ExternalUsername</code></div>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+
+            @* Job های اخیر *@
+            @if (Model.RecentJobs?.Any() == true)
+            {
+                <div class="block block-rounded">
+                    <div class="block-header block-header-default">
+                        <h3 class="block-title">Job های اخیر</h3>
+                    </div>
+                    <div class="block-content block-content-full">
+                        @foreach (var job in Model.RecentJobs.Take(5))
+                        {
+                            <div class="d-flex align-items-center mb-2">
+                                <span class="badge @job.StatusBadgeClass me-2">@job.JobTypeName</span>
+                                <small class="text-muted">@job.CreatedDatePersian</small>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+
+            @* اطلاعات سفارش *@
+            <div class="block block-rounded">
+                <div class="block-header block-header-default">
+                    <h3 class="block-title">اطلاعات سفارش</h3>
+                </div>
+                <div class="block-content">
+                    <div class="mb-2">
+                        <small class="text-muted">شناسه آیتم سفارش</small>
+                        <div>@Model.OrderItemId</div>
+                    </div>
+                    @if (Model.OrderId.HasValue)
+                    {
+                        <a asp-area="AdminArea" asp-controller="Orders" asp-action="Details" asp-route-id="@Model.OrderId" class="btn btn-sm btn-alt-secondary w-100">
+                            <i class="fa fa-shopping-cart me-1"></i>مشاهده سفارش
+                        </a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@* مودال افزودن اطلاعات دسترسی *@
+<div class="modal fade" id="addCredentialModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">افزودن اطلاعات دسترسی</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="addCredentialForm">
+                <div class="modal-body">
+                    <input type="hidden" name="ServiceId" value="@Model.Id" />
+                    <div class="mb-3">
+                        <label class="form-label">نوع</label>
+                        <select name="CredentialType" class="form-select" required>
+                            <option value="0">نام کاربری</option>
+                            <option value="1">رمز عبور</option>
+                            <option value="2">رمز Root</option>
+                            <option value="3">آدرس IP</option>
+                            <option value="4">آدرس کنترل پنل</option>
+                            <option value="5">پورت SSH</option>
+                            <option value="6">Nameserver</option>
+                            <option value="9">سایر</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">برچسب (اختیاری)</label>
+                        <input type="text" name="Label" class="form-control">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">مقدار</label>
+                        <input type="text" name="Value" class="form-control" required>
+                    </div>
+                    <div class="form-check">
+                        <input type="checkbox" name="IsOneTimeView" value="true" class="form-check-input" id="isOneTimeView">
+                        <label class="form-check-label" for="isOneTimeView">فقط یکبار قابل مشاهده باشد</label>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-alt-secondary" data-bs-dismiss="modal">انصراف</button>
+                    <button type="submit" class="btn btn-primary">ذخیره</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // مشاهده اطلاعات دسترسی
+        $('.btn-view-credential').on('click', function() {
+            var id = $(this).data('id');
+            var type = $(this).data('type');
+            
+            if (confirm('آیا می‌خواهید مقدار ' + type + ' را مشاهده کنید؟')) {
+                $.post('@Url.Action("ViewCredential")', { id: id, __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val() })
+                    .done(function(result) {
+                        if (result.success) {
+                            alert('مقدار: ' + result.value);
+                            location.reload();
+                        } else {
+                            alert(result.message);
+                        }
+                    });
+            }
+        });
+
+        // تعلیق
+        $('.btn-suspend').on('click', function() {
+            var id = $(this).data('id');
+            var reason = prompt('دلیل تعلیق:');
+            if (reason !== null) {
+                $.post('@Url.Action("Suspend")', { id: id, reason: reason, __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val() })
+                    .done(function(result) {
+                        alert(result.message);
+                        if (result.success) location.reload();
+                    });
+            }
+        });
+
+        // رفع تعلیق
+        $('.btn-unsuspend').on('click', function() {
+            var id = $(this).data('id');
+            if (confirm('آیا از رفع تعلیق اطمینان دارید؟')) {
+                $.post('@Url.Action("Unsuspend")', { id: id, __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val() })
+                    .done(function(result) {
+                        alert(result.message);
+                        if (result.success) location.reload();
+                    });
+            }
+        });
+
+        // حذف
+        $('.btn-terminate').on('click', function() {
+            var id = $(this).data('id');
+            var reason = prompt('دلیل حذف سرویس:');
+            if (reason !== null) {
+                if (confirm('آیا از حذف سرویس اطمینان دارید؟ این عمل قابل بازگشت نیست.')) {
+                    $.post('@Url.Action("Terminate")', { id: id, reason: reason, __RequestVerificationToken: $('input[name="__RequestVerificationToken"]').val() })
+                        .done(function(result) {
+                            alert(result.message);
+                            if (result.success) location.reload();
+                        });
+                }
+            }
+        });
+
+        // افزودن اطلاعات دسترسی
+        $('#addCredentialForm').on('submit', function(e) {
+            e.preventDefault();
+            var formData = $(this).serialize();
+            formData += '&__RequestVerificationToken=' + $('input[name="__RequestVerificationToken"]').val();
+            
+            $.post('@Url.Action("AddCredential")', formData)
+                .done(function(result) {
+                    alert(result.message);
+                    if (result.success) location.reload();
+                });
+        });
+    </script>
+    @Html.AntiForgeryToken()
+}

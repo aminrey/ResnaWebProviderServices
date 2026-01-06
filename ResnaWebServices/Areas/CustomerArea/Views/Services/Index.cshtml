@@ -1,0 +1,166 @@
+﻿@model List<ResnaWebServices.DataLayer.ViewModels.ServiceListViewModel>
+@{
+    ViewData["Title"] = "سرویس‌های من";
+}
+
+<!-- Hero -->
+<div class="bg-body-light">
+    <div class="content content-full">
+        <div class="d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center">
+            <h1 class="flex-grow-1 fs-3 fw-semibold my-2 my-sm-3">
+                <i class="fa fa-cube text-primary me-2"></i>سرویس‌های من
+            </h1>
+            <nav class="flex-shrink-0 my-2 my-sm-0 ms-sm-3" aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a asp-area="CustomerArea" asp-controller="Dashboard" asp-action="Index">داشبورد</a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">سرویس‌های من</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+</div>
+
+<div class="content">
+    @* آمار سریع *@
+    <div class="row mb-4">
+        <div class="col-6 col-md-3">
+            <a asp-action="Index" class="block block-rounded block-link-shadow text-center @(ViewBag.CurrentStatus == null ? "border border-primary" : "")">
+                <div class="block-content block-content-full">
+                    <div class="fs-1 fw-bold text-primary">@ViewBag.TotalCount</div>
+                    <div class="text-muted small">همه سرویس‌ها</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-md-3">
+            <a asp-action="Index" asp-route-status="Active" class="block block-rounded block-link-shadow text-center @(ViewBag.CurrentStatus == "Active" ? "border border-success" : "")">
+                <div class="block-content block-content-full">
+                    <div class="fs-1 fw-bold text-success">@ViewBag.ActiveCount</div>
+                    <div class="text-muted small">فعال</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-md-3">
+            <a asp-action="Index" asp-route-status="PendingProvider" class="block block-rounded block-link-shadow text-center @(ViewBag.CurrentStatus == "PendingProvider" ? "border border-warning" : "")">
+                <div class="block-content block-content-full">
+                    <div class="fs-1 fw-bold text-warning">@ViewBag.PendingCount</div>
+                    <div class="text-muted small">در انتظار</div>
+                </div>
+            </a>
+        </div>
+        <div class="col-6 col-md-3">
+            <a asp-action="Index" asp-route-status="Expired" class="block block-rounded block-link-shadow text-center @(ViewBag.CurrentStatus == "Expired" ? "border border-danger" : "")">
+                <div class="block-content block-content-full">
+                    <div class="fs-1 fw-bold text-danger">@ViewBag.ExpiredCount</div>
+                    <div class="text-muted small">منقضی</div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="block block-rounded">
+            <div class="block-content block-content-full text-center py-5">
+                <i class="fa fa-cube fa-4x text-muted mb-4"></i>
+                <h3 class="text-muted">هنوز سرویسی ندارید</h3>
+                <p class="text-muted mb-4">با خرید محصولات، سرویس‌های شما در این بخش نمایش داده می‌شود</p>
+                <a asp-area="CustomerArea" asp-controller="Products" asp-action="Index" class="btn btn-primary">
+                    <i class="fa fa-shopping-bag me-1"></i> مشاهده محصولات
+                </a>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="block block-rounded">
+            <div class="block-content">
+                <div class="table-responsive">
+                    <table class="table table-borderless table-striped table-vcenter">
+                        <thead>
+                            <tr>
+                                <th>سرویس</th>
+                                <th class="text-center">محصول</th>
+                                <th class="text-center">وضعیت</th>
+                                <th class="text-center">تاریخ انقضا</th>
+                                <th class="text-center" style="width: 150px;">عملیات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var service in Model)
+                            {
+                                var isExpiringSoon = service.DaysRemaining.HasValue && service.DaysRemaining.Value <= 7 && service.DaysRemaining.Value > 0;
+                                var isExpired = service.IsExpired;
+                                
+                                <tr class="@(isExpired ? "table-danger" : isExpiringSoon ? "table-warning" : "")">
+                                    <td>
+                                        <a asp-action="Details" asp-route-id="@service.Id" class="fw-semibold">
+                                            @service.ServiceNumber
+                                        </a>
+                                        @if (!string.IsNullOrEmpty(service.Domain))
+                                        {
+                                            <div class="text-muted small">
+                                                <i class="fa fa-globe me-1"></i>@service.Domain
+                                            </div>
+                                        }
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="fw-medium">@service.ProductItemTitle</span>
+                                        @if (!string.IsNullOrEmpty(service.ProductName))
+                                        {
+                                            <div class="text-muted small">@service.ProductName</div>
+                                        }
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge bg-@service.StatusColor">
+                                            <i class="@service.StatusIcon me-1"></i>@service.StatusName
+                                        </span>
+                                    </td>
+                                    <td class="text-center">
+                                        @if (service.ExpiryDate.HasValue)
+                                        {
+                                            <span class="@(isExpired ? "text-danger fw-bold" : isExpiringSoon ? "text-warning fw-bold" : "")">
+                                                @service.ExpiryDatePersian
+                                            </span>
+                                            @if (service.DaysRemaining.HasValue)
+                                            {
+                                                <div class="small @(isExpired ? "text-danger" : isExpiringSoon ? "text-warning" : "text-muted")">
+                                                    @if (isExpired)
+                                                    {
+                                                        <span>منقضی شده</span>
+                                                    }
+                                                    else
+                                                    {
+                                                        <span>@service.DaysRemaining روز مانده</span>
+                                                    }
+                                                </div>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">نامشخص</span>
+                                        }
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="btn-group">
+                                            <a asp-action="Details" asp-route-id="@service.Id" class="btn btn-sm btn-alt-primary" title="جزئیات">
+                                                <i class="fa fa-eye"></i>
+                                            </a>
+                                            @if (isExpiringSoon || isExpired)
+                                            {
+                                                <a asp-action="Renew" asp-route-id="@service.Id" class="btn btn-sm btn-alt-success" title="تمدید">
+                                                    <i class="fa fa-sync"></i>
+                                                </a>
+                                            }
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+</div>

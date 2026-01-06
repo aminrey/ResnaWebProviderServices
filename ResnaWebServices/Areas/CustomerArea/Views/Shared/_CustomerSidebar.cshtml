@@ -96,6 +96,15 @@
                     </ul>
                 </li>
 
+                <!-- سرویس‌های من -->
+                <li class="nav-main-heading">سرویس‌های من</li>
+                <li class="nav-main-item @(currentController == "Services" ? "active" : "")">
+                    <a class="nav-main-link @(currentController == "Services" ? "active" : "")" asp-area="CustomerArea" asp-controller="Services" asp-action="Index">
+                        <i class="nav-main-link-icon fa fa-cube text-success"></i>
+                        <span class="nav-main-link-name">سرویس‌های در حال استفاده</span>
+                    </a>
+                </li>
+
                 <!-- خروج -->
                 <li class="nav-main-heading">خروج</li>
                 <li class="nav-main-item">

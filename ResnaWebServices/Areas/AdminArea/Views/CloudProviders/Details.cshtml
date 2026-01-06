@@ -1,0 +1,426 @@
+﻿@model ResnaWebServices.DataLayer.ViewModels.CloudProviderDetailViewModel
+
+@{
+    ViewData["Title"] = $"جزئیات {Model.DisplayName}";
+}
+
+<div class="content">
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center py-2">
+        <div class="flex-grow-1 mb-1 mb-md-0">
+            <h1 class="h3 fw-bold mb-1">
+                @if (!string.IsNullOrEmpty(Model.TypeIcon))
+                {
+                    <i class="@Model.TypeIcon @(Model.TypeColor ?? "text-primary") me-2"></i>
+                }
+                @Model.DisplayName
+            </h1>
+            <h2 class="fs-base lh-base fw-medium text-muted mb-0">
+                @Model.Name - @Model.TypeName
+            </h2>
+        </div>
+        <div class="mt-3 mt-md-0">
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-alt-warning">
+                <i class="fa fa-edit me-1"></i>ویرایش
+            </a>
+            <a asp-action="Index" class="btn btn-alt-secondary">
+                <i class="fa fa-arrow-right me-1"></i>بازگشت به لیست
+            </a>
+        </div>
+    </div>
+</div>
+
+<div class="content">
+    <!-- پیام‌ها -->
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible" role="alert">
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            <i class="fa fa-check-circle me-1"></i>
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    <div class="row">
+        <!-- اطلاعات اصلی -->
+        <div class="col-lg-8">
+            <div class="block block-rounded">
+                <div class="block-header block-header-default">
+                    <h3 class="block-title">اطلاعات کلی</h3>
+                </div>
+                <div class="block-content">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <table class="table table-borderless">
+                                <tr>
+                                    <th class="text-muted" style="width: 40%;">نام یکتا:</th>
+                                    <td><code>@Model.Name</code></td>
+                                </tr>
+                                <tr>
+                                    <th class="text-muted">نام نمایشی:</th>
+                                    <td>@Model.DisplayName</td>
+                                </tr>
+                                <tr>
+                                    <th class="text-muted">نوع:</th>
+                                    <td>
+                                        <span class="badge @(Model.TypeColor ?? "bg-secondary")">
+                                            @Model.TypeName
+                                        </span>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th class="text-muted">آدرس:</th>
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(Model.Host))
+                                        {
+                                            <code>@(Model.UseSsl ? "https" : "http")://@Model.Host:@Model.Port</code>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">-</span>
+                                        }
+                                    </td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <table class="table table-borderless">
+                                <tr>
+                                    <th class="text-muted" style="width: 40%;">وضعیت:</th>
+                                    <td>
+                                        @if (Model.IsActive)
+                                        {
+                                            <span class="badge bg-success">فعال</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">غیرفعال</span>
+                                        }
+                                        @if (Model.IsDefault)
+                                        {
+                                            <span class="badge bg-warning">پیش‌فرض</span>
+                                        }
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th class="text-muted">سلامت:</th>
+                                    <td>
+                                        @if (Model.IsHealthy)
+                                        {
+                                            <span class="badge bg-success"><i class="fa fa-heart me-1"></i>سالم</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-danger"><i class="fa fa-heart-broken me-1"></i>مشکل</span>
+                                        }
+                                        @if (Model.LastHealthCheck.HasValue)
+                                        {
+                                            <small class="text-muted d-block">آخرین بررسی: @Model.LastHealthCheck.Value.ToString("yyyy/MM/dd HH:mm")</small>
+                                        }
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th class="text-muted">انتخاب خودکار:</th>
+                                    <td>
+                                        @if (Model.AllowAutoAssign)
+                                        {
+                                            <span class="badge bg-info">فعال</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-secondary">غیرفعال</span>
+                                        }
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <th class="text-muted">اولویت:</th>
+                                    <td>@Model.Priority</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+
+                    @if (!string.IsNullOrEmpty(Model.Description))
+                    {
+                        <div class="mt-3">
+                            <h6 class="text-muted">توضیحات:</h6>
+                            <p>@Model.Description</p>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- ظرفیت -->
+            <div class="block block-rounded">
+                <div class="block-header block-header-default">
+                    <h3 class="block-title">ظرفیت</h3>
+                    <div class="block-options">
+                        <button type="button" class="btn btn-sm btn-alt-primary" onclick="syncCapacity(@Model.Id)">
+                            <i class="fa fa-sync me-1"></i>همگام‌سازی
+                        </button>
+                    </div>
+                </div>
+                <div class="block-content">
+                    <div class="row text-center">
+                        <div class="col-4">
+                            <div class="fs-1 fw-bold text-primary">@Model.MaxCapacity</div>
+                            <div class="text-muted">حداکثر</div>
+                        </div>
+                        <div class="col-4">
+                            <div class="fs-1 fw-bold text-success">@Model.UsedCapacity</div>
+                            <div class="text-muted">استفاده شده</div>
+                        </div>
+                        <div class="col-4">
+                            <div class="fs-1 fw-bold @(Model.AvailableCapacity > 0 ? "text-info" : "text-danger")">@Model.AvailableCapacity</div>
+                            <div class="text-muted">در دسترس</div>
+                        </div>
+                    </div>
+                    <div class="progress mt-4" style="height: 25px;">
+                        @{
+                            var progressClass = Model.UsagePercent < 70 ? "bg-success" : (Model.UsagePercent < 90 ? "bg-warning" : "bg-danger");
+                        }
+                        <div class="progress-bar @progressClass" style="width: @Model.UsagePercent%">
+                            @Model.UsagePercent%
+                        </div>
+                    </div>
+                    @if (Model.ReservedCapacity > 0)
+                    {
+                        <div class="text-center mt-2">
+                            <small class="text-muted">رزرو شده: @Model.ReservedCapacity</small>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- مپینگ محصولات -->
+            @if (Model.ProductMappings.Any())
+            {
+                <div class="block block-rounded">
+                    <div class="block-header block-header-default">
+                        <h3 class="block-title">محصولات مرتبط (@Model.ProductMappings.Count)</h3>
+                    </div>
+                    <div class="block-content">
+                        <div class="table-responsive">
+                            <table class="table table-sm table-vcenter">
+                                <thead>
+                                    <tr>
+                                        <th>محصول</th>
+                                        <th>پکیج/تمپلیت</th>
+                                        <th class="text-center">اولویت</th>
+                                        <th class="text-center">وضعیت</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var mapping in Model.ProductMappings)
+                                    {
+                                        <tr>
+                                            <td>@mapping.ProductItemTitle</td>
+                                            <td>
+                                                @if (!string.IsNullOrEmpty(mapping.PackageName))
+                                                {
+                                                    <code>@mapping.PackageName</code>
+                                                }
+                                                else if (!string.IsNullOrEmpty(mapping.TemplateName))
+                                                {
+                                                    <code>@mapping.TemplateName</code>
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted">-</span>
+                                                }
+                                            </td>
+                                            <td class="text-center">@mapping.Priority</td>
+                                            <td class="text-center">
+                                                @if (mapping.IsActive)
+                                                {
+                                                    <span class="badge bg-success">فعال</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-secondary">غیرفعال</span>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <!-- نودها -->
+            @if (Model.Nodes.Any())
+            {
+                <div class="block block-rounded">
+                    <div class="block-header block-header-default">
+                        <h3 class="block-title">نودها (@Model.Nodes.Count)</h3>
+                    </div>
+                    <div class="block-content">
+                        <div class="table-responsive">
+                            <table class="table table-sm table-vcenter">
+                                <thead>
+                                    <tr>
+                                        <th>نام</th>
+                                        <th class="text-center">RAM</th>
+                                        <th class="text-center">CPU</th>
+                                        <th class="text-center">ظرفیت</th>
+                                        <th class="text-center">وضعیت</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var node in Model.Nodes)
+                                    {
+                                        <tr>
+                                            <td>
+                                                @node.DisplayName ?? node.Name
+                                                @if (!string.IsNullOrEmpty(node.ExternalNodeId))
+                                                {
+                                                    <small class="text-muted d-block">@node.ExternalNodeId</small>
+                                                }
+                                            </td>
+                                            <td class="text-center">@node.UsedRamMB / @node.TotalRamMB MB</td>
+                                            <td class="text-center">@node.UsedCpuCores / @node.TotalCpuCores</td>
+                                            <td class="text-center">@node.UsedCapacity / @node.MaxCapacity</td>
+                                            <td class="text-center">
+                                                @if (node.IsOnline)
+                                                {
+                                                    <span class="badge bg-success">آنلاین</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-danger">آفلاین</span>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- ستون کناری -->
+        <div class="col-lg-4">
+            <!-- عملیات -->
+            <div class="block block-rounded">
+                <div class="block-header block-header-default">
+                    <h3 class="block-title">عملیات</h3>
+                </div>
+                <div class="block-content">
+                    <div class="d-grid gap-2">
+                        <button type="button" class="btn btn-alt-info" onclick="checkHealth(@Model.Id)">
+                            <i class="fa fa-heartbeat me-1"></i>بررسی سلامت
+                        </button>
+                        <button type="button" class="btn btn-alt-primary" onclick="syncCapacity(@Model.Id)">
+                            <i class="fa fa-sync me-1"></i>همگام‌سازی ظرفیت
+                        </button>
+                        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-alt-warning">
+                            <i class="fa fa-edit me-1"></i>ویرایش
+                        </a>
+                        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-alt-danger">
+                            <i class="fa fa-trash me-1"></i>حذف
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- اطلاعات اضافی -->
+            <div class="block block-rounded">
+                <div class="block-header block-header-default">
+                    <h3 class="block-title">اطلاعات اضافی</h3>
+                </div>
+                <div class="block-content">
+                    <table class="table table-borderless table-sm">
+                        <tr>
+                            <th class="text-muted">API:</th>
+                            <td>
+                                @if (Model.HasCredential)
+                                {
+                                    <span class="badge bg-success">تنظیم شده</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning">تنظیم نشده</span>
+                                }
+                            </td>
+                        </tr>
+                        <tr>
+                            <th class="text-muted">سرویس‌ها:</th>
+                            <td><span class="badge bg-info">@Model.ServicesCount</span></td>
+                        </tr>
+                        <tr>
+                            <th class="text-muted">تاریخ ایجاد:</th>
+                            <td>@Model.CreatedDate.ToString("yyyy/MM/dd")</td>
+                        </tr>
+                    </table>
+
+                    @if (!string.IsNullOrEmpty(Model.LastError))
+                    {
+                        <div class="alert alert-danger mt-3">
+                            <h6 class="fw-bold">آخرین خطا:</h6>
+                            <small>@Model.LastError</small>
+                        </div>
+                    }
+
+                    @if (!string.IsNullOrEmpty(Model.AdminNotes))
+                    {
+                        <div class="alert alert-secondary mt-3">
+                            <h6 class="fw-bold">یادداشت ادمین:</h6>
+                            <small>@Model.AdminNotes</small>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    function checkHealth(id) {
+        Dashmix.block('state_loading', document.querySelector('.content'));
+        $.ajax({
+            url: '@Url.Action("CheckHealth")/' + id,
+            type: 'POST',
+            headers: { 'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').val() },
+            success: function(response) {
+                Dashmix.block('state_normal', document.querySelector('.content'));
+                if (response.success) {
+                    Dashmix.helpers('jq-notify', {type: 'success', message: 'بررسی سلامت با موفقیت انجام شد'});
+                    location.reload();
+                } else {
+                    Dashmix.helpers('jq-notify', {type: 'danger', message: response.message});
+                }
+            },
+            error: function() {
+                Dashmix.block('state_normal', document.querySelector('.content'));
+                Dashmix.helpers('jq-notify', {type: 'danger', message: 'خطا در بررسی سلامت'});
+            }
+        });
+    }
+
+    function syncCapacity(id) {
+        Dashmix.block('state_loading', document.querySelector('.content'));
+        $.ajax({
+            url: '@Url.Action("SyncCapacity")/' + id,
+            type: 'POST',
+            headers: { 'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').val() },
+            success: function(response) {
+                Dashmix.block('state_normal', document.querySelector('.content'));
+                if (response.success) {
+                    Dashmix.helpers('jq-notify', {type: 'success', message: 'همگام‌سازی ظرفیت انجام شد'});
+                    location.reload();
+                } else {
+                    Dashmix.helpers('jq-notify', {type: 'danger', message: response.message});
+                }
+            },
+            error: function() {
+                Dashmix.block('state_normal', document.querySelector('.content'));
+                Dashmix.helpers('jq-notify', {type: 'danger', message: 'خطا در همگام‌سازی'});
+            }
+        });
+    }
+</script>
+}

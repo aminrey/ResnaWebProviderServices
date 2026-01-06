@@ -237,7 +237,7 @@ public class OrderService : IOrderService
     }
 
     /// <summary>
-    /// فعال‌سازی سرویس
+    /// فعال‌سازی سرویس - ایجاد سرویس‌های در حال استفاده برای هر آیتم سفارش
     /// </summary>
     public async Task<OrderViewModel> ActivateOrderAsync(int orderId, DateTime? serviceStartDate = null)
     {
@@ -254,6 +254,11 @@ public class OrderService : IOrderService
         if (activeStatus == null)
             throw new InvalidOperationException("وضعیت یافت نشد");
 
+        // دریافت وضعیت سرویس "در انتظار تخصیص سرور"
+        var pendingProviderStatus = await _unitOfWork.ServiceStatuses.GetByKeyAsync(ServiceStatusKeys.PendingProvider);
+        if (pendingProviderStatus == null)
+            throw new InvalidOperationException("وضعیت سرویس یافت نشد");
+
         var startDate = serviceStartDate ?? DateTime.Now;
         
         // محاسبه تاریخ انقضا بر اساس بیشترین مدت زمان آیتم‌ها
@@ -265,18 +270,70 @@ public class OrderService : IOrderService
         order.ExpiryDate = expiryDate;
         order.ModifiedDate = DateTime.Now;
 
-        // به‌روزرسانی تاریخ سرویس آیتم‌ها
+        // ایجاد سرویس در حال استفاده برای هر آیتم سفارش
         foreach (var item in order.Items)
         {
             item.ServiceStartDate = startDate;
             item.ServiceEndDate = startDate.AddMonths(item.DurationMonths);
             _unitOfWork.OrderItems.Update(item);
+
+            // ایجاد سرویس‌های در حال استفاده (یک سرویس برای هر تعداد)
+            for (int i = 0; i < item.Quantity; i++)
+            {
+                var serviceNumber = await GenerateServiceNumberAsync();
+                var service = new WebService
+                {
+                    ServiceNumber = serviceNumber,
+                    UserId = order.UserId,
+                    ProductItemId = item.ProductItemId,
+                    OrderItemId = item.Id,
+                    StatusId = pendingProviderStatus.Id,
+                    ProvisioningMode = ProvisioningMode.Manual,
+                    DurationMonths = item.DurationMonths,
+                    PaidAmount = item.UnitPrice,
+                    Currency = order.Currency,
+                    StartDate = startDate,
+                    ExpiryDate = startDate.AddMonths(item.DurationMonths),
+                    CustomerNotes = order.CustomerNotes
+                };
+
+                await _unitOfWork.Services.AddAsync(service);
+
+                // ثبت لاگ ایجاد سرویس
+                var log = new WebServiceLog
+                {
+                    ServiceId = service.Id,
+                    Action = ServiceLogAction.Created,
+                    Message = $"سرویس در حال استفاده از سفارش {order.OrderNumber} ایجاد شد",
+                    IsSuccess = true
+                };
+                await _unitOfWork.ServiceLogs.AddAsync(log);
+            }
         }
 
         _unitOfWork.Orders.Update(order);
         await _unitOfWork.SaveChangesAsync();
 
         return await GetOrderAsync(orderId) ?? throw new InvalidOperationException("خطا");
+    }
+
+    /// <summary>
+    /// تولید شماره سرویس یکتا
+    /// </summary>
+    private async Task<string> GenerateServiceNumberAsync()
+    {
+        var date = DateTime.Now.ToString("yyyyMMdd");
+        var random = new Random();
+        string serviceNumber;
+        
+        do
+        {
+            var randomPart = random.Next(1000, 9999);
+            serviceNumber = $"SRV-{date}-{randomPart}";
+        }
+        while (await _unitOfWork.Services.ExistsByServiceNumberAsync(serviceNumber));
+
+        return serviceNumber;
     }
 
     /// <summary>

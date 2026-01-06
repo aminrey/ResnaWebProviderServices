@@ -484,6 +484,324 @@ namespace ResnaWebServices.RepositoryLayer.Migrations
                     b.ToTable("WebCartItems");
                 });
 
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebCloudProvider", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AdminNotes")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("AllowAutoAssign")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("ApiBaseUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int>("CapacityWarningThreshold")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ConsecutiveFailures")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DeletedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("Host")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDefault")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsHealthy")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("LastError")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("LastHealthCheck")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("MaxCapacity")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Metadata")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("Port")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Priority")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ReservedCapacity")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TypeId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("UseSsl")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("UsedCapacity")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IsActive");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.HasIndex("TypeId");
+
+                    b.ToTable("WebCloudProviders");
+                });
+
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebCloudProviderCredential", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("CloudProviderId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DeletedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("EncryptedApiKey")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("EncryptedApiToken")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("EncryptedExtraData")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EncryptedPassword")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("EncryptedSecretKey")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("EncryptedUsername")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("LastChangedByUserId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("LastChangedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CloudProviderId")
+                        .IsUnique();
+
+                    b.HasIndex("LastChangedByUserId");
+
+                    b.ToTable("WebCloudProviderCredentials");
+                });
+
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebCloudProviderNode", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("AllowAutoAssign")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("CloudProviderId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DeletedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DisplayName")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("ExternalNodeId")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsOnline")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("LastSyncDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("MaxCapacity")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("Priority")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TotalCpuCores")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TotalRamMB")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TotalStorageGB")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UsedCapacity")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UsedCpuCores")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UsedRamMB")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UsedStorageGB")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CloudProviderId");
+
+                    b.HasIndex("IsActive");
+
+                    b.ToTable("WebCloudProviderNodes");
+                });
+
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebCloudProviderType", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ColorClass")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DeletedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("int");
+
+                    b.Property<string>("IconClass")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("NameEn")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<bool>("RequiresApi")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("SupportsCapacity")
+                        .HasColumnType("bit");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Key")
+                        .IsUnique();
+
+                    b.ToTable("WebCloudProviderTypes");
+                });
+
             modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebDiscount", b =>
                 {
                     b.Property<int>("Id")
@@ -2076,6 +2394,485 @@ namespace ResnaWebServices.RepositoryLayer.Migrations
                     b.ToTable("WebProductItemAttributeValues");
                 });
 
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebProductItemCloudProvider", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("BandwidthGB")
+                        .HasColumnType("int");
+
+                    b.Property<int>("CloudProviderId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("CpuCores")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("DefaultNodeId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("DeletedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("DiskGB")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ExtraData")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("PackageName")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("PlanId")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("Priority")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ProductItemId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("RamMB")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TemplateId")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("TemplateName")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CloudProviderId");
+
+                    b.HasIndex("DefaultNodeId");
+
+                    b.HasIndex("ProductItemId", "CloudProviderId")
+                        .IsUnique();
+
+                    b.ToTable("WebProductItemCloudProviders");
+                });
+
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebProvisioningJob", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("CreatedByUserId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DeletedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ErrorMessage")
+                        .HasMaxLength(2000)
+                        .HasColumnType("nvarchar(2000)");
+
+                    b.Property<string>("HangfireJobId")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("InputData")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("JobType")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MaxRetries")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Priority")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ResultData")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("RetryCount")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ScheduledAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("ServiceId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("StartedAt")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedByUserId");
+
+                    b.HasIndex("JobType");
+
+                    b.HasIndex("ScheduledAt");
+
+                    b.HasIndex("ServiceId");
+
+                    b.HasIndex("Status");
+
+                    b.ToTable("WebProvisioningJobs");
+                });
+
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebService", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AdminNotes")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int?>("CloudProviderId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("CloudProviderNodeId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Currency")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("CustomerNotes")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("DeletedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Domain")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int>("DurationMonths")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ExpiryDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("ExternalServiceId")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("ExternalUsername")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("IpAddress")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("LastProvisionError")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("LastSyncDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("NextRenewalDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("OrderItemId")
+                        .HasColumnType("int");
+
+                    b.Property<decimal>("PaidAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int>("ProductItemId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ProvisionAttempts")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ProvisionedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("ProvisioningMode")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ServiceData")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ServiceName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ServiceNumber")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime?>("StartDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("StatusId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("SuspendedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("TerminatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CloudProviderId");
+
+                    b.HasIndex("CloudProviderNodeId");
+
+                    b.HasIndex("ExpiryDate");
+
+                    b.HasIndex("OrderItemId");
+
+                    b.HasIndex("ProductItemId");
+
+                    b.HasIndex("ServiceNumber")
+                        .IsUnique();
+
+                    b.HasIndex("StatusId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("WebServices");
+                });
+
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebServiceCredential", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("CredentialType")
+                        .HasColumnType("int");
+
+                    b.Property<string>("CustomKey")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime?>("DeletedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("int");
+
+                    b.Property<string>("EncryptedValue")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsOneTimeView")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsViewed")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Label")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("ServiceId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ViewedByUserId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ViewedDate")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ServiceId");
+
+                    b.HasIndex("ViewedByUserId");
+
+                    b.ToTable("WebServiceCredentials");
+                });
+
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebServiceLog", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Action")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DeletedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Details")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ErrorMessage")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("IpAddress")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsSuccess")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("MessageEn")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("ServiceId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Action");
+
+                    b.HasIndex("CreatedDate");
+
+                    b.HasIndex("ServiceId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("WebServiceLogs");
+                });
+
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebServiceStatus", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ColorClass")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DeletedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("int");
+
+                    b.Property<string>("IconClass")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("NameEn")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Key")
+                        .IsUnique();
+
+                    b.ToTable("WebServiceStatuses");
+                });
+
             modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.AuditLog", b =>
                 {
                     b.HasOne("ResnaWebServices.DataLayer.Entities.User", "User")
@@ -2151,6 +2948,45 @@ namespace ResnaWebServices.RepositoryLayer.Migrations
                     b.Navigation("Cart");
 
                     b.Navigation("ProductItem");
+                });
+
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebCloudProvider", b =>
+                {
+                    b.HasOne("ResnaWebServices.DataLayer.Entities.WebCloudProviderType", "Type")
+                        .WithMany("CloudProviders")
+                        .HasForeignKey("TypeId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Type");
+                });
+
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebCloudProviderCredential", b =>
+                {
+                    b.HasOne("ResnaWebServices.DataLayer.Entities.WebCloudProvider", "CloudProvider")
+                        .WithOne("Credential")
+                        .HasForeignKey("ResnaWebServices.DataLayer.Entities.WebCloudProviderCredential", "CloudProviderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ResnaWebServices.DataLayer.Entities.User", "LastChangedByUser")
+                        .WithMany()
+                        .HasForeignKey("LastChangedByUserId");
+
+                    b.Navigation("CloudProvider");
+
+                    b.Navigation("LastChangedByUser");
+                });
+
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebCloudProviderNode", b =>
+                {
+                    b.HasOne("ResnaWebServices.DataLayer.Entities.WebCloudProvider", "CloudProvider")
+                        .WithMany("Nodes")
+                        .HasForeignKey("CloudProviderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("CloudProvider");
                 });
 
             modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebDiscount", b =>
@@ -2399,6 +3235,134 @@ namespace ResnaWebServices.RepositoryLayer.Migrations
                     b.Navigation("ProductItem");
                 });
 
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebProductItemCloudProvider", b =>
+                {
+                    b.HasOne("ResnaWebServices.DataLayer.Entities.WebCloudProvider", "CloudProvider")
+                        .WithMany("ProductMappings")
+                        .HasForeignKey("CloudProviderId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ResnaWebServices.DataLayer.Entities.WebCloudProviderNode", "DefaultNode")
+                        .WithMany()
+                        .HasForeignKey("DefaultNodeId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("ResnaWebServices.DataLayer.Entities.WebProductItem", "ProductItem")
+                        .WithMany()
+                        .HasForeignKey("ProductItemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("CloudProvider");
+
+                    b.Navigation("DefaultNode");
+
+                    b.Navigation("ProductItem");
+                });
+
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebProvisioningJob", b =>
+                {
+                    b.HasOne("ResnaWebServices.DataLayer.Entities.User", "CreatedByUser")
+                        .WithMany()
+                        .HasForeignKey("CreatedByUserId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("ResnaWebServices.DataLayer.Entities.WebService", "Service")
+                        .WithMany("ProvisioningJobs")
+                        .HasForeignKey("ServiceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("CreatedByUser");
+
+                    b.Navigation("Service");
+                });
+
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebService", b =>
+                {
+                    b.HasOne("ResnaWebServices.DataLayer.Entities.WebCloudProvider", "CloudProvider")
+                        .WithMany("Services")
+                        .HasForeignKey("CloudProviderId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("ResnaWebServices.DataLayer.Entities.WebCloudProviderNode", "CloudProviderNode")
+                        .WithMany("Services")
+                        .HasForeignKey("CloudProviderNodeId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("ResnaWebServices.DataLayer.Entities.WebOrderItem", "OrderItem")
+                        .WithMany()
+                        .HasForeignKey("OrderItemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ResnaWebServices.DataLayer.Entities.WebProductItem", "ProductItem")
+                        .WithMany()
+                        .HasForeignKey("ProductItemId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ResnaWebServices.DataLayer.Entities.WebServiceStatus", "Status")
+                        .WithMany("Services")
+                        .HasForeignKey("StatusId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ResnaWebServices.DataLayer.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("CloudProvider");
+
+                    b.Navigation("CloudProviderNode");
+
+                    b.Navigation("OrderItem");
+
+                    b.Navigation("ProductItem");
+
+                    b.Navigation("Status");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebServiceCredential", b =>
+                {
+                    b.HasOne("ResnaWebServices.DataLayer.Entities.WebService", "Service")
+                        .WithMany("Credentials")
+                        .HasForeignKey("ServiceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ResnaWebServices.DataLayer.Entities.User", "ViewedByUser")
+                        .WithMany()
+                        .HasForeignKey("ViewedByUserId");
+
+                    b.Navigation("Service");
+
+                    b.Navigation("ViewedByUser");
+                });
+
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebServiceLog", b =>
+                {
+                    b.HasOne("ResnaWebServices.DataLayer.Entities.WebService", "Service")
+                        .WithMany("Logs")
+                        .HasForeignKey("ServiceId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("ResnaWebServices.DataLayer.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.Navigation("Service");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.Role", b =>
                 {
                     b.Navigation("UserRoles");
@@ -2414,6 +3378,27 @@ namespace ResnaWebServices.RepositoryLayer.Migrations
             modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebCart", b =>
                 {
                     b.Navigation("Items");
+                });
+
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebCloudProvider", b =>
+                {
+                    b.Navigation("Credential");
+
+                    b.Navigation("Nodes");
+
+                    b.Navigation("ProductMappings");
+
+                    b.Navigation("Services");
+                });
+
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebCloudProviderNode", b =>
+                {
+                    b.Navigation("Services");
+                });
+
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebCloudProviderType", b =>
+                {
+                    b.Navigation("CloudProviders");
                 });
 
             modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebDiscount", b =>
@@ -2492,6 +3477,20 @@ namespace ResnaWebServices.RepositoryLayer.Migrations
                     b.Navigation("AttributeValues");
 
                     b.Navigation("Images");
+                });
+
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebService", b =>
+                {
+                    b.Navigation("Credentials");
+
+                    b.Navigation("Logs");
+
+                    b.Navigation("ProvisioningJobs");
+                });
+
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebServiceStatus", b =>
+                {
+                    b.Navigation("Services");
                 });
 #pragma warning restore 612, 618
         }

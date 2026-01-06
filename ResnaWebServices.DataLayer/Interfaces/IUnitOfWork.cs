@@ -139,6 +139,64 @@ public interface IUnitOfWork : IDisposable
 
     #endregion
 
+    #region CloudProvider
+
+    /// <summary>
+    /// ریپازیتوری نوع CloudProvider
+    /// </summary>
+    IWebCloudProviderTypeRepository CloudProviderTypes { get; }
+
+    /// <summary>
+    /// ریپازیتوری CloudProvider
+    /// </summary>
+    IWebCloudProviderRepository CloudProviders { get; }
+
+    /// <summary>
+    /// ریپازیتوری نود CloudProvider
+    /// </summary>
+    IWebCloudProviderNodeRepository CloudProviderNodes { get; }
+
+    /// <summary>
+    /// ریپازیتوری اطلاعات احراز هویت CloudProvider
+    /// </summary>
+    IWebCloudProviderCredentialRepository CloudProviderCredentials { get; }
+
+    /// <summary>
+    /// ریپازیتوری مپینگ محصول به CloudProvider
+    /// </summary>
+    IWebProductItemCloudProviderRepository ProductItemCloudProviders { get; }
+
+    #endregion
+
+    #region سرویس
+
+    /// <summary>
+    /// ریپازیتوری وضعیت سرویس
+    /// </summary>
+    IWebServiceStatusRepository ServiceStatuses { get; }
+
+    /// <summary>
+    /// ریپازیتوری سرویس
+    /// </summary>
+    IWebServiceRepository Services { get; }
+
+    /// <summary>
+    /// ریپازیتوری اطلاعات دسترسی سرویس
+    /// </summary>
+    IWebServiceCredentialRepository ServiceCredentials { get; }
+
+    /// <summary>
+    /// ریپازیتوری لاگ سرویس
+    /// </summary>
+    IWebServiceLogRepository ServiceLogs { get; }
+
+    /// <summary>
+    /// ریپازیتوری Job های Provisioning
+    /// </summary>
+    IWebProvisioningJobRepository ProvisioningJobs { get; }
+
+    #endregion
+
     /// <summary>
     /// ذخیره تغییرات
     /// </summary>

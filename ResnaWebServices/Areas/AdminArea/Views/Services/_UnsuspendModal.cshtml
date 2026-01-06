@@ -1,0 +1,76 @@
+﻿@model int
+@{
+    Layout = null;
+}
+
+<style>
+    .modal {
+        --bs-modal-width: 50%;
+        transition: 0.3s;
+    }
+</style>
+
+<div class="modal-dialog" role="document">
+    <div class="modal-content">
+        <div class="block block-rounded block-themed block-transparent mb-0 modal-contents">
+            <div class="block-header bg-success">
+                <h3 class="block-title">فعال‌سازی مجدد سرویس</h3>
+                <div class="block-options">
+                    <button aria-label="Close" class="btn-block-option" data-bs-dismiss="modal" type="button">
+                        <i class="fa fa-fw fa-times"></i>
+                    </button>
+                </div>
+            </div>
+
+            <form id="unsuspendForm" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model" />
+                
+                <div class="block-content">
+                    <div class="text-center py-3">
+                        <div class="display-4 text-success mb-3">
+                            <i class="fa fa-play-circle"></i>
+                        </div>
+                        <h4 class="fw-bold mb-3">آیا از فعال‌سازی مجدد این سرویس اطمینان دارید؟</h4>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">یادداشت (اختیاری)</label>
+                        <textarea name="reason" class="form-control" rows="2" placeholder="یادداشتی وارد کنید..."></textarea>
+                    </div>
+
+                    <div class="alert alert-success">
+                        <i class="fa fa-check-circle me-1"></i>
+                        <strong>توجه:</strong> با فعال‌سازی، دسترسی کاربر به سرویس مجدداً برقرار می‌شود.
+                    </div>
+                </div>
+                
+                <div class="block-content block-content-full text-end bg-body">
+                    <button class="btn btn-sm btn-alt-secondary" data-bs-dismiss="modal" type="button">انصراف</button>
+                    <button class="btn btn-sm btn-success" type="submit">
+                        <i class="fa fa-play me-1"></i>فعال‌سازی سرویس
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    $('#unsuspendForm').on('submit', function(e) {
+        e.preventDefault();
+        var formData = $(this).serialize();
+        
+        $.post('@Url.Action("Unsuspend", "Services", new { area = "AdminArea" })', formData)
+            .done(function(result) {
+                if (result.success) {
+                    location.reload();
+                } else {
+                    alert(result.message);
+                }
+            })
+            .fail(function() {
+                alert('خطا در ارسال درخواست');
+            });
+    });
+</script>

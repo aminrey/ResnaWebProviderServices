@@ -295,6 +295,49 @@
                     </ul>
                 </li>
 
+                <!-- ============== 🖥️ SERVICE & CLOUD MANAGEMENT SECTION ============== -->
+                <li class="nav-main-heading">سرویس‌های در حال استفاده و سرورها</li>
+
+                <!-- سرویس‌های در حال استفاده -->
+                <li class="nav-main-item @(currentController == "Services" ? "open" : "")">
+                    <a class="nav-main-link nav-main-link-submenu" data-toggle="submenu" aria-haspopup="true" aria-expanded="@(currentController == "Services" ? "true" : "false")" href="#">
+                        <i class="nav-main-link-icon fa fa-cube text-success"></i>
+                        <span class="nav-main-link-name">سرویس‌های در حال استفاده</span>
+                    </a>
+                    <ul class="nav-main-submenu">
+                        <li class="nav-main-item">
+                            <a class="nav-main-link @(IsMenuItemActive(currentController, currentAction, "Services", "Dashboard") ? "active" : "")" asp-area="AdminArea" asp-controller="Services" asp-action="Dashboard">
+                                <span class="nav-main-link-name">داشبورد</span>
+                            </a>
+                        </li>
+                        <li class="nav-main-item">
+                            <a class="nav-main-link @(IsMenuItemActive(currentController, currentAction, "Services", "Index") ? "active" : "")" asp-area="AdminArea" asp-controller="Services" asp-action="Index">
+                                <span class="nav-main-link-name">همه سرویس‌ها</span>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
+                <!-- CloudProviders -->
+                <li class="nav-main-item @(currentController == "CloudProviders" ? "open" : "")">
+                    <a class="nav-main-link nav-main-link-submenu" data-toggle="submenu" aria-haspopup="true" aria-expanded="@(currentController == "CloudProviders" ? "true" : "false")" href="#">
+                        <i class="nav-main-link-icon fa fa-server text-primary"></i>
+                        <span class="nav-main-link-name">سرورها</span>
+                    </a>
+                    <ul class="nav-main-submenu">
+                        <li class="nav-main-item">
+                            <a class="nav-main-link @(IsMenuItemActive(currentController, currentAction, "CloudProviders", "Index") ? "active" : "")" asp-area="AdminArea" asp-controller="CloudProviders" asp-action="Index">
+                                <span class="nav-main-link-name">لیست سرورها</span>
+                            </a>
+                        </li>
+                        <li class="nav-main-item">
+                            <a class="nav-main-link @(IsMenuItemActive(currentController, currentAction, "CloudProviders", "Create") ? "active" : "")" asp-area="AdminArea" asp-controller="CloudProviders" asp-action="Create">
+                                <span class="nav-main-link-name">افزودن سرور</span>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
                 <!-- ============== 🚪 LOGOUT ============== -->
                 <li class="nav-main-heading">خروج</li>
                 <li class="nav-main-item">

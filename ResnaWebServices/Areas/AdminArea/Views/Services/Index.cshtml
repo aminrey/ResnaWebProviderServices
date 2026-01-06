@@ -1,0 +1,224 @@
+﻿@model List<ResnaWebServices.DataLayer.ViewModels.ServiceListViewModel>
+@{
+    ViewData["Title"] = "سرویس‌های در حال استفاده";
+    var filter = ViewBag.Filter as ResnaWebServices.DataLayer.ViewModels.ServiceFilterViewModel;
+}
+
+<div class="content">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="content-heading">
+            <i class="fa fa-cube text-primary me-2"></i>
+            @ViewData["Title"]
+        </h2>
+        <a asp-action="Dashboard" class="btn btn-alt-info">
+            <i class="fa fa-chart-line me-1"></i>داشبورد
+        </a>
+    </div>
+
+    @* آمار سریع *@
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="block block-rounded">
+                <div class="block-content block-content-full text-center">
+                    <div class="fs-1 fw-bold text-primary">@ViewBag.TotalCount</div>
+                    <div class="text-muted">کل سرویس‌ها</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="block block-rounded">
+                <div class="block-content block-content-full text-center">
+                    <div class="fs-1 fw-bold text-success">@ViewBag.ActiveCount</div>
+                    <div class="text-muted">فعال</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="block block-rounded">
+                <div class="block-content block-content-full text-center">
+                    <div class="fs-1 fw-bold text-warning">@ViewBag.PendingCount</div>
+                    <div class="text-muted">در انتظار</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="block block-rounded">
+                <div class="block-content block-content-full text-center">
+                    <div class="fs-1 fw-bold text-danger">@ViewBag.ExpiredCount</div>
+                    <div class="text-muted">منقضی</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @* فیلترها *@
+    <div class="block block-rounded">
+        <div class="block-header block-header-default">
+            <h3 class="block-title">فیلتر و جستجو</h3>
+            <div class="block-options">
+                <button type="button" class="btn-block-option" data-toggle="block-option" data-action="content_toggle">
+                    <i class="si si-arrow-up"></i>
+                </button>
+            </div>
+        </div>
+        <div class="block-content">
+            <form asp-action="Index" method="get">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <label class="form-label">جستجو</label>
+                        <input type="text" name="SearchTerm" class="form-control" value="@filter?.SearchTerm" placeholder="شماره سرویس، دامنه، IP...">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">وضعیت</label>
+                        <select name="StatusId" class="form-select" asp-items="ViewBag.Statuses">
+                            <option value="">همه</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">سرور</label>
+                        <select name="CloudProviderId" class="form-select" asp-items="ViewBag.Providers">
+                            <option value="">همه</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">محصول</label>
+                        <select name="ProductItemId" class="form-select" asp-items="ViewBag.Products">
+                            <option value="">همه</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">&nbsp;</label>
+                        <div class="form-check">
+                            <input type="checkbox" name="ExpiringOnly" value="true" class="form-check-input" @(filter?.ExpiringOnly == true ? "checked" : "")>
+                            <label class="form-check-label">فقط در حال انقضا</label>
+                        </div>
+                    </div>
+                    <div class="col-md-1">
+                        <label class="form-label">&nbsp;</label>
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    @* لیست سرویس‌ها *@
+    <div class="block block-rounded">
+        <div class="block-content">
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success alert-dismissible fade show" role="alert">
+                    <i class="fa fa-check-circle me-1"></i>@TempData["SuccessMessage"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show" role="alert">
+                    <i class="fa fa-times-circle me-1"></i>@TempData["ErrorMessage"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            @if (Model.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover table-vcenter">
+                        <thead>
+                            <tr>
+                                <th>شماره سرویس</th>
+                                <th>محصول</th>
+                                <th>کاربر</th>
+                                <th>سرور</th>
+                                <th>IP/دامنه</th>
+                                <th class="text-center">وضعیت</th>
+                                <th>تاریخ انقضا</th>
+                                <th class="text-center">عملیات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr>
+                                    <td>
+                                        <a asp-action="Details" asp-route-id="@item.Id" class="fw-bold">
+                                            @item.ServiceNumber
+                                        </a>
+                                    </td>
+                                    <td>@item.ProductName</td>
+                                    <td>
+                                        <small>@item.UserEmail</small>
+                                    </td>
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(item.CloudProviderName))
+                                        {
+                                            <span class="badge bg-secondary">@item.CloudProviderName</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">-</span>
+                                        }
+                                    </td>
+                                    <td>
+                                        @if (!string.IsNullOrEmpty(item.IpAddress))
+                                        {
+                                            <code>@item.IpAddress</code>
+                                        }
+                                        @if (!string.IsNullOrEmpty(item.Domain))
+                                        {
+                                            <br /><small>@item.Domain</small>
+                                        }
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge @item.StatusBadgeClass">@item.StatusName</span>
+                                    </td>
+                                    <td>
+                                        @if (item.ExpiryDate.HasValue)
+                                        {
+                                            <span class="@(item.IsExpiringSoon ? "text-danger fw-bold" : "")">
+                                                @item.ExpiryDatePersian
+                                            </span>
+                                            @if (item.IsExpiringSoon)
+                                            {
+                                                <br /><small class="text-danger">@item.DaysRemaining روز مانده</small>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">-</span>
+                                        }
+                                    </td>
+                                    <td class="text-center">
+                                        <div class="btn-group">
+                                            <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-alt-secondary" title="جزئیات">
+                                                <i class="fa fa-eye"></i>
+                                            </a>
+                                            @if (item.StatusKey == "pending_provider" || item.StatusKey == "no_capacity")
+                                            {
+                                                <a asp-action="SelectProvider" asp-route-id="@item.Id" class="btn btn-sm btn-alt-primary" title="انتخاب سرور">
+                                                    <i class="fa fa-server"></i>
+                                                </a>
+                                            }
+                                            <a asp-action="Logs" asp-route-id="@item.Id" class="btn btn-sm btn-alt-info" title="لاگ‌ها">
+                                                <i class="fa fa-history"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+            else
+            {
+                <div class="text-center py-5">
+                    <i class="fa fa-inbox fa-3x text-muted mb-3"></i>
+                    <p class="text-muted">سرویسی یافت نشد</p>
+                </div>
+            }
+        </div>
+    </div>
+</div>

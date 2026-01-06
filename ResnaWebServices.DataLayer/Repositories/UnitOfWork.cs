@@ -42,6 +42,20 @@ public class UnitOfWork : IUnitOfWork
     private IWebOrderItemRepository? _orderItems;
     private IWebPaymentRepository? _payments;
 
+    // CloudProvider
+    private IWebCloudProviderTypeRepository? _cloudProviderTypes;
+    private IWebCloudProviderRepository? _cloudProviders;
+    private IWebCloudProviderNodeRepository? _cloudProviderNodes;
+    private IWebCloudProviderCredentialRepository? _cloudProviderCredentials;
+    private IWebProductItemCloudProviderRepository? _productItemCloudProviders;
+
+    // سرویس
+    private IWebServiceStatusRepository? _serviceStatuses;
+    private IWebServiceRepository? _services;
+    private IWebServiceCredentialRepository? _serviceCredentials;
+    private IWebServiceLogRepository? _serviceLogs;
+    private IWebProvisioningJobRepository? _provisioningJobs;
+
     // Properties with lazy loading using null-coalescing assignment operator
     public IUserRepository Users => _users ??= new UserRepository(_context);
     public IRoleRepository Roles => _roles ??= new RoleRepository(_context);
@@ -71,6 +85,20 @@ public class UnitOfWork : IUnitOfWork
     public IWebOrderRepository Orders => _orders ??= new WebOrderRepository(_context);
     public IWebOrderItemRepository OrderItems => _orderItems ??= new WebOrderItemRepository(_context);
     public IWebPaymentRepository Payments => _payments ??= new WebPaymentRepository(_context);
+
+    // CloudProvider
+    public IWebCloudProviderTypeRepository CloudProviderTypes => _cloudProviderTypes ??= new WebCloudProviderTypeRepository(_context);
+    public IWebCloudProviderRepository CloudProviders => _cloudProviders ??= new WebCloudProviderRepository(_context);
+    public IWebCloudProviderNodeRepository CloudProviderNodes => _cloudProviderNodes ??= new WebCloudProviderNodeRepository(_context);
+    public IWebCloudProviderCredentialRepository CloudProviderCredentials => _cloudProviderCredentials ??= new WebCloudProviderCredentialRepository(_context);
+    public IWebProductItemCloudProviderRepository ProductItemCloudProviders => _productItemCloudProviders ??= new WebProductItemCloudProviderRepository(_context);
+
+    // سرویس
+    public IWebServiceStatusRepository ServiceStatuses => _serviceStatuses ??= new WebServiceStatusRepository(_context);
+    public IWebServiceRepository Services => _services ??= new WebServiceRepository(_context);
+    public IWebServiceCredentialRepository ServiceCredentials => _serviceCredentials ??= new WebServiceCredentialRepository(_context);
+    public IWebServiceLogRepository ServiceLogs => _serviceLogs ??= new WebServiceLogRepository(_context);
+    public IWebProvisioningJobRepository ProvisioningJobs => _provisioningJobs ??= new WebProvisioningJobRepository(_context);
 
     public UnitOfWork(ApplicationDbContext context)
     {

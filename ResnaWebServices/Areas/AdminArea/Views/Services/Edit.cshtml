@@ -1,0 +1,93 @@
+﻿@model ResnaWebServices.DataLayer.ViewModels.UpdateServiceDto
+@{
+    ViewData["Title"] = $"ویرایش سرویس در حال استفاده: {ViewBag.ServiceNumber}";
+}
+
+<div class="content">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="content-heading">
+            <i class="fa fa-edit text-primary me-2"></i>
+            @ViewData["Title"]
+        </h2>
+        <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-alt-secondary">
+            <i class="fa fa-arrow-right me-1"></i>بازگشت
+        </a>
+    </div>
+
+    <form asp-action="Edit" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="Id" />
+
+        <div class="block block-rounded">
+            <div class="block-header block-header-default">
+                <h3 class="block-title">اطلاعات فنی</h3>
+            </div>
+            <div class="block-content">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="CloudProviderId" class="form-label">سرور</label>
+                        <select asp-for="CloudProviderId" class="form-select" asp-items="ViewBag.Providers">
+                            <option value="">انتخاب کنید...</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="CloudProviderNodeId" class="form-label">نود سرور (اختیاری)</label>
+                        <input asp-for="CloudProviderNodeId" class="form-control" />
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="ExternalServiceId" class="form-label">شناسه خارجی</label>
+                        <input asp-for="ExternalServiceId" class="form-control" placeholder="شناسه در پنل خارجی" />
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="ExternalUsername" class="form-label">نام کاربری خارجی</label>
+                        <input asp-for="ExternalUsername" class="form-control" placeholder="نام کاربری در پنل خارجی" />
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="IpAddress" class="form-label">آدرس IP</label>
+                        <input asp-for="IpAddress" class="form-control" placeholder="مثال: 192.168.1.1" />
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="Domain" class="form-label">دامنه</label>
+                        <input asp-for="Domain" class="form-control" placeholder="مثال: example.com" />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="block block-rounded">
+            <div class="block-header block-header-default">
+                <h3 class="block-title">تاریخ‌ها</h3>
+            </div>
+            <div class="block-content">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="StartDate" class="form-label">تاریخ شروع</label>
+                        <input asp-for="StartDate" type="date" class="form-control" />
+                    </div>
+                    <div class="col-md-6">
+                        <label asp-for="ExpiryDate" class="form-label">تاریخ انقضا</label>
+                        <input asp-for="ExpiryDate" type="date" class="form-control" />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="block block-rounded">
+            <div class="block-header block-header-default">
+                <h3 class="block-title">یادداشت</h3>
+            </div>
+            <div class="block-content">
+                <div class="mb-3">
+                    <label asp-for="AdminNotes" class="form-label">یادداشت‌های ادمین</label>
+                    <textarea asp-for="AdminNotes" class="form-control" rows="3" placeholder="یادداشت‌های داخلی..."></textarea>
+                </div>
+            </div>
+            <div class="block-content block-content-full bg-body-light text-end">
+                <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-alt-secondary">انصراف</a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fa fa-save me-1"></i>ذخیره تغییرات
+                </button>
+            </div>
+        </div>
+    </form>
+</div>

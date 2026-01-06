@@ -1,6 +1,7 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ResnaWebServices.CommonLayer.Enums;
+using ResnaWebServices.CommonLayer.PublicClasses;
 using ResnaWebServices.DataLayer.Entities;
 using ResnaWebServices.DataLayer.Interfaces;
 using ResnaWebServices.DataLayer.Services;
@@ -79,6 +80,21 @@ public class OrdersController : Controller
             TempData["ErrorMessage"] = "سفارش یافت نشد";
             return RedirectToAction(nameof(Index));
         }
+
+        // دریافت سرویس‌های مرتبط با این سفارش
+        var services = await _unitOfWork.Services.GetByOrderIdAsync(id);
+        ViewBag.Services = services.Select(s => new ResnaWebServices.DataLayer.ViewModels.ServiceListViewModel
+        {
+            Id = s.Id,
+            ServiceNumber = s.ServiceNumber,
+            Domain = s.Domain,
+            StatusName = s.Status?.Name ?? "",
+            StatusKey = s.Status?.Key ?? "",
+            StatusColor = s.Status?.ColorClass ?? "secondary",
+            StatusIcon = s.Status?.IconClass ?? "fa-circle",
+            ExpiryDate = s.ExpiryDate,
+            ExpiryDatePersian = s.ExpiryDate?.ToPersianDate()
+        }).ToList();
 
         return View(order);
     }

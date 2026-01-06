@@ -1,0 +1,237 @@
+﻿@model ResnaWebServices.DataLayer.ViewModels.ServiceDashboardViewModel
+@{
+    ViewData["Title"] = "داشبورد سرویس‌های در حال استفاده";
+}
+
+<div class="content">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="content-heading">
+            <i class="fa fa-chart-line text-primary me-2"></i>
+            @ViewData["Title"]
+        </h2>
+        <a asp-action="Index" class="btn btn-alt-secondary">
+            <i class="fa fa-list me-1"></i>لیست سرویس‌ها
+        </a>
+    </div>
+
+    @* آمار کلی *@
+    <div class="row">
+        <div class="col-md-3 col-6">
+            <div class="block block-rounded text-center">
+                <div class="block-content block-content-full">
+                    <div class="py-3">
+                        <div class="display-5 fw-bold text-primary">@Model.TotalServices</div>
+                        <div class="text-muted mt-1">کل سرویس‌ها</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="block block-rounded text-center">
+                <div class="block-content block-content-full">
+                    <div class="py-3">
+                        <div class="display-5 fw-bold text-success">@Model.ActiveServices</div>
+                        <div class="text-muted mt-1">فعال</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="block block-rounded text-center">
+                <div class="block-content block-content-full">
+                    <div class="py-3">
+                        <div class="display-5 fw-bold text-warning">@Model.SuspendedServices</div>
+                        <div class="text-muted mt-1">تعلیق شده</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3 col-6">
+            <div class="block block-rounded text-center">
+                <div class="block-content block-content-full">
+                    <div class="py-3">
+                        <div class="display-5 fw-bold text-danger">@Model.ExpiredServices</div>
+                        <div class="text-muted mt-1">منقضی</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @* آمار تکمیلی *@
+    <div class="row">
+        <div class="col-md-2 col-4">
+            <div class="block block-rounded">
+                <div class="block-content block-content-full text-center py-2">
+                    <div class="fs-3 fw-bold text-info">@Model.PendingProviderServices</div>
+                    <small class="text-muted">در انتظار سرور</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2 col-4">
+            <div class="block block-rounded">
+                <div class="block-content block-content-full text-center py-2">
+                    <div class="fs-3 fw-bold text-secondary">@Model.QueuedServices</div>
+                    <small class="text-muted">در صف</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2 col-4">
+            <div class="block block-rounded">
+                <div class="block-content block-content-full text-center py-2">
+                    <div class="fs-3 fw-bold text-danger">@Model.FailedServices</div>
+                    <small class="text-muted">ناموفق</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-2 col-4">
+            <div class="block block-rounded">
+                <div class="block-content block-content-full text-center py-2">
+                    <div class="fs-3 fw-bold text-warning">@Model.ExpiringIn7Days</div>
+                    <small class="text-muted">در حال انقضا</small>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 col-8">
+            <div class="block block-rounded">
+                <div class="block-content block-content-full text-center py-2">
+                    <div class="fs-3 fw-bold text-primary">@Model.NeedsAttentionCount</div>
+                    <small class="text-muted">نیازمند توجه</small>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        @* ظرفیت Provider ها *@
+        <div class="col-lg-6">
+            <div class="block block-rounded">
+                <div class="block-header block-header-default">
+                    <h3 class="block-title">
+                        <i class="fa fa-server me-1"></i>ظرفیت سرورها
+                    </h3>
+                </div>
+                <div class="block-content">
+                    @if (Model.ProviderCapacities?.Any() == true)
+                    {
+                        @foreach (var provider in Model.ProviderCapacities)
+                        {
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between align-items-center mb-1">
+                                    <span class="fw-semibold">@provider.Name</span>
+                                    <span class="small">
+                                        @provider.UsedCapacity / @provider.MaxCapacity
+                                        <span class="@(provider.IsHealthy ? "text-success" : "text-danger")">
+                                            (@provider.UsagePercent.ToString("0")%)
+                                        </span>
+                                    </span>
+                                </div>
+                                <div class="progress" style="height: 8px;">
+                                    <div class="progress-bar @provider.StatusColor" role="progressbar" style="width: @provider.UsagePercent%"></div>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <div class="text-center py-3 text-muted">
+                            <p>سروری تعریف نشده است</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        @* Job های در صف *@
+        <div class="col-lg-6">
+            <div class="block block-rounded">
+                <div class="block-header block-header-default">
+                    <h3 class="block-title">
+                        <i class="fa fa-tasks me-1"></i>Job های در صف
+                    </h3>
+                </div>
+                <div class="block-content">
+                    @if (Model.RecentJobs?.Any() == true)
+                    {
+                        <div class="table-responsive">
+                            <table class="table table-sm table-vcenter">
+                                <thead>
+                                    <tr>
+                                        <th>سرویس</th>
+                                        <th>نوع</th>
+                                        <th>وضعیت</th>
+                                        <th>تاریخ</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var job in Model.RecentJobs.Take(10))
+                                    {
+                                        <tr>
+                                            <td><small>@job.ServiceNumber</small></td>
+                                            <td><span class="badge bg-secondary">@job.JobTypeName</span></td>
+                                            <td><span class="badge @job.StatusBadgeClass">@job.StatusName</span></td>
+                                            <td><small>@job.CreatedDatePersian</small></td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="text-center py-3 text-muted">
+                            <p>Job ای در صف نیست</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @* سرویس‌های نیازمند توجه *@
+    @if (Model.NeedsAttention?.Any() == true)
+    {
+        <div class="block block-rounded">
+            <div class="block-header block-header-default bg-warning-light">
+                <h3 class="block-title">
+                    <i class="fa fa-exclamation-triangle text-warning me-1"></i>سرویس‌های نیازمند توجه
+                </h3>
+            </div>
+            <div class="block-content">
+                <div class="table-responsive">
+                    <table class="table table-hover table-vcenter">
+                        <thead>
+                            <tr>
+                                <th>شماره سرویس</th>
+                                <th>محصول</th>
+                                <th>کاربر</th>
+                                <th>وضعیت</th>
+                                <th>عملیات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var service in Model.NeedsAttention)
+                            {
+                                <tr>
+                                    <td>
+                                        <a asp-action="Details" asp-route-id="@service.Id" class="fw-bold">
+                                            @service.ServiceNumber
+                                        </a>
+                                    </td>
+                                    <td>@service.ProductName</td>
+                                    <td><small>@service.UserEmail</small></td>
+                                    <td><span class="badge @service.StatusBadgeClass">@service.StatusName</span></td>
+                                    <td>
+                                        <a asp-action="SelectProvider" asp-route-id="@service.Id" class="btn btn-sm btn-primary">
+                                            <i class="fa fa-server me-1"></i>انتخاب سرور
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+</div>

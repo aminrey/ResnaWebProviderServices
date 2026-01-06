@@ -1,0 +1,123 @@
+﻿@model ResnaWebServices.DataLayer.ViewModels.RenewServiceViewModel
+@{
+    Layout = null;
+}
+
+<style>
+    .modal {
+        --bs-modal-width: 55%;
+        transition: 0.3s;
+    }
+</style>
+
+<div class="modal-dialog" role="document">
+    <div class="modal-content">
+        <div class="block block-rounded block-themed block-transparent mb-0 modal-contents">
+            <div class="block-header bg-primary">
+                <h3 class="block-title">تمدید سرویس</h3>
+                <div class="block-options">
+                    <button aria-label="Close" class="btn-block-option" data-bs-dismiss="modal" type="button">
+                        <i class="fa fa-fw fa-times"></i>
+                    </button>
+                </div>
+            </div>
+
+            <form id="renewForm" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.ServiceId" />
+                
+                <div class="block-content">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">شماره سرویس</label>
+                                <input type="text" class="form-control" value="@Model.ServiceNumber" readonly />
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">تاریخ انقضا فعلی</label>
+                                <input type="text" class="form-control" value="@(Model.CurrentExpiryDate?.ToString("yyyy/MM/dd") ?? "نامشخص")" readonly />
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">مدت تمدید (ماه) <span class="text-danger">*</span></label>
+                                <select name="durationMonths" class="form-select" id="durationSelect" required>
+                                    <option value="1">۱ ماه</option>
+                                    <option value="3">۳ ماه</option>
+                                    <option value="6">۶ ماه</option>
+                                    <option value="12" selected>۱۲ ماه</option>
+                                    <option value="24">۲۴ ماه</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">تاریخ انقضا جدید</label>
+                                <input type="text" class="form-control" id="newExpiryDate" readonly />
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">یادداشت (اختیاری)</label>
+                        <textarea name="notes" class="form-control" rows="2" placeholder="یادداشتی وارد کنید..."></textarea>
+                    </div>
+
+                    <div class="alert alert-info">
+                        <i class="fa fa-info-circle me-1"></i>
+                        تمدید از تاریخ انقضا فعلی محاسبه می‌شود. اگر سرویس منقضی شده، از امروز محاسبه خواهد شد.
+                    </div>
+                </div>
+                
+                <div class="block-content block-content-full text-end bg-body">
+                    <button class="btn btn-sm btn-alt-secondary" data-bs-dismiss="modal" type="button">انصراف</button>
+                    <button class="btn btn-sm btn-primary" type="submit">
+                        <i class="fa fa-sync me-1"></i>تمدید سرویس
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        var currentExpiry = '@(Model.CurrentExpiryDate?.ToString("yyyy-MM-dd") ?? DateTime.Now.ToString("yyyy-MM-dd"))';
+        var baseDate = new Date(currentExpiry);
+        if (baseDate < new Date()) {
+            baseDate = new Date();
+        }
+        
+        function updateExpiryDate() {
+            var months = parseInt($('#durationSelect').val());
+            var newDate = new Date(baseDate);
+            newDate.setMonth(newDate.getMonth() + months);
+            $('#newExpiryDate').val(newDate.toLocaleDateString('fa-IR'));
+        }
+        
+        $('#durationSelect').on('change', updateExpiryDate);
+        updateExpiryDate();
+    })();
+    
+    $('#renewForm').on('submit', function(e) {
+        e.preventDefault();
+        var formData = $(this).serialize();
+        
+        $.post('@Url.Action("Renew", "Services", new { area = "AdminArea" })', formData)
+            .done(function(result) {
+                if (result.success) {
+                    location.reload();
+                } else {
+                    alert(result.message);
+                }
+            })
+            .fail(function() {
+                alert('خطا در ارسال درخواست');
+            });
+    });
+</script>

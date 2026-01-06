@@ -13,7 +13,11 @@ builder.Services.AddRazorPages();
 builder.Services.AddSignalR(); // Real-time با SignalR
 
 // AutoMapper
-builder.Services.AddAutoMapper(typeof(ResnaWebServices.DataLayer.Mappings.MappingProfile));
+builder.Services.AddAutoMapper(
+    typeof(ResnaWebServices.DataLayer.Mappings.MappingProfile),
+    typeof(ResnaWebServices.DataLayer.Mappings.CloudProviderMappingProfile),
+    typeof(ResnaWebServices.DataLayer.Mappings.ServiceMappingProfile)
+);
 
 // Entity Framework Core با SQL Server
 builder.Services.AddDbContext<ApplicationDbContext>(options =>

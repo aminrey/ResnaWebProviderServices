@@ -1,0 +1,76 @@
+﻿@model int
+@{
+    Layout = null;
+}
+
+<style>
+    .modal {
+        --bs-modal-width: 50%;
+        transition: 0.3s;
+    }
+</style>
+
+<div class="modal-dialog" role="document">
+    <div class="modal-content">
+        <div class="block block-rounded block-themed block-transparent mb-0 modal-contents">
+            <div class="block-header bg-warning">
+                <h3 class="block-title">تعلیق سرویس</h3>
+                <div class="block-options">
+                    <button aria-label="Close" class="btn-block-option" data-bs-dismiss="modal" type="button">
+                        <i class="fa fa-fw fa-times"></i>
+                    </button>
+                </div>
+            </div>
+
+            <form id="suspendForm" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model" />
+                
+                <div class="block-content">
+                    <div class="text-center py-3">
+                        <div class="display-4 text-warning mb-3">
+                            <i class="fa fa-pause-circle"></i>
+                        </div>
+                        <h4 class="fw-bold mb-3">آیا از تعلیق این سرویس اطمینان دارید؟</h4>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">دلیل تعلیق</label>
+                        <textarea name="reason" class="form-control" rows="3" placeholder="دلیل تعلیق را وارد کنید..."></textarea>
+                    </div>
+
+                    <div class="alert alert-warning">
+                        <i class="fa fa-exclamation-triangle me-1"></i>
+                        <strong>هشدار:</strong> با تعلیق سرویس، دسترسی کاربر به سرویس قطع خواهد شد.
+                    </div>
+                </div>
+                
+                <div class="block-content block-content-full text-end bg-body">
+                    <button class="btn btn-sm btn-alt-secondary" data-bs-dismiss="modal" type="button">انصراف</button>
+                    <button class="btn btn-sm btn-warning" type="submit">
+                        <i class="fa fa-pause me-1"></i>تعلیق سرویس
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    $('#suspendForm').on('submit', function(e) {
+        e.preventDefault();
+        var formData = $(this).serialize();
+        
+        $.post('@Url.Action("Suspend", "Services", new { area = "AdminArea" })', formData)
+            .done(function(result) {
+                if (result.success) {
+                    location.reload();
+                } else {
+                    alert(result.message);
+                }
+            })
+            .fail(function() {
+                alert('خطا در ارسال درخواست');
+            });
+    });
+</script>

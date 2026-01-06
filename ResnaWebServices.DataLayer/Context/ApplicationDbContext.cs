@@ -153,6 +153,64 @@ public class ApplicationDbContext : DbContext
 
     #endregion
 
+    #region CloudProvider
+
+    /// <summary>
+    /// جدول نوع CloudProvider
+    /// </summary>
+    public DbSet<WebCloudProviderType> WebCloudProviderTypes { get; set; }
+
+    /// <summary>
+    /// جدول CloudProvider
+    /// </summary>
+    public DbSet<WebCloudProvider> WebCloudProviders { get; set; }
+
+    /// <summary>
+    /// جدول نود CloudProvider
+    /// </summary>
+    public DbSet<WebCloudProviderNode> WebCloudProviderNodes { get; set; }
+
+    /// <summary>
+    /// جدول اطلاعات احراز هویت CloudProvider
+    /// </summary>
+    public DbSet<WebCloudProviderCredential> WebCloudProviderCredentials { get; set; }
+
+    /// <summary>
+    /// جدول مپینگ محصول به CloudProvider
+    /// </summary>
+    public DbSet<WebProductItemCloudProvider> WebProductItemCloudProviders { get; set; }
+
+    #endregion
+
+    #region سرویس
+
+    /// <summary>
+    /// جدول وضعیت سرویس
+    /// </summary>
+    public DbSet<WebServiceStatus> WebServiceStatuses { get; set; }
+
+    /// <summary>
+    /// جدول سرویس
+    /// </summary>
+    public DbSet<WebService> WebServices { get; set; }
+
+    /// <summary>
+    /// جدول اطلاعات دسترسی سرویس
+    /// </summary>
+    public DbSet<WebServiceCredential> WebServiceCredentials { get; set; }
+
+    /// <summary>
+    /// جدول لاگ سرویس
+    /// </summary>
+    public DbSet<WebServiceLog> WebServiceLogs { get; set; }
+
+    /// <summary>
+    /// جدول Job های Provisioning
+    /// </summary>
+    public DbSet<WebProvisioningJob> WebProvisioningJobs { get; set; }
+
+    #endregion
+
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder);
@@ -1065,6 +1123,253 @@ public class ApplicationDbContext : DbContext
                 CreatedDate = new DateTime(2025, 1, 1)
             }
         );
+
+        #endregion
+
+        #region تنظیمات CloudProvider
+
+        // تنظیمات WebCloudProviderType
+        modelBuilder.Entity<WebCloudProviderType>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Key).IsRequired().HasMaxLength(50);
+            entity.Property(e => e.Name).IsRequired().HasMaxLength(100);
+            entity.Property(e => e.NameEn).HasMaxLength(100);
+            entity.Property(e => e.IconClass).HasMaxLength(50);
+            entity.Property(e => e.ColorClass).HasMaxLength(50);
+
+            entity.HasIndex(e => e.Key).IsUnique();
+
+            entity.HasQueryFilter(e => !e.IsDeleted);
+        });
+
+        // تنظیمات WebCloudProvider
+        modelBuilder.Entity<WebCloudProvider>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Name).IsRequired().HasMaxLength(100);
+            entity.Property(e => e.DisplayName).IsRequired().HasMaxLength(200);
+            entity.Property(e => e.Host).HasMaxLength(200);
+            entity.Property(e => e.ApiBaseUrl).HasMaxLength(500);
+
+            entity.HasOne(e => e.Type)
+                .WithMany(t => t.CloudProviders)
+                .HasForeignKey(e => e.TypeId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasIndex(e => e.Name).IsUnique();
+            entity.HasIndex(e => e.TypeId);
+            entity.HasIndex(e => e.IsActive);
+
+            entity.HasQueryFilter(e => !e.IsDeleted);
+        });
+
+        // تنظیمات WebCloudProviderNode
+        modelBuilder.Entity<WebCloudProviderNode>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Name).IsRequired().HasMaxLength(100);
+            entity.Property(e => e.DisplayName).HasMaxLength(200);
+            entity.Property(e => e.ExternalNodeId).HasMaxLength(100);
+
+            entity.HasOne(e => e.CloudProvider)
+                .WithMany(p => p.Nodes)
+                .HasForeignKey(e => e.CloudProviderId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasIndex(e => e.CloudProviderId);
+            entity.HasIndex(e => e.IsActive);
+
+            entity.HasQueryFilter(e => !e.IsDeleted);
+        });
+
+        // تنظیمات WebCloudProviderCredential
+        modelBuilder.Entity<WebCloudProviderCredential>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.EncryptedUsername).HasMaxLength(500);
+            entity.Property(e => e.EncryptedPassword).HasMaxLength(500);
+            entity.Property(e => e.EncryptedApiToken).HasMaxLength(1000);
+            entity.Property(e => e.EncryptedApiKey).HasMaxLength(500);
+            entity.Property(e => e.EncryptedSecretKey).HasMaxLength(500);
+
+            entity.HasOne(e => e.CloudProvider)
+                .WithOne(p => p.Credential)
+                .HasForeignKey<WebCloudProviderCredential>(e => e.CloudProviderId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasIndex(e => e.CloudProviderId).IsUnique();
+
+            entity.HasQueryFilter(e => !e.IsDeleted);
+        });
+
+        // تنظیمات WebProductItemCloudProvider
+        modelBuilder.Entity<WebProductItemCloudProvider>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.PackageName).HasMaxLength(200);
+            entity.Property(e => e.PlanId).HasMaxLength(100);
+            entity.Property(e => e.TemplateId).HasMaxLength(100);
+            entity.Property(e => e.TemplateName).HasMaxLength(200);
+
+            entity.HasOne(e => e.ProductItem)
+                .WithMany()
+                .HasForeignKey(e => e.ProductItemId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(e => e.CloudProvider)
+                .WithMany(cp => cp.ProductMappings)
+                .HasForeignKey(e => e.CloudProviderId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(e => e.DefaultNode)
+                .WithMany()
+                .HasForeignKey(e => e.DefaultNodeId)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            entity.HasIndex(e => new { e.ProductItemId, e.CloudProviderId }).IsUnique();
+
+            entity.HasQueryFilter(e => !e.IsDeleted);
+        });
+
+        #endregion
+
+        #region تنظیمات سرویس
+
+        // تنظیمات WebServiceStatus
+        modelBuilder.Entity<WebServiceStatus>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Key).IsRequired().HasMaxLength(50);
+            entity.Property(e => e.Name).IsRequired().HasMaxLength(100);
+            entity.Property(e => e.NameEn).HasMaxLength(100);
+            entity.Property(e => e.ColorClass).HasMaxLength(50);
+            entity.Property(e => e.IconClass).HasMaxLength(50);
+
+            entity.HasIndex(e => e.Key).IsUnique();
+
+            entity.HasQueryFilter(e => !e.IsDeleted);
+        });
+
+        // تنظیمات WebService
+        modelBuilder.Entity<WebService>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.ServiceNumber).IsRequired().HasMaxLength(50);
+            entity.Property(e => e.Domain).HasMaxLength(200);
+            entity.Property(e => e.IpAddress).HasMaxLength(50);
+            entity.Property(e => e.ExternalServiceId).HasMaxLength(100);
+            entity.Property(e => e.ExternalUsername).HasMaxLength(100);
+            entity.Property(e => e.PaidAmount).HasColumnType("decimal(18,2)");
+            entity.Property(e => e.Currency).HasMaxLength(20);
+
+            entity.HasOne(e => e.User)
+                .WithMany()
+                .HasForeignKey(e => e.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(e => e.ProductItem)
+                .WithMany()
+                .HasForeignKey(e => e.ProductItemId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(e => e.OrderItem)
+                .WithMany()
+                .HasForeignKey(e => e.OrderItemId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(e => e.Status)
+                .WithMany(s => s.Services)
+                .HasForeignKey(e => e.StatusId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(e => e.CloudProvider)
+                .WithMany(cp => cp.Services)
+                .HasForeignKey(e => e.CloudProviderId)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            entity.HasOne(e => e.CloudProviderNode)
+                .WithMany(n => n.Services)
+                .HasForeignKey(e => e.CloudProviderNodeId)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            entity.HasIndex(e => e.ServiceNumber).IsUnique();
+            entity.HasIndex(e => e.UserId);
+            entity.HasIndex(e => e.ProductItemId);
+            entity.HasIndex(e => e.StatusId);
+            entity.HasIndex(e => e.CloudProviderId);
+            entity.HasIndex(e => e.ExpiryDate);
+
+            entity.HasQueryFilter(e => !e.IsDeleted);
+        });
+
+        // تنظیمات WebServiceCredential
+        modelBuilder.Entity<WebServiceCredential>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.CustomKey).HasMaxLength(100);
+            entity.Property(e => e.Label).HasMaxLength(200);
+            entity.Property(e => e.EncryptedValue).IsRequired();
+
+            entity.HasOne(e => e.Service)
+                .WithMany(s => s.Credentials)
+                .HasForeignKey(e => e.ServiceId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasIndex(e => e.ServiceId);
+
+            entity.HasQueryFilter(e => !e.IsDeleted);
+        });
+
+        // تنظیمات WebServiceLog
+        modelBuilder.Entity<WebServiceLog>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Message).IsRequired().HasMaxLength(1000);
+            entity.Property(e => e.MessageEn).HasMaxLength(1000);
+            entity.Property(e => e.IpAddress).HasMaxLength(50);
+
+            entity.HasOne(e => e.Service)
+                .WithMany(s => s.Logs)
+                .HasForeignKey(e => e.ServiceId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(e => e.User)
+                .WithMany()
+                .HasForeignKey(e => e.UserId)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            entity.HasIndex(e => e.ServiceId);
+            entity.HasIndex(e => e.Action);
+            entity.HasIndex(e => e.CreatedDate);
+
+            // لاگ‌ها حذف نمی‌شوند
+        });
+
+        // تنظیمات WebProvisioningJob
+        modelBuilder.Entity<WebProvisioningJob>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.HangfireJobId).HasMaxLength(100);
+            entity.Property(e => e.ErrorMessage).HasMaxLength(2000);
+
+            entity.HasOne(e => e.Service)
+                .WithMany(s => s.ProvisioningJobs)
+                .HasForeignKey(e => e.ServiceId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(e => e.CreatedByUser)
+                .WithMany()
+                .HasForeignKey(e => e.CreatedByUserId)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            entity.HasIndex(e => e.ServiceId);
+            entity.HasIndex(e => e.Status);
+            entity.HasIndex(e => e.JobType);
+            entity.HasIndex(e => e.ScheduledAt);
+
+            entity.HasQueryFilter(e => !e.IsDeleted);
+        });
 
         #endregion
     }
