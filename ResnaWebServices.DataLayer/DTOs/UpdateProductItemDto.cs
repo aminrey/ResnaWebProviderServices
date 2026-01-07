@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using ResnaWebServices.CommonLayer.Enums;
 
 namespace ResnaWebServices.DataLayer.DTOs;
 
@@ -43,11 +44,37 @@ public class UpdateProductItemDto
     public decimal? BasePrice { get; set; }
 
     /// <summary>
-    /// مدت زمان اشتراک (ماه)
+    /// مدت زمان اشتراک (ماه) - برای سازگاری با سیستم قبلی
     /// </summary>
     [Range(1, 120, ErrorMessage = "مدت زمان باید بین 1 تا 120 ماه باشد")]
     [Display(Name = "مدت زمان (ماه)")]
     public int DurationMonths { get; set; } = 1;
+
+    /// <summary>
+    /// مدت زمان سرویس به روز
+    /// </summary>
+    [Range(1, 3650, ErrorMessage = "مدت زمان باید بین 1 تا 3650 روز باشد")]
+    [Display(Name = "مدت زمان سرویس (روز)")]
+    public int ServiceDurationDays { get; set; } = 30;
+
+    /// <summary>
+    /// حالت فعال‌سازی سرویس (دستی/خودکار)
+    /// </summary>
+    [Display(Name = "حالت فعال‌سازی")]
+    public ServiceActivationMode ActivationMode { get; set; } = ServiceActivationMode.Manual;
+
+    /// <summary>
+    /// تأخیر فعال‌سازی خودکار (دقیقه) - 0 یعنی فوری
+    /// </summary>
+    [Range(0, 525600, ErrorMessage = "تأخیر باید بین 0 تا 525600 دقیقه (یک سال) باشد")]
+    [Display(Name = "تأخیر فعال‌سازی (دقیقه)")]
+    public int AutoActivationDelayMinutes { get; set; } = 0;
+
+    /// <summary>
+    /// مراحل تأیید مورد نیاز برای حالت دستی (Flags)
+    /// </summary>
+    [Display(Name = "مراحل تأیید مورد نیاز")]
+    public OrderApprovalSteps RequiredApprovalSteps { get; set; } = OrderApprovalSteps.None;
 
     /// <summary>
     /// قیمت نهایی (بعد از تخفیف - محاسبه خودکار)

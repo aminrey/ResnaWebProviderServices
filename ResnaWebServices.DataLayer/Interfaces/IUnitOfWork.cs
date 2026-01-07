@@ -137,6 +137,11 @@ public interface IUnitOfWork : IDisposable
     /// </summary>
     IWebPaymentRepository Payments { get; }
 
+    /// <summary>
+    /// ریپازیتوری تأییدات سفارش
+    /// </summary>
+    IWebOrderApprovalRepository OrderApprovals { get; }
+
     #endregion
 
     #region CloudProvider

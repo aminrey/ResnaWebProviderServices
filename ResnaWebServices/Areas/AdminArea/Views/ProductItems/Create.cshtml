@@ -149,7 +149,7 @@
 
                             <!-- قیمت پایه و موجودی -->
                             <div class="row">
-                                <div class="col-md-3">
+                                <div class="col-md-4">
                                     <div class="mb-4">
                                         <label class="form-label" asp-for="BasePrice">
                                             قیمت پایه <span class="text-danger">*</span>
@@ -161,31 +161,194 @@
                                         <span asp-validation-for="BasePrice" class="text-danger"></span>
                                     </div>
                                 </div>
-                                <div class="col-md-3">
-                                    <div class="mb-4">
-                                        <label class="form-label" asp-for="DurationMonths">
-                                            مدت زمان (ماه) <span class="text-danger">*</span>
-                                        </label>
-                                        <select class="form-select" asp-for="DurationMonths">
-                                            <option value="1">1 ماهه</option>
-                                            <option value="3">3 ماهه</option>
-                                            <option value="6">6 ماهه</option>
-                                            <option value="12">12 ماهه (سالانه)</option>
-                                            <option value="24">24 ماهه</option>
-                                        </select>
-                                        <span asp-validation-for="DurationMonths" class="text-danger"></span>
-                                    </div>
-                                </div>
-                                <div class="col-md-3">
+                                <div class="col-md-4">
                                     <div class="mb-4">
                                         <label class="form-label" asp-for="Currency">واحد پولی</label>
                                         <input type="text" class="form-control" asp-for="Currency" placeholder="تومان" value="تومان" />
                                     </div>
                                 </div>
-                                <div class="col-md-3">
+                                <div class="col-md-4">
                                     <div class="mb-4">
                                         <label class="form-label" asp-for="Stock">موجودی</label>
                                         <input type="number" class="form-control" asp-for="Stock" value="0" min="0" />
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- مدت زمان سرویس -->
+                            <div class="block block-rounded block-bordered mb-4">
+                                <div class="block-header block-header-default bg-body-light">
+                                    <h3 class="block-title">
+                                        <i class="fa fa-clock me-1 text-info"></i> مدت زمان سرویس
+                                    </h3>
+                                </div>
+                                <div class="block-content">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label class="form-label">انتخاب سریع</label>
+                                                <div class="btn-group w-100" role="group">
+                                                    <button type="button" class="btn btn-outline-primary duration-btn" data-days="30">1 ماه</button>
+                                                    <button type="button" class="btn btn-outline-primary duration-btn" data-days="90">3 ماه</button>
+                                                    <button type="button" class="btn btn-outline-primary duration-btn" data-days="180">6 ماه</button>
+                                                    <button type="button" class="btn btn-outline-primary duration-btn" data-days="365">1 سال</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label class="form-label" asp-for="ServiceDurationDays">
+                                                    مدت زمان (روز) <span class="text-danger">*</span>
+                                                </label>
+                                                <input type="number" class="form-control" asp-for="ServiceDurationDays" id="serviceDurationDays" min="1" max="3650" />
+                                                <small class="form-text text-muted" id="durationDisplay">30 روز = 1 ماه</small>
+                                                <span asp-validation-for="ServiceDurationDays" class="text-danger"></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <!-- فیلد مخفی برای سازگاری -->
+                                    <input type="hidden" asp-for="DurationMonths" id="durationMonths" value="1" />
+                                </div>
+                            </div>
+
+                            <!-- تنظیمات فعال‌سازی -->
+                            <div class="block block-rounded block-bordered mb-4">
+                                <div class="block-header block-header-default bg-body-light">
+                                    <h3 class="block-title">
+                                        <i class="fa fa-play-circle me-1 text-success"></i> تنظیمات فعال‌سازی سرویس
+                                    </h3>
+                                </div>
+                                <div class="block-content">
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="mb-3">
+                                                <label class="form-label">حالت فعال‌سازی <span class="text-danger">*</span></label>
+                                                <div class="space-y-2">
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="radio" asp-for="ActivationMode" value="1" id="activationManual" checked />
+                                                        <label class="form-check-label" for="activationManual">
+                                                            <strong>دستی</strong> - نیاز به تأیید ادمین
+                                                        </label>
+                                                    </div>
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="radio" asp-for="ActivationMode" value="2" id="activationAuto" />
+                                                        <label class="form-check-label" for="activationAuto">
+                                                            <strong>خودکار</strong> - بعد از پرداخت فعال می‌شود
+                                                        </label>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6" id="autoDelaySection" style="display: none;">
+                                            <div class="mb-3">
+                                                <label class="form-label">تأخیر فعال‌سازی خودکار</label>
+                                                <div class="row g-2">
+                                                    <div class="col-4">
+                                                        <div class="input-group input-group-sm">
+                                                            <input type="number" class="form-control" id="delayDays" min="0" max="365" value="0" />
+                                                            <span class="input-group-text">روز</span>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-4">
+                                                        <div class="input-group input-group-sm">
+                                                            <input type="number" class="form-control" id="delayHours" min="0" max="23" value="0" />
+                                                            <span class="input-group-text">ساعت</span>
+                                                        </div>
+                                                    </div>
+                                                    <div class="col-4">
+                                                        <div class="input-group input-group-sm">
+                                                            <input type="number" class="form-control" id="delayMinutes" min="0" max="59" value="0" />
+                                                            <span class="input-group-text">دقیقه</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                                <small class="form-text text-muted">0 = فوری (بلافاصله بعد از پرداخت)</small>
+                                                <input type="hidden" asp-for="AutoActivationDelayMinutes" id="totalDelayMinutes" value="0" />
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="alert alert-info mb-0" id="activationInfo">
+                                        <i class="fa fa-info-circle me-1"></i>
+                                        <span id="activationInfoText">در حالت دستی، بعد از پرداخت ادمین باید سفارش را تأیید و فعال کند.</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- مراحل تأیید سفارش (فقط در حالت دستی) -->
+                            <div class="block block-rounded block-bordered mb-4" id="approvalStepsSection">
+                                <div class="block-header block-header-default bg-body-light">
+                                    <h3 class="block-title">
+                                        <i class="fa fa-tasks me-1 text-warning"></i> مراحل تأیید سفارش
+                                        <small class="text-muted">(فقط در حالت دستی)</small>
+                                    </h3>
+                                </div>
+                                <div class="block-content">
+                                    <p class="text-muted small mb-3">
+                                        مراحلی که باید قبل از فعال‌سازی سرویس تأیید شوند را انتخاب کنید.
+                                        ترتیب تأیید: حسابداری ← بررسی مدارک ← مدیر فنی ← تحویل ← ناظر
+                                    </p>
+                                    
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-check mb-2">
+                                                <input class="form-check-input approval-step-check" type="checkbox" 
+                                                       id="stepAccounting" value="1" data-step="Accounting" />
+                                                <label class="form-check-label" for="stepAccounting">
+                                                    <i class="fa fa-calculator text-primary me-1"></i>
+                                                    <strong>حسابداری</strong>
+                                                    <small class="text-muted d-block">بررسی پرداخت و فاکتور</small>
+                                                </label>
+                                            </div>
+                                            
+                                            <div class="form-check mb-2">
+                                                <input class="form-check-input approval-step-check" type="checkbox" 
+                                                       id="stepDocumentReview" value="2" data-step="DocumentReview" />
+                                                <label class="form-check-label" for="stepDocumentReview">
+                                                    <i class="fa fa-file-alt text-info me-1"></i>
+                                                    <strong>بررسی مدارک</strong>
+                                                    <small class="text-muted d-block">احراز هویت، مدارک حقوقی</small>
+                                                </label>
+                                            </div>
+                                            
+                                            <div class="form-check mb-2">
+                                                <input class="form-check-input approval-step-check" type="checkbox" 
+                                                       id="stepTechnicalManager" value="4" data-step="TechnicalManager" />
+                                                <label class="form-check-label" for="stepTechnicalManager">
+                                                    <i class="fa fa-cogs text-success me-1"></i>
+                                                    <strong>مدیر فنی</strong>
+                                                    <small class="text-muted d-block">بررسی فنی و تخصیص منابع</small>
+                                                </label>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-check mb-2">
+                                                <input class="form-check-input approval-step-check" type="checkbox" 
+                                                       id="stepDelivery" value="8" data-step="Delivery" />
+                                                <label class="form-check-label" for="stepDelivery">
+                                                    <i class="fa fa-truck text-warning me-1"></i>
+                                                    <strong>تحویل به مشتری</strong>
+                                                    <small class="text-muted d-block">آماده‌سازی و ارسال اطلاعات</small>
+                                                </label>
+                                            </div>
+                                            
+                                            <div class="form-check mb-2">
+                                                <input class="form-check-input approval-step-check" type="checkbox" 
+                                                       id="stepSupervisor" value="16" data-step="Supervisor" />
+                                                <label class="form-check-label" for="stepSupervisor">
+                                                    <i class="fa fa-user-shield text-danger me-1"></i>
+                                                    <strong>ناظر</strong>
+                                                    <small class="text-muted d-block">تأیید نهایی</small>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- فیلد مخفی برای ذخیره مقدار Flags -->
+                                    <input type="hidden" asp-for="RequiredApprovalSteps" id="requiredApprovalSteps" value="0" />
+                                    
+                                    <div class="alert alert-secondary mt-3 mb-0" id="selectedStepsInfo">
+                                        <i class="fa fa-info-circle me-1"></i>
+                                        <span id="selectedStepsText">هیچ مرحله‌ای انتخاب نشده - سفارش بدون نیاز به تأیید فعال می‌شود.</span>
                                     </div>
                                 </div>
                             </div>
@@ -384,6 +547,165 @@
             if (slugInput) {
                 slugInput.value = slug;
             }
+        });
+
+        // مدیریت دکمه‌های انتخاب سریع مدت زمان
+        document.querySelectorAll('.duration-btn').forEach(function(btn) {
+            btn.addEventListener('click', function() {
+                var days = parseInt(this.getAttribute('data-days'));
+                document.getElementById('serviceDurationDays').value = days;
+                updateDurationDisplay(days);
+                updateDurationMonths(days);
+                
+                // فعال کردن دکمه انتخاب شده
+                document.querySelectorAll('.duration-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        // به‌روزرسانی نمایش مدت زمان
+        function updateDurationDisplay(days) {
+            var display = document.getElementById('durationDisplay');
+            if (days >= 365 && days % 365 === 0) {
+                display.textContent = days + ' روز = ' + (days / 365) + ' سال';
+            } else if (days >= 30 && days % 30 === 0) {
+                display.textContent = days + ' روز = ' + (days / 30) + ' ماه';
+            } else {
+                display.textContent = days + ' روز';
+            }
+        }
+
+        // به‌روزرسانی فیلد ماه برای سازگاری
+        function updateDurationMonths(days) {
+            var months = Math.ceil(days / 30);
+            document.getElementById('durationMonths').value = months;
+        }
+
+        // رویداد تغییر مدت زمان
+        document.getElementById('serviceDurationDays')?.addEventListener('input', function() {
+            var days = parseInt(this.value) || 30;
+            updateDurationDisplay(days);
+            updateDurationMonths(days);
+            
+            // غیرفعال کردن دکمه‌های انتخاب سریع
+            document.querySelectorAll('.duration-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.duration-btn').forEach(function(btn) {
+                if (parseInt(btn.getAttribute('data-days')) === days) {
+                    btn.classList.add('active');
+                }
+            });
+        });
+
+        // مدیریت حالت فعال‌سازی
+        document.querySelectorAll('input[name="ActivationMode"]').forEach(function(radio) {
+            radio.addEventListener('change', function() {
+                var autoSection = document.getElementById('autoDelaySection');
+                var infoText = document.getElementById('activationInfoText');
+                
+                if (this.value === '2') { // Auto
+                    autoSection.style.display = 'block';
+                    infoText.textContent = 'در حالت خودکار، سرویس بعد از پرداخت (با تأخیر مشخص شده) خودکار فعال می‌شود.';
+                } else { // Manual
+                    autoSection.style.display = 'none';
+                    infoText.textContent = 'در حالت دستی، بعد از پرداخت ادمین باید سفارش را تأیید و فعال کند.';
+                }
+            });
+        });
+
+        // محاسبه تأخیر کل به دقیقه
+        function calculateTotalDelayMinutes() {
+            var days = parseInt(document.getElementById('delayDays')?.value || 0);
+            var hours = parseInt(document.getElementById('delayHours')?.value || 0);
+            var minutes = parseInt(document.getElementById('delayMinutes')?.value || 0);
+            var total = (days * 1440) + (hours * 60) + minutes;
+            document.getElementById('totalDelayMinutes').value = total;
+        }
+
+        // رویداد تغییر فیلدهای تأخیر
+        ['delayDays', 'delayHours', 'delayMinutes'].forEach(function(id) {
+            document.getElementById(id)?.addEventListener('input', calculateTotalDelayMinutes);
+        });
+
+        // مقداردهی اولیه
+        document.addEventListener('DOMContentLoaded', function() {
+            var daysInput = document.getElementById('serviceDurationDays');
+            if (daysInput) {
+                var days = parseInt(daysInput.value) || 30;
+                updateDurationDisplay(days);
+                
+                // انتخاب دکمه متناظر
+                document.querySelectorAll('.duration-btn').forEach(function(btn) {
+                    if (parseInt(btn.getAttribute('data-days')) === days) {
+                        btn.classList.add('active');
+                    }
+                });
+            }
+            
+            // بررسی حالت فعال‌سازی
+            var autoRadio = document.getElementById('activationAuto');
+            if (autoRadio && autoRadio.checked) {
+                document.getElementById('autoDelaySection').style.display = 'block';
+            }
+            
+            // نمایش/مخفی کردن بخش مراحل تأیید بر اساس حالت فعال‌سازی
+            updateApprovalStepsVisibility();
+        });
+
+        // مدیریت مراحل تأیید سفارش
+        document.querySelectorAll('.approval-step-check').forEach(function(checkbox) {
+            checkbox.addEventListener('change', updateApprovalStepsValue);
+        });
+
+        function updateApprovalStepsValue() {
+            var totalValue = 0;
+            var selectedSteps = [];
+            var stepNames = {
+                '1': 'حسابداری',
+                '2': 'بررسی مدارک',
+                '4': 'مدیر فنی',
+                '8': 'تحویل',
+                '16': 'ناظر'
+            };
+
+            document.querySelectorAll('.approval-step-check:checked').forEach(function(checkbox) {
+                totalValue += parseInt(checkbox.value);
+                selectedSteps.push(stepNames[checkbox.value]);
+            });
+
+            document.getElementById('requiredApprovalSteps').value = totalValue;
+
+            var infoText = document.getElementById('selectedStepsText');
+            if (selectedSteps.length === 0) {
+                infoText.textContent = 'هیچ مرحله‌ای انتخاب نشده - سفارش بدون نیاز به تأیید فعال می‌شود.';
+                document.getElementById('selectedStepsInfo').className = 'alert alert-secondary mt-3 mb-0';
+            } else {
+                infoText.textContent = 'مراحل انتخاب شده: ' + selectedSteps.join(' ← ');
+                document.getElementById('selectedStepsInfo').className = 'alert alert-success mt-3 mb-0';
+            }
+        }
+
+        // نمایش/مخفی کردن بخش مراحل تأیید
+        function updateApprovalStepsVisibility() {
+            var isManual = document.getElementById('activationManual')?.checked;
+            var approvalSection = document.getElementById('approvalStepsSection');
+            
+            if (approvalSection) {
+                if (isManual) {
+                    approvalSection.style.display = 'block';
+                } else {
+                    approvalSection.style.display = 'none';
+                    // در حالت خودکار، مراحل تأیید صفر شود
+                    document.querySelectorAll('.approval-step-check').forEach(function(cb) {
+                        cb.checked = false;
+                    });
+                    document.getElementById('requiredApprovalSteps').value = '0';
+                }
+            }
+        }
+
+        // رویداد تغییر حالت فعال‌سازی
+        document.querySelectorAll('input[name="ActivationMode"]').forEach(function(radio) {
+            radio.addEventListener('change', updateApprovalStepsVisibility);
         });
     </script>
 }

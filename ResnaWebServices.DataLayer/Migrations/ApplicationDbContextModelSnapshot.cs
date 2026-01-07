@@ -1162,6 +1162,9 @@ namespace ResnaWebServices.RepositoryLayer.Migrations
                     b.Property<DateTime?>("ExpiryDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<bool>("IsAutoConfirmed")
+                        .HasColumnType("bit");
+
                     b.Property<bool>("IsDeleted")
                         .HasColumnType("bit");
 
@@ -1177,6 +1180,9 @@ namespace ResnaWebServices.RepositoryLayer.Migrations
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<DateTime?>("PaidDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("ScheduledActivationDate")
                         .HasColumnType("datetime2");
 
                     b.Property<int>("StatusId")
@@ -1210,6 +1216,72 @@ namespace ResnaWebServices.RepositoryLayer.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("WebOrders");
+                });
+
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebOrderApproval", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("ActionByUserId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ActionDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Comments")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DeletedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DueDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("DueDateHours")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("OrderId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("ReminderSent")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Step")
+                        .HasColumnType("int");
+
+                    b.Property<int>("StepOrder")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ActionByUserId");
+
+                    b.HasIndex("OrderId");
+
+                    b.HasIndex("Status");
+
+                    b.HasIndex("Step");
+
+                    b.HasIndex("OrderId", "Step")
+                        .IsUnique();
+
+                    b.ToTable("WebOrderApprovals");
                 });
 
             modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebOrderItem", b =>
@@ -2257,6 +2329,12 @@ namespace ResnaWebServices.RepositoryLayer.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int>("ActivationMode")
+                        .HasColumnType("int");
+
+                    b.Property<int>("AutoActivationDelayMinutes")
+                        .HasColumnType("int");
+
                     b.Property<decimal?>("BasePrice")
                         .HasColumnType("decimal(18,2)");
 
@@ -2301,9 +2379,15 @@ namespace ResnaWebServices.RepositoryLayer.Migrations
                     b.Property<decimal?>("Price")
                         .HasColumnType("decimal(18,2)");
 
+                    b.Property<int>("RequiredApprovalSteps")
+                        .HasColumnType("int");
+
                     b.Property<string>("SKU")
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
+
+                    b.Property<int>("ServiceDurationDays")
+                        .HasColumnType("int");
 
                     b.Property<string>("Slug")
                         .IsRequired()
@@ -2588,6 +2672,9 @@ namespace ResnaWebServices.RepositoryLayer.Migrations
                     b.Property<string>("Domain")
                         .HasMaxLength(200)
                         .HasColumnType("nvarchar(200)");
+
+                    b.Property<int>("DurationDays")
+                        .HasColumnType("int");
 
                     b.Property<int>("DurationMonths")
                         .HasColumnType("int");
@@ -3052,6 +3139,24 @@ namespace ResnaWebServices.RepositoryLayer.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebOrderApproval", b =>
+                {
+                    b.HasOne("ResnaWebServices.DataLayer.Entities.User", "ActionByUser")
+                        .WithMany()
+                        .HasForeignKey("ActionByUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("ResnaWebServices.DataLayer.Entities.WebOrder", "Order")
+                        .WithMany("Approvals")
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ActionByUser");
+
+                    b.Navigation("Order");
+                });
+
             modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebOrderItem", b =>
                 {
                     b.HasOne("ResnaWebServices.DataLayer.Entities.WebOrder", "Order")
@@ -3420,6 +3525,8 @@ namespace ResnaWebServices.RepositoryLayer.Migrations
 
             modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebOrder", b =>
                 {
+                    b.Navigation("Approvals");
+
                     b.Navigation("Items");
 
                     b.Navigation("Payments");

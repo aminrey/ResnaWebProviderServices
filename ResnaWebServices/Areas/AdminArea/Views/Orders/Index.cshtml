@@ -5,6 +5,52 @@
     var currentStatus = ViewBag.CurrentStatus as string;
 }
 
+<style>
+    /* استایل‌های مراحل تأیید */
+    .approval-steps {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 0.75rem;
+    }
+    .approval-step {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 22px;
+        height: 22px;
+        border-radius: 50%;
+        position: relative;
+    }
+    .approval-step i {
+        font-size: 0.7rem;
+    }
+    .approval-step.approval-done {
+        background-color: rgba(37, 161, 142, 0.15);
+    }
+    .approval-step.approval-current {
+        background-color: rgba(70, 130, 180, 0.15);
+    }
+    .approval-step.approval-rejected {
+        background-color: rgba(220, 53, 69, 0.15);
+    }
+    .approval-step.approval-pending {
+        background-color: rgba(108, 117, 125, 0.1);
+    }
+    .approval-connector {
+        width: 8px;
+        height: 2px;
+        background-color: #dee2e6;
+    }
+    .approval-connector.done {
+        background-color: #25a18e;
+    }
+    .approval-auto-badge {
+        font-size: 0.65rem;
+        padding: 2px 6px;
+    }
+</style>
+
 <!-- Hero -->
 <div class="bg-body-light">
     <div class="content content-full">
@@ -76,8 +122,9 @@
                                 <th class="text-center">تعداد</th>
                                 <th class="text-center">مبلغ</th>
                                 <th class="text-center">وضعیت</th>
+                                <th class="text-center">مراحل تأیید</th>
                                 <th class="text-center">تاریخ</th>
-                                <th class="text-center" style="width: 120px;">عملیات</th>
+                                <th class="text-center" style="width: 100px;">عملیات</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -99,9 +146,49 @@
                                     <td class="text-center">
                                         <span class="badge bg-@order.StatusColorClass">@order.StatusDisplayName</span>
                                     </td>
+                                    <td class="text-center">
+                                        @if (order.IsAutoConfirmed)
+                                        {
+                                            <span class="badge bg-success approval-auto-badge" title="فعال‌سازی خودکار">
+                                                <i class="fa fa-bolt me-1"></i>خودکار
+                                            </span>
+                                        }
+                                        else if (order.HasApprovalSteps)
+                                        {
+                                            <div class="approval-steps justify-content-center" title="مراحل تأیید">
+                                                @for (int i = 0; i < order.ApprovalSteps.Count; i++)
+                                                {
+                                                    var step = order.ApprovalSteps[i];
+                                                    <div class="approval-step @step.CssClass" title="@step.StepName">
+                                                        <i class="fa @step.IconClass"></i>
+                                                    </div>
+                                                    @if (i < order.ApprovalSteps.Count - 1)
+                                                    {
+                                                        var isConnectorDone = step.Status == ResnaWebServices.CommonLayer.Enums.ApprovalStatus.Approved || 
+                                                                              step.Status == ResnaWebServices.CommonLayer.Enums.ApprovalStatus.Skip;
+                                                        <div class="approval-connector @(isConnectorDone ? "done" : "")"></div>
+                                                    }
+                                                }
+                                            </div>
+                                        }
+                                        else if (order.StatusKey == "Pending")
+                                        {
+                                            <span class="text-muted small">منتظر پرداخت</span>
+                                        }
+                                        else if (order.StatusKey == "Active" || order.StatusKey == "Confirmed")
+                                        {
+                                            <span class="badge bg-light text-success">
+                                                <i class="fa fa-check me-1"></i>تکمیل
+                                            </span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">-</span>
+                                        }
+                                    </td>
                                     <td class="text-center text-muted">@order.CreatedDatePersian</td>
                                     <td class="text-center">
-                                        <a asp-action="Details" asp-route-id="@order.Id" class="btn btn-sm btn-alt-primary">
+                                        <a asp-action="Details" asp-route-id="@order.Id" class="btn btn-sm btn-alt-primary" title="مشاهده جزئیات">
                                             <i class="fa fa-eye"></i>
                                         </a>
                                     </td>

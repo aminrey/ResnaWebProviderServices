@@ -1,0 +1,176 @@
+﻿@model List<ResnaWebServices.DataLayer.ViewModels.OrderApprovalDetailInfo>
+
+@if (Model != null && Model.Any())
+{
+    <div class="block block-rounded">
+        <div class="block-header block-header-default">
+            <h3 class="block-title">
+                <i class="fa fa-tasks me-1"></i> مراحل تأیید سفارش
+            </h3>
+        </div>
+        <div class="block-content">
+            <div class="approval-timeline">
+                @foreach (var approval in Model)
+                {
+                    <div class="timeline-item @(approval.Status == ResnaWebServices.CommonLayer.Enums.ApprovalStatus.Approved ? "completed" : approval.Status == ResnaWebServices.CommonLayer.Enums.ApprovalStatus.Rejected ? "rejected" : "pending")">
+                        <div class="timeline-marker">
+                            <i class="fa @approval.StatusIcon"></i>
+                        </div>
+                        <div class="timeline-content">
+                            <div class="timeline-header">
+                                <h5 class="mb-1">
+                                    <i class="fa @approval.StepIcon text-@approval.StatusColor me-1"></i>
+                                    @approval.StepName
+                                </h5>
+                                <span class="badge bg-@approval.StatusColor">@approval.StatusName</span>
+                            </div>
+                            
+                            @if (approval.ActionDate.HasValue)
+                            {
+                                <div class="timeline-body mt-2">
+                                    <div class="row g-2">
+                                        <div class="col-md-6">
+                                            <small class="text-muted">
+                                                <i class="fa fa-user me-1"></i>
+                                                @if (!string.IsNullOrEmpty(approval.ActionByUserName))
+                                                {
+                                                    <strong>@approval.ActionByUserName</strong>
+                                                }
+                                                else
+                                                {
+                                                    <span>خودکار</span>
+                                                }
+                                            </small>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <small class="text-muted">
+                                                <i class="fa fa-clock me-1"></i>
+                                                @approval.ActionDatePersian
+                                            </small>
+                                        </div>
+                                    </div>
+                                    
+                                    @if (!string.IsNullOrEmpty(approval.Comments))
+                                    {
+                                        <div class="mt-2 p-2 bg-light rounded">
+                                            <small><i class="fa fa-comment me-1"></i> @approval.Comments</small>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                            else if (approval.DueDate.HasValue)
+                            {
+                                <div class="timeline-body mt-2">
+                                    <small class="text-warning">
+                                        <i class="fa fa-hourglass-half me-1"></i>
+                                        سررسید: @approval.DueDatePersian
+                                    </small>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+
+    <style>
+        .approval-timeline {
+            position: relative;
+            padding: 20px 0;
+        }
+
+        .approval-timeline::before {
+            content: '';
+            position: absolute;
+            right: 19px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: #dee2e6;
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-right: 50px;
+            margin-bottom: 30px;
+        }
+
+        .timeline-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .timeline-marker {
+            position: absolute;
+            right: 0;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            z-index: 1;
+        }
+
+        .timeline-item.completed .timeline-marker {
+            background-color: rgba(37, 161, 142, 0.15);
+            border: 2px solid #25a18e;
+            color: #25a18e;
+        }
+
+        .timeline-item.rejected .timeline-marker {
+            background-color: rgba(220, 53, 69, 0.15);
+            border: 2px solid #dc3545;
+            color: #dc3545;
+        }
+
+        .timeline-item.pending .timeline-marker {
+            background-color: rgba(108, 117, 125, 0.15);
+            border: 2px solid #6c757d;
+            color: #6c757d;
+        }
+
+        .timeline-content {
+            background: #fff;
+            border: 1px solid #e3e6ea;
+            border-radius: 8px;
+            padding: 15px;
+            position: relative;
+        }
+
+        .timeline-content::before {
+            content: '';
+            position: absolute;
+            right: -8px;
+            top: 15px;
+            width: 0;
+            height: 0;
+            border-top: 8px solid transparent;
+            border-bottom: 8px solid transparent;
+            border-left: 8px solid #e3e6ea;
+        }
+
+        .timeline-content::after {
+            content: '';
+            position: absolute;
+            right: -7px;
+            top: 16px;
+            width: 0;
+            height: 0;
+            border-top: 7px solid transparent;
+            border-bottom: 7px solid transparent;
+            border-left: 7px solid #fff;
+        }
+
+        .timeline-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .timeline-header h5 {
+            margin-bottom: 0;
+        }
+    </style>
+}

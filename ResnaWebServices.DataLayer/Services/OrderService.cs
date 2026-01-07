@@ -1,4 +1,6 @@
-﻿using ResnaWebServices.DataLayer.Entities;
+﻿using ResnaWebServices.CommonLayer.Enums;
+using ResnaWebServices.CommonLayer.PublicClasses;
+using ResnaWebServices.DataLayer.Entities;
 using ResnaWebServices.DataLayer.Interfaces;
 using ResnaWebServices.DataLayer.ViewModels;
 
@@ -159,7 +161,7 @@ public class OrderService : IOrderService
         if (order == null)
             return null;
 
-        return MapToViewModel(order);
+        return await MapToViewModelAsync(order);
     }
 
     /// <summary>
@@ -190,7 +192,15 @@ public class OrderService : IOrderService
     public async Task<List<OrderListViewModel>> GetAllOrdersAsync()
     {
         var orders = await _unitOfWork.Orders.GetAllWithDetailsAsync();
-        return orders.Select(MapToListViewModel).ToList();
+        var result = new List<OrderListViewModel>();
+        
+        foreach (var order in orders)
+        {
+            var viewModel = await MapToListViewModelWithApprovalsAsync(order);
+            result.Add(viewModel);
+        }
+        
+        return result;
     }
 
     /// <summary>
@@ -203,7 +213,15 @@ public class OrderService : IOrderService
             return new List<OrderListViewModel>();
 
         var orders = await _unitOfWork.Orders.GetByStatusAsync(status.Id);
-        return orders.Select(MapToListViewModel).ToList();
+        var result = new List<OrderListViewModel>();
+        
+        foreach (var order in orders)
+        {
+            var viewModel = await MapToListViewModelWithApprovalsAsync(order);
+            result.Add(viewModel);
+        }
+        
+        return result;
     }
 
     /// <summary>
@@ -384,6 +402,214 @@ public class OrderService : IOrderService
         order.PaidDate = DateTime.Now;
         order.ModifiedDate = DateTime.Now;
 
+        // بررسی فعال‌سازی خودکار یا ایجاد مراحل تأیید
+        await CheckAndScheduleAutoActivationAsync(order);
+
+        _unitOfWork.Orders.Update(order);
+        await _unitOfWork.SaveChangesAsync();
+
+        // اگر فعال‌سازی فوری خودکار باشد
+        if (order.IsAutoConfirmed && order.ScheduledActivationDate.HasValue && 
+            order.ScheduledActivationDate.Value <= DateTime.Now)
+        {
+            return await ProcessAutoActivationAsync(orderId);
+        }
+
+        // اگر حالت دستی باشد و مراحل تأیید لازم باشد
+        if (!order.IsAutoConfirmed)
+        {
+            await CreateApprovalStepsForOrderAsync(order);
+        }
+
+        return await GetOrderAsync(orderId) ?? throw new InvalidOperationException("خطا");
+    }
+
+    /// <summary>
+    /// ایجاد مراحل تأیید برای سفارش در حالت دستی
+    /// </summary>
+    private async Task CreateApprovalStepsForOrderAsync(WebOrder order)
+    {
+        // جمع‌آوری مراحل تأیید از همه آیتم‌ها
+        var requiredSteps = CommonLayer.Enums.OrderApprovalSteps.None;
+
+        foreach (var item in order.Items)
+        {
+            if (item.ProductItem == null)
+            {
+                item.ProductItem = await _unitOfWork.ProductItems.GetByIdAsync(item.ProductItemId);
+            }
+
+            if (item.ProductItem != null && 
+                item.ProductItem.ActivationMode == CommonLayer.Enums.ServiceActivationMode.Manual)
+            {
+                requiredSteps |= item.ProductItem.RequiredApprovalSteps;
+            }
+        }
+
+        // ایجاد رکوردهای تأیید
+        if (requiredSteps != CommonLayer.Enums.OrderApprovalSteps.None)
+        {
+            // ترتیب مراحل
+            var stepOrderMapping = new Dictionary<CommonLayer.Enums.OrderApprovalSteps, int>
+            {
+                { CommonLayer.Enums.OrderApprovalSteps.Accounting, 1 },
+                { CommonLayer.Enums.OrderApprovalSteps.DocumentReview, 2 },
+                { CommonLayer.Enums.OrderApprovalSteps.TechnicalManager, 3 },
+                { CommonLayer.Enums.OrderApprovalSteps.Delivery, 4 },
+                { CommonLayer.Enums.OrderApprovalSteps.Supervisor, 5 }
+            };
+
+            foreach (CommonLayer.Enums.OrderApprovalSteps step in Enum.GetValues<CommonLayer.Enums.OrderApprovalSteps>())
+            {
+                if (step == CommonLayer.Enums.OrderApprovalSteps.None)
+                    continue;
+
+                if (requiredSteps.HasFlag(step))
+                {
+                    var approval = new WebOrderApproval
+                    {
+                        OrderId = order.Id,
+                        Step = step,
+                        Status = CommonLayer.Enums.ApprovalStatus.Pending,
+                        StepOrder = stepOrderMapping.GetValueOrDefault(step, 99),
+                        DueDateHours = GetDefaultDueDateHours(step),
+                        CreatedDate = DateTime.Now
+                    };
+
+                    // محاسبه تاریخ سررسید
+                    if (approval.DueDateHours.HasValue)
+                    {
+                        approval.DueDate = DateTime.Now.AddHours(approval.DueDateHours.Value);
+                    }
+
+                    await _unitOfWork.OrderApprovals.AddAsync(approval);
+                }
+            }
+
+            await _unitOfWork.SaveChangesAsync();
+        }
+    }
+
+    /// <summary>
+    /// دریافت مهلت پیش‌فرض برای هر مرحله
+    /// </summary>
+    private static int GetDefaultDueDateHours(CommonLayer.Enums.OrderApprovalSteps step)
+    {
+        return step switch
+        {
+            CommonLayer.Enums.OrderApprovalSteps.Accounting => 24,
+            CommonLayer.Enums.OrderApprovalSteps.DocumentReview => 48,
+            CommonLayer.Enums.OrderApprovalSteps.TechnicalManager => 48,
+            CommonLayer.Enums.OrderApprovalSteps.Delivery => 24,
+            CommonLayer.Enums.OrderApprovalSteps.Supervisor => 72,
+            _ => 48
+        };
+    }
+
+    /// <summary>
+    /// بررسی و زمان‌بندی فعال‌سازی خودکار
+    /// </summary>
+    private async Task CheckAndScheduleAutoActivationAsync(WebOrder order)
+    {
+        // بررسی آیتم‌های سفارش برای حالت فعال‌سازی
+        foreach (var item in order.Items)
+        {
+            if (item.ProductItem == null)
+            {
+                item.ProductItem = await _unitOfWork.ProductItems.GetByIdAsync(item.ProductItemId);
+            }
+        }
+
+        // اگر همه محصولات حالت خودکار داشته باشند
+        var allAutoActivation = order.Items.All(i => 
+            i.ProductItem?.ActivationMode == CommonLayer.Enums.ServiceActivationMode.Auto);
+
+        if (allAutoActivation && order.Items.Any())
+        {
+            // یافتن بیشترین تأخیر
+            var maxDelayMinutes = order.Items.Max(i => i.ProductItem?.AutoActivationDelayMinutes ?? 0);
+            
+            order.IsAutoConfirmed = true;
+            order.ScheduledActivationDate = DateTime.Now.AddMinutes(maxDelayMinutes);
+        }
+    }
+
+    /// <summary>
+    /// پردازش فعال‌سازی خودکار
+    /// </summary>
+    private async Task<OrderViewModel> ProcessAutoActivationAsync(int orderId)
+    {
+        var order = await _unitOfWork.Orders.GetWithDetailsAsync(orderId);
+        if (order == null)
+            throw new InvalidOperationException("سفارش یافت نشد");
+
+        // دریافت وضعیت‌ها
+        var confirmedStatus = await _unitOfWork.OrderStatuses.GetByKeyAsync(OrderStatusKeys.Confirmed);
+        var activeStatus = await _unitOfWork.OrderStatuses.GetByKeyAsync(OrderStatusKeys.Active);
+        var pendingProviderStatus = await _unitOfWork.ServiceStatuses.GetByKeyAsync(ServiceStatusKeys.PendingProvider);
+
+        if (confirmedStatus == null || activeStatus == null || pendingProviderStatus == null)
+            throw new InvalidOperationException("وضعیت‌ها یافت نشدند");
+
+        var startDate = DateTime.Now;
+
+        // محاسبه تاریخ انقضا بر اساس بیشترین مدت زمان (روز)
+        var maxDurationDays = order.Items.Max(i => i.ProductItem?.ServiceDurationDays ?? 30);
+        var expiryDate = startDate.AddDays(maxDurationDays);
+
+        // به‌روزرسانی سفارش - مستقیماً به Active
+        order.StatusId = activeStatus.Id;
+        order.ConfirmedDate = DateTime.Now;
+        order.ActivatedDate = startDate;
+        order.ExpiryDate = expiryDate;
+        order.AdminNotes = "[فعال‌سازی خودکار]";
+        order.ModifiedDate = DateTime.Now;
+
+        // ایجاد سرویس‌ها
+        foreach (var item in order.Items)
+        {
+            var itemDurationDays = item.ProductItem?.ServiceDurationDays ?? 30;
+            item.ServiceStartDate = startDate;
+            item.ServiceEndDate = startDate.AddDays(itemDurationDays);
+            _unitOfWork.OrderItems.Update(item);
+
+            // ایجاد سرویس‌های در حال استفاده
+            for (int i = 0; i < item.Quantity; i++)
+            {
+                var serviceNumber = await GenerateServiceNumberAsync();
+                var service = new WebService
+                {
+                    ServiceNumber = serviceNumber,
+                    UserId = order.UserId,
+                    ProductItemId = item.ProductItemId,
+                    OrderItemId = item.Id,
+                    StatusId = pendingProviderStatus.Id,
+                    ProvisioningMode = item.ProductItem?.ActivationMode == CommonLayer.Enums.ServiceActivationMode.Auto 
+                        ? ProvisioningMode.Auto 
+                        : ProvisioningMode.Manual,
+                    DurationMonths = (int)Math.Ceiling(itemDurationDays / 30.0),
+                    DurationDays = itemDurationDays,
+                    PaidAmount = item.UnitPrice,
+                    Currency = order.Currency,
+                    StartDate = startDate,
+                    ExpiryDate = startDate.AddDays(itemDurationDays),
+                    CustomerNotes = order.CustomerNotes
+                };
+
+                await _unitOfWork.Services.AddAsync(service);
+
+                // ثبت لاگ
+                var log = new WebServiceLog
+                {
+                    ServiceId = service.Id,
+                    Action = ServiceLogAction.Created,
+                    Message = $"سرویس از سفارش {order.OrderNumber} با فعال‌سازی خودکار ایجاد شد",
+                    IsSuccess = true
+                };
+                await _unitOfWork.ServiceLogs.AddAsync(log);
+            }
+        }
+
         _unitOfWork.Orders.Update(order);
         await _unitOfWork.SaveChangesAsync();
 
@@ -404,9 +630,9 @@ public class OrderService : IOrderService
     /// <summary>
     /// تبدیل به ویومدل
     /// </summary>
-    private OrderViewModel MapToViewModel(WebOrder order)
+    private async Task<OrderViewModel> MapToViewModelAsync(WebOrder order)
     {
-        return new OrderViewModel
+        var viewModel = new OrderViewModel
         {
             Id = order.Id,
             OrderNumber = order.OrderNumber,
@@ -437,6 +663,7 @@ public class OrderService : IOrderService
             CustomerIp = order.CustomerIp,
             CustomerNotes = order.CustomerNotes,
             AdminNotes = order.AdminNotes,
+            IsAutoConfirmed = order.IsAutoConfirmed,
             Items = order.Items.Select(i => new OrderItemViewModel
             {
                 Id = i.Id,
@@ -477,6 +704,46 @@ public class OrderService : IOrderService
                 VerifiedDate = p.VerifiedDate
             }).ToList()
         };
+
+        // دریافت مراحل تأیید
+        var approvals = await _unitOfWork.OrderApprovals.GetByOrderIdAsync(order.Id);
+        if (approvals.Any())
+        {
+            viewModel.Approvals = approvals.OrderBy(a => a.StepOrder).Select(a => new OrderApprovalDetailInfo
+            {
+                Id = a.Id,
+                Step = a.Step,
+                StepName = GetStepDisplayName(a.Step),
+                Status = a.Status,
+                StatusName = GetStatusDisplayName(a.Status),
+                StepOrder = a.StepOrder,
+                ActionByUserId = a.ActionByUserId,
+                ActionByUserName = a.ActionByUser?.FullName,
+                ActionDate = a.ActionDate,
+                ActionDatePersian = a.ActionDate.HasValue ? $"{a.ActionDate.Value.ToPersianDate()} {a.ActionDate.Value:HH:mm}" : null,
+                Comments = a.Comments,
+                DueDate = a.DueDate,
+                DueDatePersian = a.DueDate?.ToPersianDate(),
+                ReminderSent = a.ReminderSent
+            }).ToList();
+        }
+
+        return viewModel;
+    }
+
+    /// <summary>
+    /// نام نمایشی وضعیت تأیید
+    /// </summary>
+    private static string GetStatusDisplayName(ResnaWebServices.CommonLayer.Enums.ApprovalStatus status)
+    {
+        return status switch
+        {
+            ResnaWebServices.CommonLayer.Enums.ApprovalStatus.Pending => "در انتظار",
+            ResnaWebServices.CommonLayer.Enums.ApprovalStatus.Approved => "تأیید شده",
+            ResnaWebServices.CommonLayer.Enums.ApprovalStatus.Rejected => "رد شده",
+            ResnaWebServices.CommonLayer.Enums.ApprovalStatus.Skip => "رد شده",
+            _ => status.ToString()
+        };
     }
 
     /// <summary>
@@ -489,11 +756,78 @@ public class OrderService : IOrderService
             Id = order.Id,
             OrderNumber = order.OrderNumber,
             UserFullName = order.User?.FullName,
+            StatusKey = order.Status?.Key,
             StatusDisplayName = order.Status?.DisplayName,
             StatusColorClass = order.Status?.ColorClass,
             Total = order.Total,
             ItemCount = order.Items.Count,
-            CreatedDate = order.CreatedDate
+            CreatedDate = order.CreatedDate,
+            IsAutoConfirmed = order.IsAutoConfirmed
+        };
+    }
+
+    /// <summary>
+    /// تبدیل به ویومدل لیست با اطلاعات تأیید
+    /// </summary>
+    private async Task<OrderListViewModel> MapToListViewModelWithApprovalsAsync(WebOrder order)
+    {
+        var viewModel = MapToListViewModel(order);
+        
+        // دریافت مراحل تأیید
+        var approvals = await _unitOfWork.OrderApprovals.GetByOrderIdAsync(order.Id);
+        
+        if (approvals.Any())
+        {
+            // پیدا کردن مرحله فعلی (اولین Pending)
+            var currentStep = approvals
+                .Where(a => a.Status == CommonLayer.Enums.ApprovalStatus.Pending)
+                .OrderBy(a => a.StepOrder)
+                .FirstOrDefault();
+
+            viewModel.ApprovalSteps = approvals.OrderBy(a => a.StepOrder).Select(a => new OrderApprovalStepInfo
+            {
+                Id = a.Id,
+                Step = a.Step,
+                StepName = GetStepDisplayName(a.Step),
+                StepShortName = GetStepShortName(a.Step),
+                Status = a.Status,
+                StepOrder = a.StepOrder,
+                IsCurrent = currentStep != null && a.Id == currentStep.Id
+            }).ToList();
+        }
+
+        return viewModel;
+    }
+
+    /// <summary>
+    /// نام کامل مرحله
+    /// </summary>
+    private static string GetStepDisplayName(CommonLayer.Enums.OrderApprovalSteps step)
+    {
+        return step switch
+        {
+            CommonLayer.Enums.OrderApprovalSteps.Accounting => "تأیید حسابداری",
+            CommonLayer.Enums.OrderApprovalSteps.DocumentReview => "بررسی مدارک",
+            CommonLayer.Enums.OrderApprovalSteps.TechnicalManager => "تأیید مدیر فنی",
+            CommonLayer.Enums.OrderApprovalSteps.Delivery => "تحویل به مشتری",
+            CommonLayer.Enums.OrderApprovalSteps.Supervisor => "تأیید ناظر",
+            _ => step.ToString()
+        };
+    }
+
+    /// <summary>
+    /// نام کوتاه مرحله
+    /// </summary>
+    private static string GetStepShortName(CommonLayer.Enums.OrderApprovalSteps step)
+    {
+        return step switch
+        {
+            CommonLayer.Enums.OrderApprovalSteps.Accounting => "حسابداری",
+            CommonLayer.Enums.OrderApprovalSteps.DocumentReview => "مدارک",
+            CommonLayer.Enums.OrderApprovalSteps.TechnicalManager => "فنی",
+            CommonLayer.Enums.OrderApprovalSteps.Delivery => "تحویل",
+            CommonLayer.Enums.OrderApprovalSteps.Supervisor => "ناظر",
+            _ => step.ToString()
         };
     }
 

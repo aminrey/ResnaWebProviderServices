@@ -214,3 +214,54 @@ public interface IWebPaymentRepository : IGenericRepository<WebPayment>
     /// </summary>
     Task<WebPayment?> GetByAuthorityAsync(string authority);
 }
+
+/// <summary>
+/// اینترفیس ریپازیتوری تأییدات سفارش
+/// </summary>
+public interface IWebOrderApprovalRepository : IGenericRepository<WebOrderApproval>
+{
+    /// <summary>
+    /// دریافت تأییدات سفارش
+    /// </summary>
+    Task<IEnumerable<WebOrderApproval>> GetByOrderIdAsync(int orderId);
+
+    /// <summary>
+    /// دریافت تأیید با سفارش و مرحله
+    /// </summary>
+    Task<WebOrderApproval?> GetByOrderAndStepAsync(int orderId, CommonLayer.Enums.OrderApprovalSteps step);
+
+    /// <summary>
+    /// دریافت تأییدات در انتظار برای یک نقش
+    /// </summary>
+    Task<IEnumerable<WebOrderApproval>> GetPendingByStepAsync(CommonLayer.Enums.OrderApprovalSteps step);
+
+    /// <summary>
+    /// دریافت تأییدات در انتظار برای چند مرحله
+    /// </summary>
+    Task<IEnumerable<WebOrderApproval>> GetPendingByStepsAsync(IEnumerable<CommonLayer.Enums.OrderApprovalSteps> steps);
+
+    /// <summary>
+    /// بررسی آیا همه مراحل تأیید شده‌اند
+    /// </summary>
+    Task<bool> AreAllStepsApprovedAsync(int orderId);
+
+    /// <summary>
+    /// دریافت مرحله فعلی (اولین مرحله در انتظار)
+    /// </summary>
+    Task<WebOrderApproval?> GetCurrentPendingStepAsync(int orderId);
+
+    /// <summary>
+    /// دریافت تأییدات با جزئیات سفارش
+    /// </summary>
+    Task<IEnumerable<WebOrderApproval>> GetPendingWithOrderDetailsAsync(CommonLayer.Enums.OrderApprovalSteps step);
+
+    /// <summary>
+    /// حذف تأییدات سفارش
+    /// </summary>
+    Task DeleteByOrderIdAsync(int orderId);
+
+    /// <summary>
+    /// شمارش تأییدات در انتظار برای هر مرحله
+    /// </summary>
+    Task<Dictionary<CommonLayer.Enums.OrderApprovalSteps, int>> GetPendingCountsByStepAsync();
+}

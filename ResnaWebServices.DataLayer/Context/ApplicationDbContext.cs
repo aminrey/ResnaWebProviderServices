@@ -209,6 +209,11 @@ public class ApplicationDbContext : DbContext
     /// </summary>
     public DbSet<WebProvisioningJob> WebProvisioningJobs { get; set; }
 
+    /// <summary>
+    /// جدول تأییدات سفارش
+    /// </summary>
+    public DbSet<WebOrderApproval> WebOrderApprovals { get; set; }
+
     #endregion
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -607,6 +612,29 @@ public class ApplicationDbContext : DbContext
             entity.HasIndex(e => e.DiscountId);
             entity.HasIndex(e => e.ScopeTypeId);
             entity.HasIndex(e => e.EntityId);
+
+            entity.HasQueryFilter(e => !e.IsDeleted);
+        });
+
+        // تنظیمات WebOrderApproval
+        modelBuilder.Entity<WebOrderApproval>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+
+            entity.HasOne(e => e.Order)
+                .WithMany(o => o.Approvals)
+                .HasForeignKey(e => e.OrderId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(e => e.ActionByUser)
+                .WithMany()
+                .HasForeignKey(e => e.ActionByUserId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasIndex(e => e.OrderId);
+            entity.HasIndex(e => e.Step);
+            entity.HasIndex(e => e.Status);
+            entity.HasIndex(e => new { e.OrderId, e.Step }).IsUnique();
 
             entity.HasQueryFilter(e => !e.IsDeleted);
         });

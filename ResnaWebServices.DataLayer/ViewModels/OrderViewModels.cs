@@ -197,6 +197,23 @@ public class OrderViewModel
 
     public List<OrderItemViewModel> Items { get; set; } = new();
     public List<PaymentViewModel> Payments { get; set; } = new();
+    
+    /// <summary>
+    /// مراحل تأیید سفارش
+    /// </summary>
+    public List<OrderApprovalDetailInfo> Approvals { get; set; } = new();
+    
+    /// <summary>
+    /// آیا نیاز به مراحل تأیید دارد
+    /// </summary>
+    public bool HasApprovals => Approvals.Any();
+    
+    /// <summary>
+    /// آیا فعال‌سازی خودکار است
+    /// </summary>
+    public bool IsAutoConfirmed { get; set; }
+
+
 
     /// <summary>
     /// تاریخ ایجاد - فارسی
@@ -300,14 +317,126 @@ public class OrderListViewModel
     public int Id { get; set; }
     public string OrderNumber { get; set; } = "";
     public string? UserFullName { get; set; }
+    public string? StatusKey { get; set; }
     public string? StatusDisplayName { get; set; }
     public string? StatusColorClass { get; set; }
     public decimal Total { get; set; }
     public int ItemCount { get; set; }
     public DateTime CreatedDate { get; set; }
+    
+    /// <summary>
+    /// آیا فعال‌سازی خودکار است
+    /// </summary>
+    public bool IsAutoConfirmed { get; set; }
+
+    /// <summary>
+    /// مراحل تأیید این سفارش
+    /// </summary>
+    public List<OrderApprovalStepInfo> ApprovalSteps { get; set; } = new();
+
+    /// <summary>
+    /// آیا نیاز به مراحل تأیید دارد
+    /// </summary>
+    public bool HasApprovalSteps => ApprovalSteps.Any();
 
     public string TotalDisplay => $"{Total:N0} تومان";
     public string CreatedDatePersian => CreatedDate.ToPersianDate();
+}
+
+/// <summary>
+/// اطلاعات هر مرحله تأیید برای نمایش در لیست
+/// </summary>
+public class OrderApprovalStepInfo
+{
+    public int Id { get; set; }
+    public CommonLayer.Enums.OrderApprovalSteps Step { get; set; }
+    public string StepName { get; set; } = "";
+    public string StepShortName { get; set; } = "";
+    public CommonLayer.Enums.ApprovalStatus Status { get; set; }
+    public int StepOrder { get; set; }
+    public bool IsCurrent { get; set; }
+    
+    /// <summary>
+    /// آیکون براساس وضعیت
+    /// </summary>
+    public string IconClass => Status switch
+    {
+        CommonLayer.Enums.ApprovalStatus.Approved => "fa-check-circle text-success",
+        CommonLayer.Enums.ApprovalStatus.Rejected => "fa-times-circle text-danger",
+        CommonLayer.Enums.ApprovalStatus.Skip => "fa-forward text-warning",
+        CommonLayer.Enums.ApprovalStatus.Pending when IsCurrent => "fa-spinner fa-pulse text-primary",
+        _ => "fa-circle text-muted opacity-50"
+    };
+
+    /// <summary>
+    /// کلاس CSS براساس وضعیت
+    /// </summary>
+    public string CssClass => Status switch
+    {
+        CommonLayer.Enums.ApprovalStatus.Approved => "approval-done",
+        CommonLayer.Enums.ApprovalStatus.Rejected => "approval-rejected",
+        CommonLayer.Enums.ApprovalStatus.Skip => "approval-skipped",
+        CommonLayer.Enums.ApprovalStatus.Pending when IsCurrent => "approval-current",
+        _ => "approval-pending"
+    };
+}
+
+/// <summary>
+/// اطلاعات کامل هر مرحله تأیید برای صفحه جزئیات
+/// </summary>
+public class OrderApprovalDetailInfo
+{
+    public int Id { get; set; }
+    public CommonLayer.Enums.OrderApprovalSteps Step { get; set; }
+    public string StepName { get; set; } = "";
+    public CommonLayer.Enums.ApprovalStatus Status { get; set; }
+    public string StatusName { get; set; } = "";
+    public int StepOrder { get; set; }
+    public int? ActionByUserId { get; set; }
+    public string? ActionByUserName { get; set; }
+    public DateTime? ActionDate { get; set; }
+    public string? ActionDatePersian { get; set; }
+    public string? Comments { get; set; }
+    public DateTime? DueDate { get; set; }
+    public string? DueDatePersian { get; set; }
+    public bool ReminderSent { get; set; }
+    
+    /// <summary>
+    /// آیکون براساس نوع مرحله
+    /// </summary>
+    public string StepIcon => Step switch
+    {
+        CommonLayer.Enums.OrderApprovalSteps.Accounting => "fa-calculator",
+        CommonLayer.Enums.OrderApprovalSteps.DocumentReview => "fa-file-alt",
+        CommonLayer.Enums.OrderApprovalSteps.TechnicalManager => "fa-cogs",
+        CommonLayer.Enums.OrderApprovalSteps.Delivery => "fa-truck",
+        CommonLayer.Enums.OrderApprovalSteps.Supervisor => "fa-user-check",
+        _ => "fa-circle"
+    };
+
+    /// <summary>
+    /// رنگ براساس وضعیت
+    /// </summary>
+    public string StatusColor => Status switch
+    {
+        CommonLayer.Enums.ApprovalStatus.Approved => "success",
+        CommonLayer.Enums.ApprovalStatus.Rejected => "danger",
+        CommonLayer.Enums.ApprovalStatus.Skip => "warning",
+        CommonLayer.Enums.ApprovalStatus.Pending => "secondary",
+        _ => "muted"
+    };
+
+    /// <summary>
+    /// آیکون براساس وضعیت
+    /// </summary>
+    public string StatusIcon => Status switch
+    {
+        CommonLayer.Enums.ApprovalStatus.Approved => "fa-check-circle",
+        CommonLayer.Enums.ApprovalStatus.Rejected => "fa-times-circle",
+        CommonLayer.Enums.ApprovalStatus.Skip => "fa-forward",
+        CommonLayer.Enums.ApprovalStatus.Pending => "fa-clock",
+        _ => "fa-circle"
+    };
 }
 
 #endregion

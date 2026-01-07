@@ -166,9 +166,14 @@ public class WebService : BaseEntity
     #region Billing
 
     /// <summary>
-    /// مدت زمان (ماه)
+    /// مدت زمان (ماه) - برای سازگاری با سیستم قبلی
     /// </summary>
     public int DurationMonths { get; set; } = 1;
+
+    /// <summary>
+    /// مدت زمان سرویس به روز
+    /// </summary>
+    public int DurationDays { get; set; } = 30;
 
     /// <summary>
     /// مبلغ پرداخت شده

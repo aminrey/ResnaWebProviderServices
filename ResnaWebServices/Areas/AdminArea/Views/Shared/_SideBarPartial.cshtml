@@ -295,6 +295,71 @@
                     </ul>
                 </li>
 
+                <!-- کارتابل تأیید سفارشات -->
+                @{
+                    var isApprovalController = currentController?.StartsWith("Approval") == true;
+                    var hasApprovalAccess = User.IsInRole("SuperAdmin") || User.IsInRole("Admin") || 
+                                           User.IsInRole("Accountant") || User.IsInRole("DocumentReviewer") || 
+                                           User.IsInRole("TechnicalManager") || User.IsInRole("DeliveryManager") || 
+                                           User.IsInRole("Supervisor");
+                }
+                @if (hasApprovalAccess)
+                {
+                    <li class="nav-main-item @(isApprovalController ? "open" : "")">
+                        <a class="nav-main-link nav-main-link-submenu" data-toggle="submenu" aria-haspopup="true" aria-expanded="@(isApprovalController ? "true" : "false")" href="#">
+                            <i class="nav-main-link-icon fa fa-tasks text-warning"></i>
+                            <span class="nav-main-link-name">کارتابل تأیید</span>
+                        </a>
+                        <ul class="nav-main-submenu">
+                            @if (User.IsInRole("SuperAdmin") || User.IsInRole("Admin") || User.IsInRole("Accountant"))
+                            {
+                                <li class="nav-main-item">
+                                    <a class="nav-main-link @(currentController == "ApprovalAccounting" ? "active" : "")" asp-area="AdminArea" asp-controller="ApprovalAccounting" asp-action="Index">
+                                        <i class="fa fa-calculator text-success me-1"></i>
+                                        <span class="nav-main-link-name">تأیید حسابداری</span>
+                                    </a>
+                                </li>
+                            }
+                            @if (User.IsInRole("SuperAdmin") || User.IsInRole("Admin") || User.IsInRole("DocumentReviewer"))
+                            {
+                                <li class="nav-main-item">
+                                    <a class="nav-main-link @(currentController == "ApprovalDocumentReview" ? "active" : "")" asp-area="AdminArea" asp-controller="ApprovalDocumentReview" asp-action="Index">
+                                        <i class="fa fa-file-alt text-info me-1"></i>
+                                        <span class="nav-main-link-name">بررسی مدارک</span>
+                                    </a>
+                                </li>
+                            }
+                            @if (User.IsInRole("SuperAdmin") || User.IsInRole("Admin") || User.IsInRole("TechnicalManager"))
+                            {
+                                <li class="nav-main-item">
+                                    <a class="nav-main-link @(currentController == "ApprovalTechnical" ? "active" : "")" asp-area="AdminArea" asp-controller="ApprovalTechnical" asp-action="Index">
+                                        <i class="fa fa-cogs text-warning me-1"></i>
+                                        <span class="nav-main-link-name">تأیید مدیر فنی</span>
+                                    </a>
+                                </li>
+                            }
+                            @if (User.IsInRole("SuperAdmin") || User.IsInRole("Admin") || User.IsInRole("DeliveryManager"))
+                            {
+                                <li class="nav-main-item">
+                                    <a class="nav-main-link @(currentController == "ApprovalDelivery" ? "active" : "")" asp-area="AdminArea" asp-controller="ApprovalDelivery" asp-action="Index">
+                                        <i class="fa fa-truck text-primary me-1"></i>
+                                        <span class="nav-main-link-name">تحویل به مشتری</span>
+                                    </a>
+                                </li>
+                            }
+                            @if (User.IsInRole("SuperAdmin") || User.IsInRole("Admin") || User.IsInRole("Supervisor"))
+                            {
+                                <li class="nav-main-item">
+                                    <a class="nav-main-link @(currentController == "ApprovalSupervisor" ? "active" : "")" asp-area="AdminArea" asp-controller="ApprovalSupervisor" asp-action="Index">
+                                        <i class="fa fa-user-check text-danger me-1"></i>
+                                        <span class="nav-main-link-name">تأیید ناظر</span>
+                                    </a>
+                                </li>
+                            }
+                        </ul>
+                    </li>
+                }
+
                 <!-- ============== 🖥️ SERVICE & CLOUD MANAGEMENT SECTION ============== -->
                 <li class="nav-main-heading">سرویس‌های در حال استفاده و سرورها</li>
 

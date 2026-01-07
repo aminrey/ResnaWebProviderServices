@@ -1,0 +1,209 @@
+﻿@model List<ResnaWebServices.DataLayer.Services.ApprovalListViewModel>
+@{
+    ViewData["Title"] = $"کارتابل {ViewBag.StepName}";
+    Layout = "_AdminLayout";
+    var stepKey = ViewBag.StepKey as string ?? "";
+}
+
+<!-- Header -->
+<div class="bg-body-light">
+    <div class="content content-full">
+        <div class="d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center">
+            <h1 class="flex-grow-1 fs-3 fw-semibold my-2 my-sm-3">
+                <i class="fa fa-tasks me-2 text-primary"></i>
+                کارتابل @ViewBag.StepName
+            </h1>
+            <nav class="flex-shrink-0 my-2 my-sm-0 ms-sm-3" aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a asp-area="AdminArea" asp-controller="Dashboard" asp-action="Index">داشبورد</a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">کارتابل @ViewBag.StepName</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+</div>
+
+<!-- محتوای صفحه -->
+<div class="content">
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show" role="alert">
+            <i class="fa fa-check-circle me-2"></i>
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fa fa-times-circle me-2"></i>
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["WarningMessage"] != null)
+    {
+        <div class="alert alert-warning alert-dismissible fade show" role="alert">
+            <i class="fa fa-exclamation-triangle me-2"></i>
+            @TempData["WarningMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <!-- آمار -->
+    <div class="row mb-4">
+        <div class="col-md-4">
+            <div class="block block-rounded">
+                <div class="block-content block-content-full d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="fs-3 fw-semibold text-warning">@Model.Count</div>
+                        <div class="fs-sm text-muted">در انتظار تأیید</div>
+                    </div>
+                    <div class="ms-3">
+                        <i class="fa fa-clock fa-2x text-warning"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="block block-rounded">
+                <div class="block-content block-content-full d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="fs-3 fw-semibold text-danger">@Model.Count(m => m.IsOverdue)</div>
+                        <div class="fs-sm text-muted">عقب‌افتاده</div>
+                    </div>
+                    <div class="ms-3">
+                        <i class="fa fa-exclamation-triangle fa-2x text-danger"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="block block-rounded">
+                <div class="block-content block-content-full d-flex align-items-center justify-content-between">
+                    <div>
+                        <div class="fs-3 fw-semibold text-success">@Model.Sum(m => m.OrderTotal).ToString("N0")</div>
+                        <div class="fs-sm text-muted">مجموع مبلغ (تومان)</div>
+                    </div>
+                    <div class="ms-3">
+                        <i class="fa fa-money-bill-wave fa-2x text-success"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- لیست سفارشات -->
+    <div class="block block-rounded">
+        <div class="block-header block-header-default">
+            <h3 class="block-title">
+                <i class="fa fa-list me-1"></i> سفارشات در انتظار @ViewBag.StepName
+            </h3>
+        </div>
+        <div class="block-content">
+            @if (!Model.Any())
+            {
+                <div class="alert alert-info">
+                    <i class="fa fa-info-circle me-2"></i>
+                    هیچ سفارشی در انتظار تأیید نیست.
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover table-vcenter">
+                        <thead>
+                            <tr>
+                                <th style="width: 120px;">شماره سفارش</th>
+                                <th>مشتری</th>
+                                <th>آیتم‌ها</th>
+                                <th class="text-center">مبلغ</th>
+                                <th class="text-center">تاریخ ثبت</th>
+                                <th class="text-center">مهلت</th>
+                                <th class="text-center">عملیات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.OrderBy(m => m.IsOverdue ? 0 : 1).ThenBy(m => m.DueDate))
+                            {
+                                <tr class="@(item.IsOverdue ? "table-danger" : "")">
+                                    <td>
+                                        <a asp-action="Details" asp-route-id="@item.Id" class="fw-semibold">
+                                            @item.OrderNumber
+                                        </a>
+                                    </td>
+                                    <td>
+                                        <div class="fw-semibold">@item.CustomerName</div>
+                                        <small class="text-muted">@item.CustomerEmail</small>
+                                    </td>
+                                    <td>
+                                        @foreach (var orderItem in item.OrderItems.Take(2))
+                                        {
+                                            <div class="small">
+                                                <span class="badge bg-secondary">@orderItem.Quantity×</span>
+                                                @orderItem.ProductTitle
+                                            </div>
+                                        }
+                                        @if (item.OrderItems.Count > 2)
+                                        {
+                                            <small class="text-muted">و @(item.OrderItems.Count - 2) آیتم دیگر...</small>
+                                        }
+                                    </td>
+                                    <td class="text-center fw-semibold">
+                                        @item.OrderTotal.ToString("N0") تومان
+                                    </td>
+                                    <td class="text-center">
+                                        <small>@item.CreatedDate.ToString("yyyy/MM/dd HH:mm")</small>
+                                    </td>
+                                    <td class="text-center">
+                                        @if (item.DueDate.HasValue)
+                                        {
+                                            if (item.IsOverdue)
+                                            {
+                                                <span class="badge bg-danger">
+                                                    <i class="fa fa-exclamation-triangle me-1"></i>
+                                                    عقب‌افتاده
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                var remaining = item.DueDate.Value - DateTime.Now;
+                                                if (remaining.TotalHours < 24)
+                                                {
+                                                    <span class="badge bg-warning text-dark">
+                                                        @((int)remaining.TotalHours) ساعت
+                                                    </span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="badge bg-info">
+                                                        @((int)remaining.TotalDays) روز
+                                                    </span>
+                                                }
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">-</span>
+                                        }
+                                    </td>
+                                    <td class="text-center">
+                                        <a asp-action="Details" asp-route-id="@item.Id" 
+                                           class="btn btn-sm btn-primary" title="بررسی و تأیید">
+                                            <i class="fa fa-eye"></i>
+                                            بررسی
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

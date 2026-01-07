@@ -41,6 +41,7 @@ public class UnitOfWork : IUnitOfWork
     private IWebOrderRepository? _orders;
     private IWebOrderItemRepository? _orderItems;
     private IWebPaymentRepository? _payments;
+    private IWebOrderApprovalRepository? _orderApprovals;
 
     // CloudProvider
     private IWebCloudProviderTypeRepository? _cloudProviderTypes;
@@ -85,6 +86,7 @@ public class UnitOfWork : IUnitOfWork
     public IWebOrderRepository Orders => _orders ??= new WebOrderRepository(_context);
     public IWebOrderItemRepository OrderItems => _orderItems ??= new WebOrderItemRepository(_context);
     public IWebPaymentRepository Payments => _payments ??= new WebPaymentRepository(_context);
+    public IWebOrderApprovalRepository OrderApprovals => _orderApprovals ??= new WebOrderApprovalRepository(_context);
 
     // CloudProvider
     public IWebCloudProviderTypeRepository CloudProviderTypes => _cloudProviderTypes ??= new WebCloudProviderTypeRepository(_context);

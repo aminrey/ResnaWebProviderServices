@@ -47,6 +47,9 @@ builder.Services.AddScoped<ResnaWebServices.DataLayer.Services.ICartService, Res
 // Dependency Injection: Order Service
 builder.Services.AddScoped<ResnaWebServices.DataLayer.Services.IOrderService, ResnaWebServices.DataLayer.Services.OrderService>();
 
+// Dependency Injection: Order Approval Service
+builder.Services.AddScoped<ResnaWebServices.DataLayer.Services.IOrderApprovalService, ResnaWebServices.DataLayer.Services.OrderApprovalService>();
+
 // Dependency Injection: Payment Service
 builder.Services.AddScoped<ResnaWebServices.DataLayer.Services.IPaymentService, ResnaWebServices.DataLayer.Services.PaymentService>();
 

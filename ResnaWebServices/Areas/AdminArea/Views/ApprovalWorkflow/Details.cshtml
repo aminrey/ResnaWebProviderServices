@@ -1,0 +1,379 @@
+﻿@model ResnaWebServices.DataLayer.ViewModels.OrderViewModel
+@{
+    ViewData["Title"] = $"بررسی سفارش - {ViewBag.StepName}";
+    Layout = "_AdminLayout";
+    var approvals = ViewBag.Approval as List<ResnaWebServices.DataLayer.Services.ApprovalViewModel> ?? new();
+    var approvalId = (int)ViewBag.ApprovalId;
+    var stepName = ViewBag.StepName as string ?? "";
+}
+
+<!-- Header -->
+<div class="bg-body-light">
+    <div class="content content-full">
+        <div class="d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center">
+            <h1 class="flex-grow-1 fs-3 fw-semibold my-2 my-sm-3">
+                <i class="fa fa-clipboard-check me-2 text-primary"></i>
+                بررسی سفارش @Model.OrderNumber
+            </h1>
+            <nav class="flex-shrink-0 my-2 my-sm-0 ms-sm-3" aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a asp-area="AdminArea" asp-controller="Dashboard" asp-action="Index">داشبورد</a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a asp-action="Index">کارتابل @stepName</a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">سفارش @Model.OrderNumber</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+</div>
+
+<!-- محتوای صفحه -->
+<div class="content">
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show" role="alert">
+            <i class="fa fa-times-circle me-2"></i>
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="row">
+        <!-- ستون اصلی -->
+        <div class="col-lg-8">
+            <!-- اطلاعات سفارش -->
+            <div class="block block-rounded">
+                <div class="block-header block-header-default">
+                    <h3 class="block-title">
+                        <i class="fa fa-shopping-cart me-1"></i> اطلاعات سفارش
+                    </h3>
+                    <div class="block-options">
+                        <span class="badge bg-@Model.StatusColorClass fs-sm">@Model.StatusDisplayName</span>
+                    </div>
+                </div>
+                <div class="block-content">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <table class="table table-borderless table-sm">
+                                <tr>
+                                    <th class="text-muted" style="width: 120px;">شماره سفارش:</th>
+                                    <td class="fw-semibold">@Model.OrderNumber</td>
+                                </tr>
+                                <tr>
+                                    <th class="text-muted">تاریخ ثبت:</th>
+                                    <td>@Model.CreatedDate.ToString("yyyy/MM/dd HH:mm")</td>
+                                </tr>
+                                <tr>
+                                    <th class="text-muted">تاریخ پرداخت:</th>
+                                    <td>@(Model.PaidDate?.ToString("yyyy/MM/dd HH:mm") ?? "-")</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <table class="table table-borderless table-sm">
+                                <tr>
+                                    <th class="text-muted" style="width: 120px;">مبلغ پرداختی:</th>
+                                    <td class="fw-semibold text-success">@Model.PaidAmount.ToString("N0") تومان</td>
+                                </tr>
+                                <tr>
+                                    <th class="text-muted">جمع کل:</th>
+                                    <td>@Model.Total.ToString("N0") تومان</td>
+                                </tr>
+                                <tr>
+                                    <th class="text-muted">تخفیف:</th>
+                                    <td class="text-danger">@Model.DiscountAmount.ToString("N0") تومان</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- اطلاعات مشتری -->
+            <div class="block block-rounded">
+                <div class="block-header block-header-default">
+                    <h3 class="block-title">
+                        <i class="fa fa-user me-1"></i> اطلاعات مشتری
+                    </h3>
+                </div>
+                <div class="block-content">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <table class="table table-borderless table-sm">
+                                <tr>
+                                    <th class="text-muted" style="width: 100px;">نام:</th>
+                                    <td class="fw-semibold">@Model.UserFullName</td>
+                                </tr>
+                                <tr>
+                                    <th class="text-muted">ایمیل:</th>
+                                    <td>@Model.UserEmail</td>
+                                </tr>
+                            </table>
+                        </div>
+                        <div class="col-md-6">
+                            <table class="table table-borderless table-sm">
+                                <tr>
+                                    <th class="text-muted" style="width: 100px;">تلفن:</th>
+                                    <td>@(Model.UserPhone ?? "-")</td>
+                                </tr>
+                            </table>
+                        </div>
+                    </div>
+                    @if (!string.IsNullOrEmpty(Model.CustomerNotes))
+                    {
+                        <div class="alert alert-light mb-0">
+                            <strong>یادداشت مشتری:</strong> @Model.CustomerNotes
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- آیتم‌های سفارش -->
+            <div class="block block-rounded">
+                <div class="block-header block-header-default">
+                    <h3 class="block-title">
+                        <i class="fa fa-box me-1"></i> آیتم‌های سفارش
+                    </h3>
+                </div>
+                <div class="block-content">
+                    <div class="table-responsive">
+                        <table class="table table-striped table-vcenter">
+                            <thead>
+                                <tr>
+                                    <th>محصول</th>
+                                    <th class="text-center">تعداد</th>
+                                    <th class="text-center">مدت</th>
+                                    <th class="text-center">قیمت واحد</th>
+                                    <th class="text-center">جمع</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model.Items)
+                                {
+                                    <tr>
+                                        <td>
+                                            <div class="fw-semibold">@item.ProductTitle</div>
+                                            @if (!string.IsNullOrEmpty(item.ProductTitleEn))
+                                            {
+                                                <small class="text-muted">@item.ProductTitleEn</small>
+                                            }
+                                        </td>
+                                        <td class="text-center">@item.Quantity</td>
+                                        <td class="text-center">@item.DurationMonths ماه</td>
+                                        <td class="text-center">@item.UnitPrice.ToString("N0")</td>
+                                        <td class="text-center fw-semibold">@item.Total.ToString("N0")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                            <tfoot class="table-light">
+                                <tr>
+                                    <td colspan="4" class="text-start fw-semibold">جمع کل:</td>
+                                    <td class="text-center fw-bold text-success">@Model.Total.ToString("N0") تومان</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- وضعیت مراحل تأیید -->
+            <div class="block block-rounded">
+                <div class="block-header block-header-default">
+                    <h3 class="block-title">
+                        <i class="fa fa-tasks me-1"></i> مراحل تأیید
+                    </h3>
+                </div>
+                <div class="block-content">
+                    @if (!approvals.Any())
+                    {
+                        <div class="alert alert-info mb-0">
+                            این سفارش نیاز به مراحل تأیید ندارد.
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="timeline timeline-alt">
+                            @foreach (var approval in approvals.OrderBy(a => a.StepOrder))
+                            {
+                                var iconClass = approval.Status switch
+                                {
+                                    ResnaWebServices.CommonLayer.Enums.ApprovalStatus.Approved => "fa-check-circle text-success",
+                                    ResnaWebServices.CommonLayer.Enums.ApprovalStatus.Rejected => "fa-times-circle text-danger",
+                                    ResnaWebServices.CommonLayer.Enums.ApprovalStatus.Skip => "fa-forward text-warning",
+                                    _ => "fa-clock text-muted"
+                                };
+
+                                var bgClass = approval.Status switch
+                                {
+                                    ResnaWebServices.CommonLayer.Enums.ApprovalStatus.Approved => "bg-success",
+                                    ResnaWebServices.CommonLayer.Enums.ApprovalStatus.Rejected => "bg-danger",
+                                    ResnaWebServices.CommonLayer.Enums.ApprovalStatus.Skip => "bg-warning",
+                                    _ => "bg-body-light"
+                                };
+
+                                <div class="timeline-event">
+                                    <div class="timeline-event-icon @bgClass">
+                                        <i class="fa @iconClass"></i>
+                                    </div>
+                                    <div class="timeline-event-block block block-rounded @(approval.Id == approvalId ? "border border-primary" : "")">
+                                        <div class="block-header block-header-default">
+                                            <h3 class="block-title">
+                                                @approval.StepDisplayName
+                                                @if (approval.Id == approvalId)
+                                                {
+                                                    <span class="badge bg-primary ms-2">مرحله فعلی</span>
+                                                }
+                                            </h3>
+                                            <div class="block-options">
+                                                <span class="badge @(approval.Status == ResnaWebServices.CommonLayer.Enums.ApprovalStatus.Pending ? "bg-warning" : approval.Status == ResnaWebServices.CommonLayer.Enums.ApprovalStatus.Approved ? "bg-success" : "bg-danger")">
+                                                    @approval.StatusDisplayName
+                                                </span>
+                                            </div>
+                                        </div>
+                                        @if (approval.Status != ResnaWebServices.CommonLayer.Enums.ApprovalStatus.Pending)
+                                        {
+                                            <div class="block-content">
+                                                <p class="fs-sm mb-1">
+                                                    <strong>انجام‌دهنده:</strong> @(approval.ActionByUserName ?? "-")
+                                                </p>
+                                                <p class="fs-sm mb-1">
+                                                    <strong>تاریخ:</strong> @(approval.ActionDate?.ToString("yyyy/MM/dd HH:mm") ?? "-")
+                                                </p>
+                                                @if (!string.IsNullOrEmpty(approval.Comments))
+                                                {
+                                                    <p class="fs-sm mb-0">
+                                                        <strong>توضیحات:</strong> @approval.Comments
+                                                    </p>
+                                                }
+                                            </div>
+                                        }
+                                        else if (approval.IsOverdue)
+                                        {
+                                            <div class="block-content">
+                                                <div class="alert alert-danger mb-0">
+                                                    <i class="fa fa-exclamation-triangle me-1"></i>
+                                                    این مرحله از مهلت تعیین شده گذشته است!
+                                                </div>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <!-- ستون کناری -->
+        <div class="col-lg-4">
+            <!-- فرم تأیید/رد -->
+            <div class="block block-rounded">
+                <div class="block-header block-header-default bg-primary">
+                    <h3 class="block-title text-white">
+                        <i class="fa fa-gavel me-1"></i> تصمیم‌گیری
+                    </h3>
+                </div>
+                <div class="block-content">
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">توضیحات (اختیاری برای تأیید)</label>
+                        <textarea id="comments" class="form-control" rows="3" placeholder="توضیحات خود را وارد کنید..."></textarea>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <!-- دکمه تأیید -->
+                        <form asp-action="Approve" method="post" id="approveForm">
+                            @Html.AntiForgeryToken()
+                            <input type="hidden" name="id" value="@approvalId" />
+                            <input type="hidden" name="comments" id="approveComments" />
+                            <button type="submit" class="btn btn-success btn-lg w-100">
+                                <i class="fa fa-check me-2"></i> تأیید
+                            </button>
+                        </form>
+
+                        <!-- دکمه رد -->
+                        <button type="button" class="btn btn-danger btn-lg" data-bs-toggle="modal" data-bs-target="#rejectModal">
+                            <i class="fa fa-times me-2"></i> رد
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- راهنما -->
+            <div class="block block-rounded">
+                <div class="block-header block-header-default">
+                    <h3 class="block-title">
+                        <i class="fa fa-info-circle me-1"></i> راهنما
+                    </h3>
+                </div>
+                <div class="block-content fs-sm">
+                    <p>
+                        <strong>@stepName:</strong>
+                    </p>
+                    <ul class="mb-0">
+                        <li>اطلاعات سفارش و مشتری را بررسی کنید</li>
+                        <li>در صورت تأیید، دکمه سبز را بزنید</li>
+                        <li>در صورت رد، دلیل رد را وارد کنید</li>
+                        <li>پس از تأیید همه مراحل، سفارش فعال می‌شود</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- بازگشت -->
+            <div class="d-grid">
+                <a asp-action="Index" class="btn btn-alt-secondary">
+                    <i class="fa fa-arrow-right me-1"></i> بازگشت به لیست
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal رد -->
+<div class="modal fade" id="rejectModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header bg-danger text-white">
+                <h5 class="modal-title">
+                    <i class="fa fa-times-circle me-2"></i> رد سفارش
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+            </div>
+            <form asp-action="Reject" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@approvalId" />
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">
+                            دلیل رد <span class="text-danger">*</span>
+                        </label>
+                        <textarea name="comments" class="form-control" rows="4" required
+                                  placeholder="لطفاً دلیل رد سفارش را وارد کنید..."></textarea>
+                    </div>
+                    <div class="alert alert-warning mb-0">
+                        <i class="fa fa-exclamation-triangle me-1"></i>
+                        توجه: پس از رد، سفارش به حالت لغو شده تغییر می‌کند.
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">انصراف</button>
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fa fa-times me-1"></i> رد سفارش
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // انتقال توضیحات به فرم تأیید
+        document.getElementById('approveForm').addEventListener('submit', function() {
+            document.getElementById('approveComments').value = document.getElementById('comments').value;
+        });
+    </script>
+}

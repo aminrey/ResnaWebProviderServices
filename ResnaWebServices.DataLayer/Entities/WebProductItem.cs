@@ -1,4 +1,5 @@
 ﻿using ResnaWebServices.CommonLayer.Entities;
+using ResnaWebServices.CommonLayer.Enums;
 
 namespace ResnaWebServices.DataLayer.Entities;
 
@@ -63,9 +64,31 @@ public class WebProductItem : BaseEntity
     public decimal? TierDiscountAmount { get; set; }
 
     /// <summary>
-    /// مدت زمان اشتراک (ماه)
+    /// مدت زمان اشتراک (ماه) - برای سازگاری با سیستم قبلی
     /// </summary>
     public int DurationMonths { get; set; } = 1;
+
+    /// <summary>
+    /// مدت زمان سرویس به روز
+    /// </summary>
+    public int ServiceDurationDays { get; set; } = 30;
+
+    /// <summary>
+    /// حالت فعال‌سازی سرویس (دستی/خودکار)
+    /// </summary>
+    public ServiceActivationMode ActivationMode { get; set; } = ServiceActivationMode.Manual;
+
+    /// <summary>
+    /// تأخیر فعال‌سازی خودکار (دقیقه) - 0 یعنی فوری
+    /// فقط در حالت Auto استفاده می‌شود
+    /// </summary>
+    public int AutoActivationDelayMinutes { get; set; } = 0;
+
+    /// <summary>
+    /// مراحل تأیید مورد نیاز برای حالت دستی (Flags)
+    /// فقط در حالت Manual استفاده می‌شود
+    /// </summary>
+    public OrderApprovalSteps RequiredApprovalSteps { get; set; } = OrderApprovalSteps.None;
 
     /// <summary>
     /// قیمت نهایی (بعد از تخفیف پلکانی)

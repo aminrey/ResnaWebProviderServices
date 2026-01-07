@@ -90,6 +90,44 @@ public static class DbInitializer
 
         // مقداردهی اولیه انواع Cloud Provider
         await SeedCloudProviderTypesAsync(context);
+
+        // مقداردهی اولیه نقش‌های تأیید سفارش
+        await SeedApprovalRolesAsync(context);
+    }
+
+    /// <summary>
+    /// مقداردهی نقش‌های تأیید سفارش
+    /// </summary>
+    private static async Task SeedApprovalRolesAsync(ApplicationDbContext context)
+    {
+        var approvalRoles = new List<(string Name, string DisplayName, string Description)>
+        {
+            ("Accountant", "حسابدار", "دسترسی به تأیید حسابداری سفارشات"),
+            ("DocumentReviewer", "بررسی‌کننده مدارک", "دسترسی به بررسی مدارک مشتریان"),
+            ("TechnicalManager", "مدیر فنی", "دسترسی به تأیید فنی و تخصیص منابع"),
+            ("DeliveryManager", "مدیر تحویل", "دسترسی به مدیریت تحویل سرویس به مشتری"),
+            ("Supervisor", "ناظر", "دسترسی به تأیید نهایی سفارشات")
+        };
+
+        foreach (var (name, displayName, description) in approvalRoles)
+        {
+            var existingRole = await context.Roles.FirstOrDefaultAsync(r => r.Name == name);
+            if (existingRole == null)
+            {
+                var role = new Role
+                {
+                    Name = name,
+                    DisplayName = displayName,
+                    Description = description,
+                    IsSystemRole = false,
+                    CreatedDate = DateTime.Now
+                };
+                await context.Roles.AddAsync(role);
+                Console.WriteLine($"✅ نقش {displayName} ساخته شد");
+            }
+        }
+
+        await context.SaveChangesAsync();
     }
 
     /// <summary>

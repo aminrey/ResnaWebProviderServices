@@ -112,6 +112,16 @@ public class WebOrder : BaseEntity
     /// </summary>
     public string? AdminNotes { get; set; }
 
+    /// <summary>
+    /// آیا تأیید خودکار بوده است؟
+    /// </summary>
+    public bool IsAutoConfirmed { get; set; } = false;
+
+    /// <summary>
+    /// تاریخ زمان‌بندی شده برای فعال‌سازی خودکار
+    /// </summary>
+    public DateTime? ScheduledActivationDate { get; set; }
+
     #region روابط
 
     /// <summary>
@@ -143,6 +153,11 @@ public class WebOrder : BaseEntity
     /// پرداخت‌های سفارش
     /// </summary>
     public virtual ICollection<WebPayment> Payments { get; set; } = new List<WebPayment>();
+
+    /// <summary>
+    /// مراحل تأیید سفارش
+    /// </summary>
+    public virtual ICollection<WebOrderApproval> Approvals { get; set; } = new List<WebOrderApproval>();
 
     #endregion
 }

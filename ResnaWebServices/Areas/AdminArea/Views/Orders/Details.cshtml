@@ -64,6 +64,22 @@
                 </div>
             </div>
 
+            <!-- مراحل تأیید -->
+            @if (Model.IsAutoConfirmed)
+            {
+                <div class="block block-rounded">
+                    <div class="block-content block-content-full bg-success-light text-center py-4">
+                        <i class="fa fa-bolt fa-2x text-success mb-2"></i>
+                        <h5 class="text-success mb-0">فعال‌سازی خودکار</h5>
+                        <small class="text-muted">این سفارش به صورت خودکار فعال شده است</small>
+                    </div>
+                </div>
+            }
+            else if (Model.HasApprovals)
+            {
+                @await Html.PartialAsync("_ApprovalTimeline", Model.Approvals)
+            }
+
             <!-- آیتم‌های سفارش -->
             <div class="block block-rounded">
                 <div class="block-header block-header-default">
