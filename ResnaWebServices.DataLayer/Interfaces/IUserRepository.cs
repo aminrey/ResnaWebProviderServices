@@ -46,4 +46,34 @@ public interface IUserRepository : IGenericRepository<User>
     /// بررسی تکراری نبودن شماره موبایل
     /// </summary>
     Task<bool> IsPhoneNumberUniqueAsync(string phoneNumber, int? excludeUserId = null);
+
+    /// <summary>
+    /// دریافت کاربران سیستمی با نقش‌ها
+    /// </summary>
+    Task<IEnumerable<User>> GetSystemUsersWithRolesAsync();
+
+    /// <summary>
+    /// دریافت مشتریان با نقش‌ها
+    /// </summary>
+    Task<IEnumerable<User>> GetCustomersWithRolesAsync();
+
+    /// <summary>
+    /// دریافت همه کاربران با نقش‌ها
+    /// </summary>
+    Task<IEnumerable<User>> GetAllWithRolesAsync();
+
+    /// <summary>
+    /// دریافت مشتری با پروفایل
+    /// </summary>
+    Task<User?> GetCustomerWithProfileAsync(int userId);
+
+    /// <summary>
+    /// تخصیص نقش‌ها به کاربر
+    /// </summary>
+    Task AssignRolesAsync(int userId, List<int> roleIds);
+
+    /// <summary>
+    /// حذف همه نقش‌های کاربر
+    /// </summary>
+    Task RemoveAllRolesAsync(int userId);
 }

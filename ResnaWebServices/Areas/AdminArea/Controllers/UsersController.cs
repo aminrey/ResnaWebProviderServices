@@ -36,10 +36,7 @@ public class UsersController : Controller
     // GET: AdminArea/Users
     public async Task<IActionResult> Index()
     {
-        var users = await _unitOfWork.Users.GetAllAsync();
-
-        // فقط کاربران سیستمی
-        var systemUsers = users.Where(u => u.CustomerType == CustomerType.SystemUser).ToList();
+        var systemUsers = await _unitOfWork.Users.GetSystemUsersWithRolesAsync();
 
         var viewModel = systemUsers.Select(u => new UserViewModel
         {
@@ -61,10 +58,7 @@ public class UsersController : Controller
     // GET: AdminArea/Users/Customers - لیست مشتریان
     public async Task<IActionResult> Customers()
     {
-        var users = await _unitOfWork.Users.GetAllAsync();
-
-        // فقط مشتریان
-        var customers = users.Where(u => u.CustomerType == CustomerType.Customer).ToList();
+        var customers = await _unitOfWork.Users.GetCustomersWithRolesAsync();
 
         var viewModel = customers.Select(u => new UserViewModel
         {

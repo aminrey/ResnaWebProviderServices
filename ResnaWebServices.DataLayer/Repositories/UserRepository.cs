@@ -85,4 +85,62 @@ public class UserRepository : GenericRepository<User>, IUserRepository
 
         return !await query.AnyAsync();
     }
+
+    public async Task<IEnumerable<User>> GetSystemUsersWithRolesAsync()
+    {
+        return await _dbSet
+            .Where(u => !u.IsDeleted && u.CustomerType == CustomerType.SystemUser)
+            .Include(u => u.UserRoles)
+                .ThenInclude(ur => ur.Role)
+            .ToListAsync();
+    }
+
+    public async Task<IEnumerable<User>> GetCustomersWithRolesAsync()
+    {
+        return await _dbSet
+            .Where(u => !u.IsDeleted && u.CustomerType == CustomerType.Customer)
+            .Include(u => u.UserRoles)
+                .ThenInclude(ur => ur.Role)
+            .ToListAsync();
+    }
+
+    public async Task<IEnumerable<User>> GetAllWithRolesAsync()
+    {
+        return await _dbSet
+            .Where(u => !u.IsDeleted)
+            .Include(u => u.UserRoles)
+                .ThenInclude(ur => ur.Role)
+            .ToListAsync();
+    }
+
+    public async Task<User?> GetCustomerWithProfileAsync(int userId)
+    {
+        return await _dbSet
+            .Include(u => u.CustomerProfile)
+            .FirstOrDefaultAsync(u => u.Id == userId && u.CustomerType == CustomerType.Customer);
+    }
+
+    public async Task AssignRolesAsync(int userId, List<int> roleIds)
+    {
+        if (roleIds == null || roleIds.Count == 0)
+            return;
+
+        foreach (var roleId in roleIds)
+        {
+            var userRole = new UserRole
+            {
+                UserId = userId,
+                RoleId = roleId,
+                CreatedDate = DateTime.Now
+            };
+            await _context.UserRoles.AddAsync(userRole);
+        }
+    }
+
+    public async Task RemoveAllRolesAsync(int userId)
+    {
+        var existingRoles = _context.UserRoles.Where(ur => ur.UserId == userId);
+        _context.UserRoles.RemoveRange(existingRoles);
+        await Task.CompletedTask;
+    }
 }
