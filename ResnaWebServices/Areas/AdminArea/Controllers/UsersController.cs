@@ -472,7 +472,35 @@ public class UsersController : Controller
         return RedirectToAction(nameof(Index));
     }
 
-    // GET: AdminArea/Users/Delete/5
+    // GET: AdminArea/Users/DeleteModal/5 - نمایش مودال حذف مشتری
+    [HttpGet]
+    public async Task<IActionResult> DeleteModal(int id)
+    {
+        var user = await _unitOfWork.Users.GetByIdAsync(id);
+        if (user == null)
+        {
+            return NotFound();
+        }
+
+        var viewModel = new UserViewModel
+        {
+            Id = user.Id,
+            Username = user.Username,
+            Email = user.Email,
+            FirstName = user.FirstName,
+            LastName = user.LastName,
+            PhoneNumber = user.PhoneNumber,
+            Status = user.Status,
+            CustomerType = user.CustomerType,
+            CreatedDate = user.CreatedDate
+        };
+
+        return PartialView("_DeleteModal", viewModel);
+    }
+
+    // POST: AdminArea/Users/Delete/5
+    [HttpPost]
+    [ValidateAntiForgeryToken]
     public async Task<IActionResult> Delete(int id)
     {
         var user = await _unitOfWork.Users.GetByIdAsync(id);
@@ -490,6 +518,9 @@ public class UsersController : Controller
             user.LastName
         };
 
+        // تعیین مسیر بازگشت بر اساس نوع کاربر
+        var isCustomer = user.CustomerType == CustomerType.Customer;
+
         // حذف نرم (Soft Delete)
         _unitOfWork.Users.SoftDelete(user);
         await _unitOfWork.SaveChangesAsync();
@@ -498,7 +529,7 @@ public class UsersController : Controller
         await _auditLogService.LogDeleteAsync("User", user.Id, oldValues, $"حذف کاربر: {user.Username}");
 
         TempData["SuccessMessage"] = $"کاربر {user.Username} با موفقیت حذف شد";
-        return RedirectToAction(nameof(Index));
+        return RedirectToAction(isCustomer ? nameof(Customers) : nameof(Index));
     }
 
     // GET: AdminArea/Users/AssignRole/5

@@ -1,0 +1,51 @@
+﻿@model ResnaWebServices.DataLayer.ViewModels.UserViewModel
+
+<div class="modal-dialog" role="document">
+    <div class="modal-content">
+        <div class="block block-rounded block-themed block-transparent mb-0">
+            <div class="block-header bg-danger-light">
+                <h3 class="block-title">حذف مشتری</h3>
+                <div class="block-options">
+                    <button aria-label="Close" class="btn-block-option" data-bs-dismiss="modal" type="button">
+                        <i class="fa fa-fw fa-times"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <form asp-area="AdminArea" asp-controller="Users" asp-action="Delete" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.Id" />
+                
+                <div class="block-content">
+                    <div class="text-center py-4">
+                        <div class="display-4 text-danger mb-3">
+                            <i class="fa fa-trash"></i>
+                        </div>
+                        <h4 class="fw-bold mb-3">آیا از حذف مشتری <strong>@Model.Username</strong> اطمینان دارید؟</h4>
+                        <p class="text-muted">این عملیات قابل بازگشت نیست.</p>
+                    </div>
+                    
+                    <div class="alert alert-warning">
+                        <i class="fa fa-exclamation-triangle me-1"></i>
+                        <strong>اطلاعات مشتری:</strong>
+                        <ul class="mb-0 mt-2">
+                            <li>نام: @Model.FullName</li>
+                            <li>ایمیل: @Model.Email</li>
+                            @if (!string.IsNullOrEmpty(Model.PhoneNumber))
+                            {
+                                <li>شماره تماس: @Model.PhoneNumber</li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="block-content block-content-full text-end bg-body">
+                    <button class="btn btn-sm btn-alt-secondary" data-bs-dismiss="modal" type="button">انصراف</button>
+                    <button class="btn btn-sm btn-danger" type="submit">
+                        <i class="fa fa-trash me-1"></i>حذف مشتری
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
