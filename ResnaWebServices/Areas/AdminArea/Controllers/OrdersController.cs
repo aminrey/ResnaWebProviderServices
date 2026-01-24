@@ -160,19 +160,55 @@ public class OrdersController : Controller
     {
         try
         {
-            var order = await _orderService.ActivateOrderAsync(id, serviceStartDate);
+            var adminUserId = GetCurrentUserId();
+            
+            // استفاده از متد جدید با بررسی مراحل کارتابل
+            var result = await _orderService.ActivateOrderWithCheckAsync(id, adminUserId, serviceStartDate);
 
+            if (!result.Success)
+            {
+                TempData["ErrorMessage"] = result.Message;
+                return RedirectToAction(nameof(Details), new { id });
+            }
+
+            // ثبت لاگ فعال‌سازی
             await _auditLogService.LogAsync(
                 LogType.Update,
-                $"فعال‌سازی سرویس سفارش {order.OrderNumber}",
+                $"فعال‌سازی سرویس سفارش {result.OrderNumber} - {result.ServicesCreated} سرویس ایجاد شد" +
+                (result.HasWarning ? $" (اخطار: {result.WarningMessage})" : ""),
                 "WebOrder",
-                id);
+                id,
+                null,
+                new { 
+                    ServicesCreated = result.ServicesCreated, 
+                    ServiceNumbers = result.ServiceNumbers,
+                    HasWarning = result.HasWarning,
+                    WarningMessage = result.WarningMessage
+                });
 
-            TempData["SuccessMessage"] = $"سرویس سفارش {order.OrderNumber} با موفقیت فعال شد";
+            // نمایش پیام موفقیت و اخطار در صورت وجود
+            if (result.HasWarning)
+            {
+                TempData["WarningMessage"] = $"سرویس با موفقیت فعال شد، اما توجه: {result.WarningMessage}";
+            }
+            else
+            {
+                TempData["SuccessMessage"] = $"سرویس سفارش {result.OrderNumber} با موفقیت فعال شد ({result.ServicesCreated} سرویس ایجاد شد)";
+            }
+
             return RedirectToAction(nameof(Details), new { id });
         }
         catch (Exception ex)
         {
+            // ثبت لاگ خطا
+            await _auditLogService.LogAsync(
+                LogType.Error,
+                $"خطا در فعال‌سازی سفارش #{id}: {ex.Message}",
+                "WebOrder",
+                id,
+                logLevel: CommonLayer.Enums.LogLevel.Error,
+                errorDetails: ex.StackTrace);
+
             TempData["ErrorMessage"] = ex.Message;
             return RedirectToAction(nameof(Details), new { id });
         }
@@ -189,6 +225,11 @@ public class OrdersController : Controller
         {
             return NotFound();
         }
+
+        // بررسی مراحل کارتابل
+        var approvalCheck = await _orderService.CheckPendingApprovalsAsync(id);
+        ViewBag.ApprovalCheck = approvalCheck;
+
         return PartialView("_ActivateModal", order);
     }
 
@@ -231,6 +272,140 @@ public class OrdersController : Controller
             return NotFound();
         }
         return PartialView("_CancelModal", order);
+    }
+
+    /// <summary>
+    /// نمایش مودال غیرفعال‌سازی سفارش
+    /// </summary>
+    [HttpGet]
+    public async Task<IActionResult> DeactivateModal(int id)
+    {
+        var order = await _orderService.GetOrderAsync(id);
+        if (order == null)
+        {
+            return NotFound();
+        }
+        return PartialView("_DeactivateModal", order);
+    }
+
+    /// <summary>
+    /// غیرفعال‌سازی سفارش
+    /// </summary>
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Deactivate(int id, string reason)
+    {
+        try
+        {
+            if (string.IsNullOrWhiteSpace(reason))
+            {
+                TempData["ErrorMessage"] = "لطفاً دلیل غیرفعال‌سازی را وارد کنید";
+                return RedirectToAction(nameof(Details), new { id });
+            }
+
+            var adminUserId = GetCurrentUserId();
+            var result = await _orderService.DeactivateOrderAsync(id, adminUserId, reason);
+
+            if (!result.Success)
+            {
+                TempData["ErrorMessage"] = result.Message;
+                return RedirectToAction(nameof(Details), new { id });
+            }
+
+            // ثبت لاگ غیرفعال‌سازی
+            await _auditLogService.LogAsync(
+                LogType.Update,
+                $"غیرفعال‌سازی سفارش {result.OrderNumber} - دلیل: {reason}",
+                "WebOrder",
+                id,
+                new { Status = "Active" },
+                new { 
+                    Status = "Suspended", 
+                    Reason = reason,
+                    SuspendedServices = result.SuspendedServicesCount 
+                });
+
+            TempData["SuccessMessage"] = $"سفارش {result.OrderNumber} غیرفعال شد ({result.SuspendedServicesCount} سرویس تعلیق شد)";
+            return RedirectToAction(nameof(Details), new { id });
+        }
+        catch (Exception ex)
+        {
+            // ثبت لاگ خطا
+            await _auditLogService.LogAsync(
+                LogType.Error,
+                $"خطا در غیرفعال‌سازی سفارش #{id}: {ex.Message}",
+                "WebOrder",
+                id,
+                logLevel: CommonLayer.Enums.LogLevel.Error,
+                errorDetails: ex.StackTrace);
+
+            TempData["ErrorMessage"] = ex.Message;
+            return RedirectToAction(nameof(Details), new { id });
+        }
+    }
+
+    /// <summary>
+    /// نمایش مودال فعال‌سازی مجدد
+    /// </summary>
+    [HttpGet]
+    public async Task<IActionResult> ReactivateModal(int id)
+    {
+        var order = await _orderService.GetOrderAsync(id);
+        if (order == null)
+        {
+            return NotFound();
+        }
+        return PartialView("_ReactivateModal", order);
+    }
+
+    /// <summary>
+    /// فعال‌سازی مجدد سفارش تعلیق شده
+    /// </summary>
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> Reactivate(int id, string? notes)
+    {
+        try
+        {
+            var adminUserId = GetCurrentUserId();
+            var result = await _orderService.ReactivateOrderAsync(id, adminUserId, notes);
+
+            if (!result.Success)
+            {
+                TempData["ErrorMessage"] = result.Message;
+                return RedirectToAction(nameof(Details), new { id });
+            }
+
+            // ثبت لاگ فعال‌سازی مجدد
+            await _auditLogService.LogAsync(
+                LogType.Update,
+                $"فعال‌سازی مجدد سفارش {result.OrderNumber}" + (!string.IsNullOrEmpty(notes) ? $" - توضیحات: {notes}" : ""),
+                "WebOrder",
+                id,
+                new { Status = "Suspended" },
+                new { 
+                    Status = "Active", 
+                    Notes = notes,
+                    ReactivatedServices = result.ReactivatedServicesCount 
+                });
+
+            TempData["SuccessMessage"] = $"سفارش {result.OrderNumber} فعال شد ({result.ReactivatedServicesCount} سرویس فعال شد)";
+            return RedirectToAction(nameof(Details), new { id });
+        }
+        catch (Exception ex)
+        {
+            // ثبت لاگ خطا
+            await _auditLogService.LogAsync(
+                LogType.Error,
+                $"خطا در فعال‌سازی مجدد سفارش #{id}: {ex.Message}",
+                "WebOrder",
+                id,
+                logLevel: CommonLayer.Enums.LogLevel.Error,
+                errorDetails: ex.StackTrace);
+
+            TempData["ErrorMessage"] = ex.Message;
+            return RedirectToAction(nameof(Details), new { id });
+        }
     }
 
     /// <summary>

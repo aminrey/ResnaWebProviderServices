@@ -510,4 +510,86 @@ public class OrderItemSummaryViewModel
     public decimal Total { get; set; }
 }
 
+/// <summary>
+/// نتیجه بررسی مراحل تأیید کارتابل
+/// </summary>
+public class ApprovalCheckResult
+{
+    /// <summary>
+    /// آیا همه مراحل تأیید شده‌اند
+    /// </summary>
+    public bool AllApproved { get; set; }
+
+    /// <summary>
+    /// آیا سفارش نیاز به تأیید کارتابل دارد
+    /// </summary>
+    public bool RequiresApproval { get; set; }
+
+    /// <summary>
+    /// مراحل تأیید نشده
+    /// </summary>
+    public List<PendingApprovalInfo> PendingSteps { get; set; } = new();
+
+    /// <summary>
+    /// پیام خلاصه
+    /// </summary>
+    public string Message { get; set; } = "";
+}
+
+/// <summary>
+/// اطلاعات مرحله تأیید نشده
+/// </summary>
+public class PendingApprovalInfo
+{
+    public int ApprovalId { get; set; }
+    public OrderApprovalSteps Step { get; set; }
+    public string StepDisplayName { get; set; } = "";
+    public ApprovalStatus Status { get; set; }
+    public DateTime? DueDate { get; set; }
+    public bool IsOverdue { get; set; }
+}
+
+/// <summary>
+/// نتیجه فعال‌سازی سفارش
+/// </summary>
+public class ActivationResult
+{
+    public bool Success { get; set; }
+    public string Message { get; set; } = "";
+    public bool HasWarning { get; set; }
+    public string? WarningMessage { get; set; }
+    public int OrderId { get; set; }
+    public string? OrderNumber { get; set; }
+    public int ServicesCreated { get; set; }
+    public List<string> ServiceNumbers { get; set; } = new();
+}
+
+/// <summary>
+/// نتیجه غیرفعال‌سازی سفارش
+/// </summary>
+public class DeactivationResult
+{
+    public bool Success { get; set; }
+    public string Message { get; set; } = "";
+    public int OrderId { get; set; }
+    public string? OrderNumber { get; set; }
+    public int SuspendedServicesCount { get; set; }
+    public List<string> SuspendedServiceNumbers { get; set; } = new();
+    public string? Reason { get; set; }
+}
+
+/// <summary>
+/// نتیجه فعال‌سازی مجدد سفارش
+/// </summary>
+public class ReactivationResult
+{
+    public bool Success { get; set; }
+    public string Message { get; set; } = "";
+    public int OrderId { get; set; }
+    public string? OrderNumber { get; set; }
+    public int ReactivatedServicesCount { get; set; }
+    public List<string> ReactivatedServiceNumbers { get; set; } = new();
+    public string? Notes { get; set; }
+}
+
 #endregion

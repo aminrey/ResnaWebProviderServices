@@ -53,6 +53,18 @@
                                     <i class="fa fa-play me-1"></i> فعال‌سازی
                                 </button>
                             }
+                            @if (Model.StatusName == "Active")
+                            {
+                                <button type="button" class="btn btn-warning" data-toggle="modal-ajax" href="@Url.Action("DeactivateModal", "Orders", new { area = "AdminArea", id = Model.Id })">
+                                    <i class="fa fa-pause me-1"></i> غیرفعال‌سازی
+                                </button>
+                            }
+                            @if (Model.StatusName == "Suspended")
+                            {
+                                <button type="button" class="btn btn-success" data-toggle="modal-ajax" href="@Url.Action("ReactivateModal", "Orders", new { area = "AdminArea", id = Model.Id })">
+                                    <i class="fa fa-play me-1"></i> فعال‌سازی مجدد
+                                </button>
+                            }
                             @if (Model.StatusName == "Pending" || Model.StatusName == "Paid")
                             {
                                 <button type="button" class="btn btn-danger" data-toggle="modal-ajax" href="@Url.Action("CancelModal", "Orders", new { area = "AdminArea", id = Model.Id })">

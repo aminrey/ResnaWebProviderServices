@@ -65,6 +65,26 @@ public interface IOrderService
     /// بررسی مالکیت سفارش
     /// </summary>
     Task<bool> IsOrderOwnerAsync(int orderId, int userId);
+
+    /// <summary>
+    /// بررسی مراحل تأیید نشده کارتابل
+    /// </summary>
+    Task<ApprovalCheckResult> CheckPendingApprovalsAsync(int orderId);
+
+    /// <summary>
+    /// فعال‌سازی سرویس با بررسی مراحل کارتابل
+    /// </summary>
+    Task<ActivationResult> ActivateOrderWithCheckAsync(int orderId, int adminUserId, DateTime? serviceStartDate = null);
+
+    /// <summary>
+    /// غیرفعال‌سازی سفارش و تعلیق سرویس‌ها
+    /// </summary>
+    Task<DeactivationResult> DeactivateOrderAsync(int orderId, int adminUserId, string reason);
+
+    /// <summary>
+    /// فعال‌سازی مجدد سفارش تعلیق شده
+    /// </summary>
+    Task<ReactivationResult> ReactivateOrderAsync(int orderId, int adminUserId, string? notes = null);
 }
 
 /// <summary>
@@ -288,6 +308,9 @@ public class OrderService : IOrderService
         order.ExpiryDate = expiryDate;
         order.ModifiedDate = DateTime.Now;
 
+        // لیست سرویس‌های ایجاد شده برای ثبت لاگ بعداً
+        var createdServices = new List<WebService>();
+
         // ایجاد سرویس در حال استفاده برای هر آیتم سفارش
         foreach (var item in order.Items)
         {
@@ -316,20 +339,29 @@ public class OrderService : IOrderService
                 };
 
                 await _unitOfWork.Services.AddAsync(service);
-
-                // ثبت لاگ ایجاد سرویس
-                var log = new WebServiceLog
-                {
-                    ServiceId = service.Id,
-                    Action = ServiceLogAction.Created,
-                    Message = $"سرویس در حال استفاده از سفارش {order.OrderNumber} ایجاد شد",
-                    IsSuccess = true
-                };
-                await _unitOfWork.ServiceLogs.AddAsync(log);
+                createdServices.Add(service);
             }
         }
 
         _unitOfWork.Orders.Update(order);
+        
+        // ذخیره سرویس‌ها برای دریافت Id
+        await _unitOfWork.SaveChangesAsync();
+
+        // ثبت لاگ برای هر سرویس (بعد از SaveChanges برای داشتن Id معتبر)
+        foreach (var service in createdServices)
+        {
+            var log = new WebServiceLog
+            {
+                ServiceId = service.Id,
+                Action = ServiceLogAction.Created,
+                Message = $"سرویس در حال استفاده از سفارش {order.OrderNumber} ایجاد شد",
+                IsSuccess = true
+            };
+            await _unitOfWork.ServiceLogs.AddAsync(log);
+        }
+
+        // ذخیره لاگ‌ها
         await _unitOfWork.SaveChangesAsync();
 
         return await GetOrderAsync(orderId) ?? throw new InvalidOperationException("خطا");
@@ -565,6 +597,9 @@ public class OrderService : IOrderService
         order.AdminNotes = "[فعال‌سازی خودکار]";
         order.ModifiedDate = DateTime.Now;
 
+        // لیست سرویس‌های ایجاد شده برای ثبت لاگ
+        var createdServices = new List<WebService>();
+
         // ایجاد سرویس‌ها
         foreach (var item in order.Items)
         {
@@ -597,20 +632,29 @@ public class OrderService : IOrderService
                 };
 
                 await _unitOfWork.Services.AddAsync(service);
-
-                // ثبت لاگ
-                var log = new WebServiceLog
-                {
-                    ServiceId = service.Id,
-                    Action = ServiceLogAction.Created,
-                    Message = $"سرویس از سفارش {order.OrderNumber} با فعال‌سازی خودکار ایجاد شد",
-                    IsSuccess = true
-                };
-                await _unitOfWork.ServiceLogs.AddAsync(log);
+                createdServices.Add(service);
             }
         }
 
         _unitOfWork.Orders.Update(order);
+        
+        // ذخیره سرویس‌ها برای دریافت Id
+        await _unitOfWork.SaveChangesAsync();
+
+        // ثبت لاگ برای هر سرویس (بعد از SaveChanges)
+        foreach (var service in createdServices)
+        {
+            var log = new WebServiceLog
+            {
+                ServiceId = service.Id,
+                Action = ServiceLogAction.Created,
+                Message = $"سرویس از سفارش {order.OrderNumber} با فعال‌سازی خودکار ایجاد شد",
+                IsSuccess = true
+            };
+            await _unitOfWork.ServiceLogs.AddAsync(log);
+        }
+
+        // ذخیره لاگ‌ها
         await _unitOfWork.SaveChangesAsync();
 
         return await GetOrderAsync(orderId) ?? throw new InvalidOperationException("خطا");
@@ -623,6 +667,396 @@ public class OrderService : IOrderService
     {
         var order = await _unitOfWork.Orders.GetByIdAsync(orderId);
         return order?.UserId == userId;
+    }
+
+    /// <summary>
+    /// بررسی مراحل تأیید نشده کارتابل
+    /// </summary>
+    public async Task<ApprovalCheckResult> CheckPendingApprovalsAsync(int orderId)
+    {
+        var result = new ApprovalCheckResult();
+        
+        // دریافت تأییدات سفارش
+        var approvals = await _unitOfWork.OrderApprovals.GetByOrderIdAsync(orderId);
+        var approvalList = approvals.ToList();
+
+        // اگر تأییدی وجود ندارد، نیازی به تأیید نیست
+        if (!approvalList.Any())
+        {
+            result.RequiresApproval = false;
+            result.AllApproved = true;
+            result.Message = "این سفارش نیاز به تأیید کارتابل ندارد";
+            return result;
+        }
+
+        result.RequiresApproval = true;
+
+        // بررسی مراحل تأیید نشده
+        var pendingApprovals = approvalList
+            .Where(a => a.Status == ApprovalStatus.Pending || a.Status == ApprovalStatus.Rejected)
+            .ToList();
+
+        if (!pendingApprovals.Any())
+        {
+            result.AllApproved = true;
+            result.Message = "تمام مراحل کارتابل تأیید شده‌اند";
+            return result;
+        }
+
+        result.AllApproved = false;
+        result.PendingSteps = pendingApprovals.Select(a => new PendingApprovalInfo
+        {
+            ApprovalId = a.Id,
+            Step = a.Step,
+            StepDisplayName = GetStepDisplayName(a.Step),
+            Status = a.Status,
+            DueDate = a.DueDate,
+            IsOverdue = a.DueDate.HasValue && a.DueDate.Value < DateTime.Now
+        }).ToList();
+
+        // ساخت پیام
+        var stepNames = result.PendingSteps.Select(s => s.StepDisplayName);
+        result.Message = $"مراحل زیر تأیید نشده‌اند: {string.Join("، ", stepNames)}";
+
+        return result;
+    }
+
+    /// <summary>
+    /// فعال‌سازی سرویس با بررسی مراحل کارتابل
+    /// </summary>
+    public async Task<ActivationResult> ActivateOrderWithCheckAsync(int orderId, int adminUserId, DateTime? serviceStartDate = null)
+    {
+        var result = new ActivationResult { OrderId = orderId };
+
+        try
+        {
+            var order = await _unitOfWork.Orders.GetWithDetailsAsync(orderId);
+            if (order == null)
+            {
+                result.Success = false;
+                result.Message = "سفارش یافت نشد";
+                return result;
+            }
+
+            result.OrderNumber = order.OrderNumber;
+
+            // بررسی وضعیت فعلی
+            if (order.Status?.Key != OrderStatusKeys.Confirmed)
+            {
+                result.Success = false;
+                result.Message = "فقط سفارشات تأیید شده قابل فعال‌سازی هستند";
+                return result;
+            }
+
+            // بررسی مراحل کارتابل
+            var approvalCheck = await CheckPendingApprovalsAsync(orderId);
+            if (approvalCheck.RequiresApproval && !approvalCheck.AllApproved)
+            {
+                result.HasWarning = true;
+                result.WarningMessage = approvalCheck.Message;
+            }
+
+            // دریافت وضعیت‌ها
+            var activeStatus = await _unitOfWork.OrderStatuses.GetByKeyAsync(OrderStatusKeys.Active);
+            var pendingProviderStatus = await _unitOfWork.ServiceStatuses.GetByKeyAsync(ServiceStatusKeys.PendingProvider);
+
+            if (activeStatus == null || pendingProviderStatus == null)
+            {
+                result.Success = false;
+                result.Message = "وضعیت‌های مورد نیاز یافت نشدند";
+                return result;
+            }
+
+            var startDate = serviceStartDate ?? DateTime.Now;
+            var maxDuration = order.Items.Max(i => i.DurationMonths);
+            var expiryDate = startDate.AddMonths(maxDuration);
+
+            // به‌روزرسانی سفارش
+            order.StatusId = activeStatus.Id;
+            order.ActivatedDate = startDate;
+            order.ExpiryDate = expiryDate;
+            order.ModifiedDate = DateTime.Now;
+
+            // لیست سرویس‌های ایجاد شده
+            var createdServices = new List<WebService>();
+
+            // ایجاد سرویس‌ها
+            foreach (var item in order.Items)
+            {
+                item.ServiceStartDate = startDate;
+                item.ServiceEndDate = startDate.AddMonths(item.DurationMonths);
+                _unitOfWork.OrderItems.Update(item);
+
+                for (int i = 0; i < item.Quantity; i++)
+                {
+                    var serviceNumber = await GenerateServiceNumberAsync();
+                    var service = new WebService
+                    {
+                        ServiceNumber = serviceNumber,
+                        UserId = order.UserId,
+                        ProductItemId = item.ProductItemId,
+                        OrderItemId = item.Id,
+                        StatusId = pendingProviderStatus.Id,
+                        ProvisioningMode = ProvisioningMode.Manual,
+                        DurationMonths = item.DurationMonths,
+                        PaidAmount = item.UnitPrice,
+                        Currency = order.Currency,
+                        StartDate = startDate,
+                        ExpiryDate = startDate.AddMonths(item.DurationMonths),
+                        CustomerNotes = order.CustomerNotes
+                    };
+
+                    await _unitOfWork.Services.AddAsync(service);
+                    createdServices.Add(service);
+                }
+            }
+
+            _unitOfWork.Orders.Update(order);
+            await _unitOfWork.SaveChangesAsync();
+
+            // ثبت لاگ برای هر سرویس
+            foreach (var service in createdServices)
+            {
+                var log = new WebServiceLog
+                {
+                    ServiceId = service.Id,
+                    Action = ServiceLogAction.Created,
+                    Message = $"سرویس از سفارش {order.OrderNumber} توسط ادمین فعال شد" + 
+                              (result.HasWarning ? " (با اخطار مراحل کارتابل)" : ""),
+                    IsSuccess = true,
+                    UserId = adminUserId
+                };
+                await _unitOfWork.ServiceLogs.AddAsync(log);
+                result.ServiceNumbers.Add(service.ServiceNumber);
+            }
+
+            await _unitOfWork.SaveChangesAsync();
+
+            result.Success = true;
+            result.ServicesCreated = createdServices.Count;
+            result.Message = $"{createdServices.Count} سرویس با موفقیت ایجاد شد";
+
+            return result;
+        }
+        catch (Exception ex)
+        {
+            result.Success = false;
+            result.Message = $"خطا در فعال‌سازی: {ex.Message}";
+            return result;
+        }
+    }
+
+    /// <summary>
+    /// غیرفعال‌سازی سفارش و تعلیق سرویس‌های مرتبط
+    /// </summary>
+    public async Task<DeactivationResult> DeactivateOrderAsync(int orderId, int adminUserId, string reason)
+    {
+        var result = new DeactivationResult { OrderId = orderId, Reason = reason };
+
+        try
+        {
+            var order = await _unitOfWork.Orders.GetWithDetailsAsync(orderId);
+            if (order == null)
+            {
+                result.Success = false;
+                result.Message = "سفارش یافت نشد";
+                return result;
+            }
+
+            result.OrderNumber = order.OrderNumber;
+
+            // بررسی وضعیت فعلی - فقط سفارشات فعال قابل غیرفعال‌سازی هستند
+            if (order.Status?.Key != OrderStatusKeys.Active)
+            {
+                result.Success = false;
+                result.Message = "فقط سفارشات فعال قابل غیرفعال‌سازی هستند";
+                return result;
+            }
+
+            // دریافت وضعیت تعلیق شده برای سفارش
+            var suspendedOrderStatus = await _unitOfWork.OrderStatuses.GetByKeyAsync(OrderStatusKeys.Suspended);
+            if (suspendedOrderStatus == null)
+            {
+                // اگر وضعیت تعلیق وجود ندارد، از وضعیت تأیید شده استفاده می‌کنیم
+                suspendedOrderStatus = await _unitOfWork.OrderStatuses.GetByKeyAsync(OrderStatusKeys.Confirmed);
+            }
+
+            // دریافت وضعیت تعلیق برای سرویس
+            var suspendedServiceStatus = await _unitOfWork.ServiceStatuses.GetByKeyAsync(ServiceStatusKeys.Suspended);
+            if (suspendedServiceStatus == null)
+            {
+                result.Success = false;
+                result.Message = "وضعیت تعلیق سرویس یافت نشد";
+                return result;
+            }
+
+            // به‌روزرسانی وضعیت سفارش
+            var previousStatus = order.StatusId;
+            order.StatusId = suspendedOrderStatus?.Id ?? order.StatusId;
+            order.AdminNotes = $"[غیرفعال‌سازی توسط ادمین] {reason}\n{order.AdminNotes}";
+            order.ModifiedDate = DateTime.Now;
+
+            _unitOfWork.Orders.Update(order);
+
+            // تعلیق سرویس‌های مرتبط
+            var services = await _unitOfWork.Services.GetByOrderIdAsync(orderId);
+            var servicesList = services.ToList();
+
+            foreach (var service in servicesList)
+            {
+                // فقط سرویس‌های فعال را تعلیق کن
+                if (service.Status?.Key == ServiceStatusKeys.Active || 
+                    service.Status?.Key == ServiceStatusKeys.PendingProvider)
+                {
+                    service.StatusId = suspendedServiceStatus.Id;
+                    service.SuspendedDate = DateTime.Now;
+                    service.ModifiedDate = DateTime.Now;
+
+                    _unitOfWork.Services.Update(service);
+
+                    // ثبت لاگ تعلیق سرویس
+                    var log = new WebServiceLog
+                    {
+                        ServiceId = service.Id,
+                        Action = ServiceLogAction.Suspended,
+                        Message = $"سرویس توسط ادمین غیرفعال شد - دلیل: {reason}",
+                        IsSuccess = true,
+                        UserId = adminUserId
+                    };
+                    await _unitOfWork.ServiceLogs.AddAsync(log);
+
+                    result.SuspendedServiceNumbers.Add(service.ServiceNumber);
+                }
+            }
+
+            await _unitOfWork.SaveChangesAsync();
+
+            result.Success = true;
+            result.SuspendedServicesCount = result.SuspendedServiceNumbers.Count;
+            result.Message = $"سفارش غیرفعال شد و {result.SuspendedServicesCount} سرویس تعلیق شد";
+
+            return result;
+        }
+        catch (Exception ex)
+        {
+            result.Success = false;
+            result.Message = $"خطا در غیرفعال‌سازی: {ex.Message}";
+            return result;
+        }
+    }
+
+    /// <summary>
+    /// فعال‌سازی مجدد سفارش تعلیق شده و سرویس‌های مرتبط
+    /// </summary>
+    public async Task<ReactivationResult> ReactivateOrderAsync(int orderId, int adminUserId, string? notes = null)
+    {
+        var result = new ReactivationResult { OrderId = orderId, Notes = notes };
+
+        try
+        {
+            var order = await _unitOfWork.Orders.GetWithDetailsAsync(orderId);
+            if (order == null)
+            {
+                result.Success = false;
+                result.Message = "سفارش یافت نشد";
+                return result;
+            }
+
+            result.OrderNumber = order.OrderNumber;
+
+            // بررسی وضعیت فعلی - فقط سفارشات تعلیق شده قابل فعال‌سازی مجدد هستند
+            if (order.Status?.Key != OrderStatusKeys.Suspended)
+            {
+                result.Success = false;
+                result.Message = "فقط سفارشات تعلیق شده قابل فعال‌سازی مجدد هستند";
+                return result;
+            }
+
+            // دریافت وضعیت فعال برای سفارش
+            var activeOrderStatus = await _unitOfWork.OrderStatuses.GetByKeyAsync(OrderStatusKeys.Active);
+            if (activeOrderStatus == null)
+            {
+                result.Success = false;
+                result.Message = "وضعیت فعال سفارش یافت نشد";
+                return result;
+            }
+
+            // دریافت وضعیت فعال برای سرویس
+            var activeServiceStatus = await _unitOfWork.ServiceStatuses.GetByKeyAsync(ServiceStatusKeys.Active);
+            if (activeServiceStatus == null)
+            {
+                result.Success = false;
+                result.Message = "وضعیت فعال سرویس یافت نشد";
+                return result;
+            }
+
+            // به‌روزرسانی وضعیت سفارش
+            order.StatusId = activeOrderStatus.Id;
+            order.AdminNotes = $"[فعال‌سازی مجدد توسط ادمین] {notes}\n{order.AdminNotes}";
+            order.ModifiedDate = DateTime.Now;
+
+            _unitOfWork.Orders.Update(order);
+
+            // فعال‌سازی مجدد سرویس‌های تعلیق شده
+            var services = await _unitOfWork.Services.GetByOrderIdAsync(orderId);
+            var servicesList = services.ToList();
+
+            foreach (var service in servicesList)
+            {
+                // فقط سرویس‌های تعلیق شده را فعال کن
+                if (service.Status?.Key == ServiceStatusKeys.Suspended)
+                {
+                    service.StatusId = activeServiceStatus.Id;
+                    service.SuspendedDate = null;
+                    service.ModifiedDate = DateTime.Now;
+
+                    _unitOfWork.Services.Update(service);
+
+                    // ثبت لاگ فعال‌سازی مجدد سرویس
+                    var log = new WebServiceLog
+                    {
+                        ServiceId = service.Id,
+                        Action = ServiceLogAction.Activated,
+                        Message = $"سرویس توسط ادمین مجدداً فعال شد" + (!string.IsNullOrEmpty(notes) ? $" - توضیحات: {notes}" : ""),
+                        IsSuccess = true,
+                        UserId = adminUserId
+                    };
+                    await _unitOfWork.ServiceLogs.AddAsync(log);
+
+                    result.ReactivatedServiceNumbers.Add(service.ServiceNumber);
+                }
+            }
+
+            await _unitOfWork.SaveChangesAsync();
+
+            result.Success = true;
+            result.ReactivatedServicesCount = result.ReactivatedServiceNumbers.Count;
+            result.Message = $"سفارش فعال شد و {result.ReactivatedServicesCount} سرویس فعال شد";
+
+            return result;
+        }
+        catch (Exception ex)
+        {
+            result.Success = false;
+            result.Message = $"خطا در فعال‌سازی مجدد: {ex.Message}";
+            return result;
+        }
+    }
+
+    /// <summary>
+    /// دریافت نام نمایشی مرحله تأیید
+    /// </summary>
+    private static string GetStepDisplayName(OrderApprovalSteps step)
+    {
+        return step switch
+        {
+            OrderApprovalSteps.Accounting => "حسابداری",
+            OrderApprovalSteps.DocumentReview => "بررسی مدارک",
+            OrderApprovalSteps.TechnicalManager => "مدیر فنی",
+            OrderApprovalSteps.Delivery => "تحویل",
+            OrderApprovalSteps.Supervisor => "ناظر",
+            _ => step.ToString()
+        };
     }
 
     #region Private Methods
@@ -797,22 +1231,6 @@ public class OrderService : IOrderService
         }
 
         return viewModel;
-    }
-
-    /// <summary>
-    /// نام کامل مرحله
-    /// </summary>
-    private static string GetStepDisplayName(CommonLayer.Enums.OrderApprovalSteps step)
-    {
-        return step switch
-        {
-            CommonLayer.Enums.OrderApprovalSteps.Accounting => "تأیید حسابداری",
-            CommonLayer.Enums.OrderApprovalSteps.DocumentReview => "بررسی مدارک",
-            CommonLayer.Enums.OrderApprovalSteps.TechnicalManager => "تأیید مدیر فنی",
-            CommonLayer.Enums.OrderApprovalSteps.Delivery => "تحویل به مشتری",
-            CommonLayer.Enums.OrderApprovalSteps.Supervisor => "تأیید ناظر",
-            _ => step.ToString()
-        };
     }
 
     /// <summary>

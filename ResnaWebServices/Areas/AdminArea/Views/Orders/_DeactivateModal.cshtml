@@ -1,0 +1,61 @@
+﻿@model ResnaWebServices.DataLayer.ViewModels.OrderViewModel
+
+<div class="modal-dialog" role="document">
+    <div class="modal-content">
+        <div class="block block-rounded block-themed block-transparent mb-0">
+            <div class="block-header bg-warning">
+                <h3 class="block-title text-dark">غیرفعال‌سازی سفارش</h3>
+                <div class="block-options">
+                    <button aria-label="Close" class="btn-block-option" data-bs-dismiss="modal" type="button">
+                        <i class="fa fa-fw fa-times"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <form asp-area="AdminArea" asp-controller="Orders" asp-action="Deactivate" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.Id" />
+                
+                <div class="block-content">
+                    <div class="text-center py-4">
+                        <div class="display-4 text-warning mb-3">
+                            <i class="fa fa-pause-circle"></i>
+                        </div>
+                        <h4 class="fw-bold mb-3">غیرفعال‌سازی سفارش <strong>@Model.OrderNumber</strong></h4>
+                        <p class="text-muted">با غیرفعال‌سازی این سفارش، تمام سرویس‌های مرتبط نیز تعلیق خواهند شد.</p>
+                    </div>
+
+                    <div class="alert alert-warning d-flex align-items-start mb-3">
+                        <div class="flex-shrink-0">
+                            <i class="fa fa-exclamation-triangle fa-2x text-warning me-3"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <h5 class="alert-heading mb-2">توجه!</h5>
+                            <ul class="mb-0 pe-3">
+                                <li>سرویس‌های فعال مشتری تعلیق می‌شوند</li>
+                                <li>مشتری دیگر قادر به استفاده از سرویس‌ها نخواهد بود</li>
+                                <li>این عملیات قابل بازگشت است (می‌توانید مجدداً فعال کنید)</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">
+                            <span class="text-danger">*</span> دلیل غیرفعال‌سازی
+                        </label>
+                        <textarea name="reason" class="form-control" rows="3" required 
+                                  placeholder="لطفاً دلیل غیرفعال‌سازی را وارد کنید..."></textarea>
+                        <small class="text-muted">این توضیح در لاگ سیستم ثبت خواهد شد</small>
+                    </div>
+                </div>
+                
+                <div class="block-content block-content-full text-end bg-body">
+                    <button class="btn btn-sm btn-alt-secondary" data-bs-dismiss="modal" type="button">انصراف</button>
+                    <button class="btn btn-sm btn-warning" type="submit">
+                        <i class="fa fa-pause me-1"></i>غیرفعال‌سازی
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

@@ -205,6 +205,17 @@ public static class DbInitializer
                 IconClass = "fa-times-circle",
                 DisplayOrder = 6,
                 IsActive = true
+            },
+            new()
+            {
+                Name = "Suspended",
+                Key = "Suspended",
+                DisplayName = "تعلیق شده",
+                Description = "سفارش و سرویس‌ها توسط ادمین غیرفعال شده",
+                ColorClass = "warning",
+                IconClass = "fa-pause-circle",
+                DisplayOrder = 7,
+                IsActive = true
             }
         };
 

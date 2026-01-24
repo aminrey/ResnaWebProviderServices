@@ -93,6 +93,11 @@ public static class OrderStatusKeys
     public const string Cancelled = "Cancelled";
 
     /// <summary>
+    /// تعلیق شده (غیرفعال)
+    /// </summary>
+    public const string Suspended = "Suspended";
+
+    /// <summary>
     /// مرجوع شده
     /// </summary>
     public const string Refunded = "Refunded";

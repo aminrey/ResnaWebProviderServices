@@ -1,0 +1,59 @@
+﻿@model ResnaWebServices.DataLayer.ViewModels.OrderViewModel
+
+<div class="modal-dialog" role="document">
+    <div class="modal-content">
+        <div class="block block-rounded block-themed block-transparent mb-0">
+            <div class="block-header bg-success">
+                <h3 class="block-title">فعال‌سازی مجدد سفارش</h3>
+                <div class="block-options">
+                    <button aria-label="Close" class="btn-block-option" data-bs-dismiss="modal" type="button">
+                        <i class="fa fa-fw fa-times"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <form asp-area="AdminArea" asp-controller="Orders" asp-action="Reactivate" method="post">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.Id" />
+                
+                <div class="block-content">
+                    <div class="text-center py-4">
+                        <div class="display-4 text-success mb-3">
+                            <i class="fa fa-play-circle"></i>
+                        </div>
+                        <h4 class="fw-bold mb-3">فعال‌سازی مجدد سفارش <strong>@Model.OrderNumber</strong></h4>
+                        <p class="text-muted">با فعال‌سازی مجدد، تمام سرویس‌های تعلیق شده این سفارش مجدداً فعال خواهند شد.</p>
+                    </div>
+
+                    <div class="alert alert-info d-flex align-items-start mb-3">
+                        <div class="flex-shrink-0">
+                            <i class="fa fa-info-circle fa-2x text-info me-3"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <h5 class="alert-heading mb-2">توجه</h5>
+                            <ul class="mb-0 pe-3">
+                                <li>سرویس‌های تعلیق شده مجدداً فعال می‌شوند</li>
+                                <li>مشتری قادر به استفاده از سرویس‌ها خواهد بود</li>
+                                <li>تاریخ انقضای سرویس‌ها تغییر نمی‌کند</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">توضیحات (اختیاری)</label>
+                        <textarea name="notes" class="form-control" rows="2" 
+                                  placeholder="توضیحات فعال‌سازی مجدد..."></textarea>
+                        <small class="text-muted">این توضیح در لاگ سیستم ثبت خواهد شد</small>
+                    </div>
+                </div>
+                
+                <div class="block-content block-content-full text-end bg-body">
+                    <button class="btn btn-sm btn-alt-secondary" data-bs-dismiss="modal" type="button">انصراف</button>
+                    <button class="btn btn-sm btn-success" type="submit">
+                        <i class="fa fa-play me-1"></i>فعال‌سازی مجدد
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
