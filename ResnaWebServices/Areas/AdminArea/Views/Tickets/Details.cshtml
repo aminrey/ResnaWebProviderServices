@@ -1,0 +1,467 @@
+﻿@model ResnaWebServices.DataLayer.ViewModels.TicketViewModel
+@{
+    ViewData["Title"] = $"تیکت #{Model.TicketNumber}";
+    var settings = ViewBag.Settings as ResnaWebServices.DataLayer.ViewModels.TicketSettingsViewModel;
+    var statuses = ViewBag.Statuses as List<ResnaWebServices.DataLayer.ViewModels.TicketStatusViewModel>;
+    var priorities = ViewBag.Priorities as List<ResnaWebServices.DataLayer.ViewModels.TicketPriorityViewModel>;
+}
+
+<!-- Hero -->
+<div class="bg-body-light">
+    <div class="content content-full">
+        <div class="d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center">
+            <h1 class="flex-grow-1 fs-3 fw-semibold my-2 my-sm-3">
+                <i class="fa fa-ticket-alt text-primary me-2"></i>تیکت #@Model.TicketNumber
+                <span class="badge bg-@Model.StatusColor ms-2">@Model.StatusName</span>
+            </h1>
+            <nav class="flex-shrink-0 my-2 my-sm-0 ms-sm-3" aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a asp-area="AdminArea" asp-controller="Dashboard" asp-action="Index">داشبورد</a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a asp-action="Index">تیکت‌ها</a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">#@Model.TicketNumber</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+</div>
+
+<div class="content">
+    <div class="row">
+        <!-- ستون اصلی -->
+        <div class="col-lg-8">
+            <!-- اطلاعات تیکت -->
+            <div class="block block-rounded">
+                <div class="block-header block-header-default">
+                    <h3 class="block-title">@Model.Subject</h3>
+                    <div class="block-options">
+                        @if (Model.IsFirstResponseSlaBreached || Model.IsResolutionSlaBreached)
+                        {
+                            <span class="badge bg-danger me-2">
+                                <i class="fa fa-exclamation-triangle me-1"></i>نقض SLA
+                            </span>
+                        }
+                        <span class="badge bg-@Model.PriorityColor">@Model.PriorityName</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- پیام‌ها -->
+            <div class="block block-rounded">
+                <div class="block-header block-header-default">
+                    <h3 class="block-title">
+                        <i class="fa fa-comments me-1"></i>گفتگو
+                        <span class="badge bg-secondary">@Model.MessageCount پیام</span>
+                    </h3>
+                </div>
+                <div class="block-content">
+                    @foreach (var message in Model.Messages.OrderBy(m => m.CreatedDate))
+                    {
+                        var isCustomer = !message.IsStaffReply;
+                        var isInternal = message.IsInternalNote;
+
+                        <div class="d-flex mb-4 @(isCustomer ? "" : "flex-row-reverse")">
+                            <div class="flex-shrink-0">
+                                <div class="avatar @(isInternal ? "bg-warning" : isCustomer ? "bg-primary" : "bg-success") text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;">
+                                    <i class="fa @(isInternal ? "fa-lock" : isCustomer ? "fa-user" : "fa-headset")"></i>
+                                </div>
+                            </div>
+                            <div class="flex-grow-1 @(isCustomer ? "ms-3" : "me-3")">
+                                <div class="@(isInternal ? "bg-warning-light border border-warning" : "bg-body-light") rounded p-3">
+                                    <div class="d-flex justify-content-between mb-2">
+                                        <div>
+                                            <strong class="@(isInternal ? "text-warning" : isCustomer ? "text-primary" : "text-success")">
+                                                @(isCustomer ? Model.UserFullName : message.SenderName ?? "پشتیبانی")
+                                            </strong>
+                                            @if (isInternal)
+                                            {
+                                                <span class="badge bg-warning text-dark ms-2">یادداشت داخلی</span>
+                                            }
+                                            @if (message.MessageType == ResnaWebServices.DataLayer.Entities.Ticketing.TicketMessageType.System)
+                                            {
+                                                <span class="badge bg-secondary ms-2">سیستمی</span>
+                                            }
+                                        </div>
+                                        <small class="text-muted">@message.CreatedDateDisplay</small>
+                                    </div>
+                                    <div class="message-content">
+                                        @Html.Raw(message.ContentHtml ?? message.Content.Replace("\n", "<br>"))
+                                    </div>
+
+                                    @if (message.Attachments.Any())
+                                    {
+                                        <div class="mt-3 pt-3 border-top">
+                                            <small class="text-muted d-block mb-2">
+                                                <i class="fa fa-paperclip me-1"></i>فایل‌های ضمیمه:
+                                            </small>
+                                            <div class="d-flex flex-wrap gap-2">
+                                                @foreach (var attachment in message.Attachments)
+                                                {
+                                                    <a asp-action="DownloadAttachment" asp-route-id="@attachment.Id" class="btn btn-sm btn-alt-secondary">
+                                                        <i class="fa @attachment.FileIconClass me-1"></i>
+                                                        @attachment.OriginalFileName
+                                                        <span class="text-muted small">(@attachment.FileSizeDisplay)</span>
+                                                    </a>
+                                                }
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <!-- فرم پاسخ -->
+            @if (Model.StatusKey != "Closed")
+            {
+                <div class="block block-rounded">
+                    <div class="block-header block-header-default">
+                        <h3 class="block-title"><i class="fa fa-reply me-1"></i>ارسال پاسخ</h3>
+                    </div>
+                    <div class="block-content">
+                        <form asp-action="Reply" method="post" enctype="multipart/form-data">
+                            <input type="hidden" name="TicketId" value="@Model.Id" />
+
+                            <div class="mb-3">
+                                <textarea class="form-control" name="Content" rows="5" placeholder="پاسخ خود را بنویسید..." required></textarea>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label">فایل‌های ضمیمه</label>
+                                <input type="file" class="form-control" name="files" multiple>
+                            </div>
+
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    <input class="form-check-input" type="checkbox" name="IsInternalNote" value="true" id="isInternalNote">
+                                    <label class="form-check-label" for="isInternalNote">
+                                        <i class="fa fa-lock text-warning me-1"></i>یادداشت داخلی (فقط برای کارکنان)
+                                    </label>
+                                </div>
+                            </div>
+
+                            <div class="d-flex justify-content-between">
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="fa fa-paper-plane me-1"></i> ارسال
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            }
+
+            <!-- تاریخچه ارجاع -->
+            @if (Model.AssignmentHistory.Any())
+            {
+                <div class="block block-rounded">
+                    <div class="block-header block-header-default">
+                        <h3 class="block-title"><i class="fa fa-history me-1"></i>تاریخچه ارجاع</h3>
+                    </div>
+                    <div class="block-content">
+                        <ul class="timeline timeline-alt">
+                            @foreach (var history in Model.AssignmentHistory.OrderByDescending(h => h.CreatedDate))
+                            {
+                                <li class="timeline-event">
+                                    <div class="timeline-event-icon bg-info">
+                                        <i class="fa fa-exchange-alt"></i>
+                                    </div>
+                                    <div class="timeline-event-block block block-rounded">
+                                        <div class="block-header block-header-default">
+                                            <h3 class="block-title">@history.ActionTypeDisplay</h3>
+                                            <div class="block-options">
+                                                <span class="small text-muted">@history.CreatedDateDisplay</span>
+                                            </div>
+                                        </div>
+                                        <div class="block-content block-content-full">
+                                            <p class="mb-1">
+                                                @if (!string.IsNullOrEmpty(history.FromDepartmentName))
+                                                {
+                                                    <span>از: <strong>@history.FromDepartmentName</strong></span>
+                                                }
+                                                @if (!string.IsNullOrEmpty(history.ToDepartmentName))
+                                                {
+                                                    <span class="mx-2">→</span>
+                                                    <span>به: <strong>@history.ToDepartmentName</strong></span>
+                                                }
+                                            </p>
+                                            @if (!string.IsNullOrEmpty(history.ToUserName))
+                                            {
+                                                <p class="mb-1">کاربر: <strong>@history.ToUserName</strong></p>
+                                            }
+                                            @if (!string.IsNullOrEmpty(history.Comments))
+                                            {
+                                                <p class="text-muted small mb-0">@history.Comments</p>
+                                            }
+                                            <p class="small text-muted mb-0">توسط: @history.AssignedByUserName</p>
+                                        </div>
+                                    </div>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- ستون کناری -->
+        <div class="col-lg-4">
+            <!-- اطلاعات تیکت -->
+            <div class="block block-rounded">
+                <div class="block-header block-header-default">
+                    <h3 class="block-title">اطلاعات تیکت</h3>
+                </div>
+                <div class="block-content">
+                    <ul class="list-group list-group-flush">
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span class="text-muted">شماره تیکت</span>
+                            <strong>@Model.TicketNumber</strong>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span class="text-muted">کاربر</span>
+                            <span>@Model.UserFullName</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span class="text-muted">ایمیل</span>
+                            <span class="small">@Model.UserEmail</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span class="text-muted">وضعیت</span>
+                            <span class="badge bg-@Model.StatusColor">@Model.StatusName</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span class="text-muted">اولویت</span>
+                            <span class="badge bg-@Model.PriorityColor">@Model.PriorityName</span>
+                        </li>
+                        @if (!string.IsNullOrEmpty(Model.CategoryName))
+                        {
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span class="text-muted">دسته‌بندی</span>
+                                <span>@Model.CategoryName</span>
+                            </li>
+                        }
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span class="text-muted">تاریخ ایجاد</span>
+                            <span>@Model.CreatedDateDisplay</span>
+                        </li>
+                        @if (Model.LastReplyDate.HasValue)
+                        {
+                            <li class="list-group-item d-flex justify-content-between">
+                                <span class="text-muted">آخرین پاسخ</span>
+                                <span>@Model.LastReplyDateDisplay</span>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+
+            <!-- ارجاع و تخصیص -->
+            <div class="block block-rounded">
+                <div class="block-header block-header-default">
+                    <h3 class="block-title">ارجاع و تخصیص</h3>
+                </div>
+                <div class="block-content">
+                    <ul class="list-group list-group-flush mb-3">
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span class="text-muted">بخش فعلی</span>
+                            <span>@(Model.CurrentDepartmentName ?? "پشتیبانی عمومی")</span>
+                        </li>
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span class="text-muted">تخصیص به</span>
+                            @if (!string.IsNullOrEmpty(Model.AssignedToUserName))
+                            {
+                                <span class="badge bg-info">@Model.AssignedToUserName</span>
+                            }
+                            else
+                            {
+                                <span class="text-muted">تخصیص نشده</span>
+                            }
+                        </li>
+                    </ul>
+
+                    @if (string.IsNullOrEmpty(Model.AssignedToUserName))
+                    {
+                        <form asp-action="TakeTicket" method="post" class="mb-2">
+                            <input type="hidden" name="id" value="@Model.Id" />
+                            <button type="submit" class="btn btn-alt-success w-100">
+                                <i class="fa fa-hand-paper me-1"></i> گرفتن تیکت
+                            </button>
+                        </form>
+                    }
+                    else
+                    {
+                        <form asp-action="ReleaseTicket" method="post" class="mb-2">
+                            <input type="hidden" name="id" value="@Model.Id" />
+                            <button type="submit" class="btn btn-alt-warning w-100">
+                                <i class="fa fa-hand-point-left me-1"></i> آزادسازی تیکت
+                            </button>
+                        </form>
+                    }
+
+                    <!-- فرم ارجاع -->
+                    <hr>
+                    <form asp-action="Assign" method="post">
+                        <input type="hidden" name="TicketId" value="@Model.Id" />
+                        <div class="mb-3">
+                            <label class="form-label">ارجاع به بخش</label>
+                            <select class="form-select" name="ToDepartment">
+                                <option value="0">پشتیبانی عمومی</option>
+                                <option value="1">حسابداری</option>
+                                <option value="2">بررسی مدارک</option>
+                                <option value="3">مدیر فنی</option>
+                                <option value="4">تحویل</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">توضیحات</label>
+                            <textarea class="form-control" name="Comments" rows="2"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-alt-info w-100">
+                            <i class="fa fa-exchange-alt me-1"></i> ارجاع
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- تغییر وضعیت -->
+            <div class="block block-rounded">
+                <div class="block-header block-header-default">
+                    <h3 class="block-title">تغییر وضعیت</h3>
+                </div>
+                <div class="block-content">
+                    <form asp-action="ChangeStatus" method="post">
+                        <input type="hidden" name="TicketId" value="@Model.Id" />
+                        <div class="mb-3">
+                            <select class="form-select" name="NewStatusId">
+                                @if (statuses != null)
+                                {
+                                    @foreach (var status in statuses)
+                                    {
+                                        <option value="@status.Id" selected="@(status.Id == Model.StatusId)">@status.DisplayName</option>
+                                    }
+                                }
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-alt-primary w-100">
+                            <i class="fa fa-sync me-1"></i> تغییر وضعیت
+                        </button>
+                    </form>
+
+                    <hr>
+
+                    @if (Model.StatusKey != "Closed")
+                    {
+                        <form asp-action="Close" method="post">
+                            <input type="hidden" name="id" value="@Model.Id" />
+                            <button type="submit" class="btn btn-alt-danger w-100" onclick="return confirm('آیا از بستن تیکت اطمینان دارید؟')">
+                                <i class="fa fa-times-circle me-1"></i> بستن تیکت
+                            </button>
+                        </form>
+                    }
+                    else
+                    {
+                        <form asp-action="Reopen" method="post">
+                            <input type="hidden" name="id" value="@Model.Id" />
+                            <button type="submit" class="btn btn-alt-warning w-100">
+                                <i class="fa fa-redo me-1"></i> بازگشایی تیکت
+                            </button>
+                        </form>
+                    }
+                </div>
+            </div>
+
+            <!-- اتصالات -->
+            @if (Model.OrderId.HasValue || Model.ServiceId.HasValue || Model.ProductItemId.HasValue)
+            {
+                <div class="block block-rounded">
+                    <div class="block-header block-header-default">
+                        <h3 class="block-title">اتصالات</h3>
+                    </div>
+                    <div class="block-content">
+                        <ul class="list-group list-group-flush">
+                            @if (!string.IsNullOrEmpty(Model.OrderNumber))
+                            {
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span class="text-muted">سفارش</span>
+                                    <a asp-area="AdminArea" asp-controller="Orders" asp-action="Details" asp-route-id="@Model.OrderId" class="badge bg-info">
+                                        @Model.OrderNumber
+                                    </a>
+                                </li>
+                            }
+                            @if (!string.IsNullOrEmpty(Model.ServiceNumber))
+                            {
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span class="text-muted">سرویس</span>
+                                    <a asp-area="AdminArea" asp-controller="Services" asp-action="Details" asp-route-id="@Model.ServiceId" class="badge bg-success">
+                                        @Model.ServiceNumber
+                                    </a>
+                                </li>
+                            }
+                            @if (!string.IsNullOrEmpty(Model.ProductItemTitle))
+                            {
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span class="text-muted">محصول</span>
+                                    <span class="small">@Model.ProductItemTitle</span>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+            }
+
+            <!-- SLA -->
+            @if (Model.FirstResponseDueDate.HasValue || Model.ResolutionDueDate.HasValue)
+            {
+                <div class="block block-rounded">
+                    <div class="block-header block-header-default">
+                        <h3 class="block-title">SLA</h3>
+                    </div>
+                    <div class="block-content">
+                        <ul class="list-group list-group-flush">
+                            @if (Model.FirstResponseDueDate.HasValue)
+                            {
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span class="text-muted">مهلت اولین پاسخ</span>
+                                    <span class="@(Model.IsFirstResponseSlaBreached ? "text-danger" : "")">
+                                        @Model.FirstResponseDueDate.Value.ToString("yyyy/MM/dd HH:mm")
+                                        @if (Model.IsFirstResponseSlaBreached)
+                                        {
+                                            <i class="fa fa-exclamation-triangle ms-1"></i>
+                                        }
+                                    </span>
+                                </li>
+                            }
+                            @if (Model.ResolutionDueDate.HasValue)
+                            {
+                                <li class="list-group-item d-flex justify-content-between align-items-center">
+                                    <span class="text-muted">مهلت حل مشکل</span>
+                                    <span class="@(Model.IsResolutionSlaBreached ? "text-danger" : "")">
+                                        @Model.ResolutionDueDate.Value.ToString("yyyy/MM/dd HH:mm")
+                                        @if (Model.IsResolutionSlaBreached)
+                                        {
+                                            <i class="fa fa-exclamation-triangle ms-1"></i>
+                                        }
+                                    </span>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<style>
+    .message-content {
+        white-space: pre-wrap;
+        word-wrap: break-word;
+    }
+    .bg-warning-light {
+        background-color: rgba(255, 193, 7, 0.1);
+    }
+</style>

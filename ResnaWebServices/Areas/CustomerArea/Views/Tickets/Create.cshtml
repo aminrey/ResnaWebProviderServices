@@ -1,0 +1,162 @@
+﻿@model ResnaWebServices.DataLayer.ViewModels.CreateTicketDto
+@{
+    ViewData["Title"] = "ایجاد تیکت جدید";
+    var priorities = ViewBag.Priorities as List<ResnaWebServices.DataLayer.ViewModels.TicketPriorityViewModel>;
+    var categories = ViewBag.Categories as List<ResnaWebServices.DataLayer.ViewModels.TicketCategoryViewModel>;
+    var settings = ViewBag.Settings as ResnaWebServices.DataLayer.ViewModels.TicketSettingsViewModel;
+}
+
+<!-- Hero -->
+<div class="bg-body-light">
+    <div class="content content-full">
+        <div class="d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center">
+            <h1 class="flex-grow-1 fs-3 fw-semibold my-2 my-sm-3">
+                <i class="fa fa-plus-circle text-primary me-2"></i>ایجاد تیکت جدید
+            </h1>
+            <nav class="flex-shrink-0 my-2 my-sm-0 ms-sm-3" aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a asp-area="CustomerArea" asp-controller="Dashboard" asp-action="Index">داشبورد</a>
+                    </li>
+                    <li class="breadcrumb-item">
+                        <a asp-action="Index">تیکت‌ها</a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">ایجاد تیکت</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+</div>
+
+<div class="content">
+    <form asp-action="Create" method="post" enctype="multipart/form-data">
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="block block-rounded">
+                    <div class="block-header block-header-default">
+                        <h3 class="block-title">اطلاعات تیکت</h3>
+                    </div>
+                    <div class="block-content">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                        <div class="mb-4">
+                            <label class="form-label" asp-for="Subject">عنوان تیکت <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" asp-for="Subject" placeholder="مشکل یا سوال خود را به صورت خلاصه بنویسید">
+                            <span asp-validation-for="Subject" class="text-danger small"></span>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label" asp-for="PriorityId">اولویت <span class="text-danger">*</span></label>
+                                <select class="form-select" asp-for="PriorityId">
+                                    <option value="">-- انتخاب کنید --</option>
+                                    @if (priorities != null)
+                                    {
+                                        @foreach (var priority in priorities.OrderBy(p => p.SortValue))
+                                        {
+                                            <option value="@priority.Id">@priority.DisplayName</option>
+                                        }
+                                    }
+                                </select>
+                                <span asp-validation-for="PriorityId" class="text-danger small"></span>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" asp-for="CategoryId">دسته‌بندی</label>
+                                <select class="form-select" asp-for="CategoryId">
+                                    <option value="">-- انتخاب کنید --</option>
+                                    @if (categories != null)
+                                    {
+                                        @foreach (var category in categories)
+                                        {
+                                            <option value="@category.Id">@category.Name</option>
+                                        }
+                                    }
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label" asp-for="Content">متن پیام <span class="text-danger">*</span></label>
+                            <textarea class="form-control" asp-for="Content" rows="8" placeholder="مشکل یا سوال خود را به صورت کامل شرح دهید..."></textarea>
+                            <span asp-validation-for="Content" class="text-danger small"></span>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label">فایل‌های ضمیمه</label>
+                            <input type="file" class="form-control" name="files" multiple accept="@settings?.AllowedExtensions.Replace(",", ",.")">
+                            <div class="form-text">
+                                حداکثر @(settings?.MaxFilesPerMessage ?? 5) فایل، هر کدام حداکثر @(settings?.MaxFileSizeMB ?? 10) مگابایت
+                                <br>
+                                فرمت‌های مجاز: @(settings?.AllowedExtensions ?? "jpg, png, pdf, doc, docx, zip")
+                            </div>
+                        </div>
+
+                        @if (Model.OrderId.HasValue)
+                        {
+                            <input type="hidden" asp-for="OrderId" />
+                            <div class="alert alert-info">
+                                <i class="fa fa-info-circle me-1"></i>
+                                این تیکت به سفارش شماره @Model.OrderId متصل خواهد شد.
+                            </div>
+                        }
+
+                        @if (Model.ServiceId.HasValue)
+                        {
+                            <input type="hidden" asp-for="ServiceId" />
+                            <div class="alert alert-info">
+                                <i class="fa fa-info-circle me-1"></i>
+                                این تیکت به سرویس شماره @Model.ServiceId متصل خواهد شد.
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="block block-rounded">
+                    <div class="block-header block-header-default">
+                        <h3 class="block-title">راهنما</h3>
+                    </div>
+                    <div class="block-content">
+                        <div class="alert alert-light">
+                            <h6><i class="fa fa-lightbulb text-warning me-1"></i> نکات مهم:</h6>
+                            <ul class="mb-0 small">
+                                <li>عنوان تیکت را مختصر و گویا بنویسید</li>
+                                <li>مشکل را با جزئیات کامل شرح دهید</li>
+                                <li>در صورت نیاز، اسکرین‌شات ضمیمه کنید</li>
+                                <li>اولویت را متناسب با فوریت انتخاب کنید</li>
+                            </ul>
+                        </div>
+
+                        <div class="mb-4">
+                            <h6>زمان پاسخ‌گویی:</h6>
+                            <ul class="list-unstyled small text-muted">
+                                <li><span class="badge bg-secondary">پایین</span> تا 48 ساعت</li>
+                                <li><span class="badge bg-info">عادی</span> تا 24 ساعت</li>
+                                <li><span class="badge bg-warning">بالا</span> تا 8 ساعت</li>
+                                <li><span class="badge bg-danger">بحرانی</span> تا 2 ساعت</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="block block-rounded">
+                    <div class="block-content">
+                        <div class="d-grid gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                <i class="fa fa-paper-plane me-1"></i> ارسال تیکت
+                            </button>
+                            <a asp-action="Index" class="btn btn-alt-secondary">
+                                <i class="fa fa-arrow-right me-1"></i> بازگشت
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

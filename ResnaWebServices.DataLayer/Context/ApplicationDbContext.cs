@@ -1,5 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using ResnaWebServices.CommonLayer.Enums;
 using ResnaWebServices.DataLayer.Entities;
+using ResnaWebServices.DataLayer.Entities.Ticketing;
 
 namespace ResnaWebServices.DataLayer.Context;
 
@@ -213,6 +215,50 @@ public class ApplicationDbContext : DbContext
     /// جدول تأییدات سفارش
     /// </summary>
     public DbSet<WebOrderApproval> WebOrderApprovals { get; set; }
+
+    #endregion
+
+    #region تیکتینگ
+
+    /// <summary>
+    /// جدول وضعیت تیکت
+    /// </summary>
+    public DbSet<WebTicketStatus> WebTicketStatuses { get; set; }
+
+    /// <summary>
+    /// جدول اولویت تیکت
+    /// </summary>
+    public DbSet<WebTicketPriority> WebTicketPriorities { get; set; }
+
+    /// <summary>
+    /// جدول دسته‌بندی تیکت
+    /// </summary>
+    public DbSet<WebTicketCategory> WebTicketCategories { get; set; }
+
+    /// <summary>
+    /// جدول تنظیمات تیکت
+    /// </summary>
+    public DbSet<WebTicketSettings> WebTicketSettings { get; set; }
+
+    /// <summary>
+    /// جدول تیکت
+    /// </summary>
+    public DbSet<WebTicket> WebTickets { get; set; }
+
+    /// <summary>
+    /// جدول پیام تیکت
+    /// </summary>
+    public DbSet<WebTicketMessage> WebTicketMessages { get; set; }
+
+    /// <summary>
+    /// جدول فایل ضمیمه تیکت
+    /// </summary>
+    public DbSet<WebTicketAttachment> WebTicketAttachments { get; set; }
+
+    /// <summary>
+    /// جدول تاریخچه ارجاع تیکت
+    /// </summary>
+    public DbSet<WebTicketAssignmentHistory> WebTicketAssignmentHistories { get; set; }
 
     #endregion
 
@@ -1398,6 +1444,520 @@ public class ApplicationDbContext : DbContext
 
             entity.HasQueryFilter(e => !e.IsDeleted);
         });
+
+        #endregion
+
+        #region تنظیمات تیکتینگ
+
+        // تنظیمات WebTicketStatus
+        modelBuilder.Entity<WebTicketStatus>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Key).IsRequired().HasMaxLength(50);
+            entity.Property(e => e.DisplayName).IsRequired().HasMaxLength(100);
+            entity.Property(e => e.DisplayNameEn).HasMaxLength(100);
+            entity.Property(e => e.IconClass).HasMaxLength(50);
+            entity.Property(e => e.ColorClass).HasMaxLength(50);
+
+            entity.HasIndex(e => e.Key).IsUnique();
+            entity.HasIndex(e => e.DisplayOrder);
+
+            entity.HasQueryFilter(e => !e.IsDeleted);
+        });
+
+        // تنظیمات WebTicketPriority
+        modelBuilder.Entity<WebTicketPriority>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Key).IsRequired().HasMaxLength(50);
+            entity.Property(e => e.DisplayName).IsRequired().HasMaxLength(100);
+            entity.Property(e => e.DisplayNameEn).HasMaxLength(100);
+            entity.Property(e => e.IconClass).HasMaxLength(50);
+            entity.Property(e => e.ColorClass).HasMaxLength(50);
+
+            entity.HasIndex(e => e.Key).IsUnique();
+            entity.HasIndex(e => e.DisplayOrder);
+            entity.HasIndex(e => e.SortValue);
+
+            entity.HasQueryFilter(e => !e.IsDeleted);
+        });
+
+        // تنظیمات WebTicketCategory
+        modelBuilder.Entity<WebTicketCategory>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Name).IsRequired().HasMaxLength(100);
+            entity.Property(e => e.NameEn).HasMaxLength(100);
+            entity.Property(e => e.IconClass).HasMaxLength(50);
+            entity.Property(e => e.ColorClass).HasMaxLength(50);
+
+            entity.HasOne(e => e.Parent)
+                .WithMany(e => e.Children)
+                .HasForeignKey(e => e.ParentId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasIndex(e => e.ParentId);
+            entity.HasIndex(e => e.DisplayOrder);
+
+            entity.HasQueryFilter(e => !e.IsDeleted);
+        });
+
+        // تنظیمات WebTicketSettings
+        modelBuilder.Entity<WebTicketSettings>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Key).IsRequired().HasMaxLength(100);
+            entity.Property(e => e.Value).IsRequired().HasMaxLength(500);
+            entity.Property(e => e.DisplayName).IsRequired().HasMaxLength(200);
+            entity.Property(e => e.ValueType).HasMaxLength(50);
+            entity.Property(e => e.Group).HasMaxLength(100);
+
+            entity.HasIndex(e => e.Key).IsUnique();
+
+            entity.HasQueryFilter(e => !e.IsDeleted);
+        });
+
+        // تنظیمات WebTicket
+        modelBuilder.Entity<WebTicket>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.TicketNumber).IsRequired().HasMaxLength(50);
+            entity.Property(e => e.Subject).IsRequired().HasMaxLength(200);
+            entity.Property(e => e.CustomerIp).HasMaxLength(50);
+            entity.Property(e => e.UserAgent).HasMaxLength(500);
+
+            entity.HasOne(e => e.User)
+                .WithMany()
+                .HasForeignKey(e => e.UserId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            entity.HasOne(e => e.Status)
+                .WithMany(s => s.Tickets)
+                .HasForeignKey(e => e.StatusId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            entity.HasOne(e => e.Priority)
+                .WithMany(p => p.Tickets)
+                .HasForeignKey(e => e.PriorityId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            entity.HasOne(e => e.Category)
+                .WithMany(c => c.Tickets)
+                .HasForeignKey(e => e.CategoryId)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            entity.HasOne(e => e.Order)
+                .WithMany()
+                .HasForeignKey(e => e.OrderId)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            entity.HasOne(e => e.Service)
+                .WithMany()
+                .HasForeignKey(e => e.ServiceId)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            entity.HasOne(e => e.ProductItem)
+                .WithMany()
+                .HasForeignKey(e => e.ProductItemId)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            entity.HasOne(e => e.AssignedToUser)
+                .WithMany()
+                .HasForeignKey(e => e.AssignedToUserId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            entity.HasOne(e => e.ClosedByUser)
+                .WithMany()
+                .HasForeignKey(e => e.ClosedByUserId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            entity.HasIndex(e => e.TicketNumber).IsUnique();
+            entity.HasIndex(e => e.UserId);
+            entity.HasIndex(e => e.StatusId);
+            entity.HasIndex(e => e.PriorityId);
+            entity.HasIndex(e => e.CategoryId);
+            entity.HasIndex(e => e.CurrentDepartment);
+            entity.HasIndex(e => e.AssignedToUserId);
+            entity.HasIndex(e => e.CreatedDate);
+
+            entity.HasQueryFilter(e => !e.IsDeleted);
+        });
+
+        // تنظیمات WebTicketMessage
+        modelBuilder.Entity<WebTicketMessage>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Content).IsRequired();
+            entity.Property(e => e.SenderIp).HasMaxLength(50);
+
+            entity.HasOne(e => e.Ticket)
+                .WithMany(t => t.Messages)
+                .HasForeignKey(e => e.TicketId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(e => e.Sender)
+                .WithMany()
+                .HasForeignKey(e => e.SenderId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            entity.HasIndex(e => e.TicketId);
+            entity.HasIndex(e => e.SenderId);
+            entity.HasIndex(e => e.MessageType);
+            entity.HasIndex(e => e.IsInternalNote);
+            entity.HasIndex(e => e.CreatedDate);
+
+            entity.HasQueryFilter(e => !e.IsDeleted);
+        });
+
+        // تنظیمات WebTicketAttachment
+        modelBuilder.Entity<WebTicketAttachment>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.OriginalFileName).IsRequired().HasMaxLength(255);
+            entity.Property(e => e.StoredFileName).IsRequired().HasMaxLength(255);
+            entity.Property(e => e.FilePath).IsRequired().HasMaxLength(500);
+            entity.Property(e => e.FileExtension).IsRequired().HasMaxLength(20);
+            entity.Property(e => e.ContentType).HasMaxLength(100);
+
+            entity.HasOne(e => e.Message)
+                .WithMany(m => m.Attachments)
+                .HasForeignKey(e => e.MessageId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(e => e.UploadedByUser)
+                .WithMany()
+                .HasForeignKey(e => e.UploadedByUserId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            entity.HasIndex(e => e.MessageId);
+
+            entity.HasQueryFilter(e => !e.IsDeleted);
+        });
+
+        // تنظیمات WebTicketAssignmentHistory
+        modelBuilder.Entity<WebTicketAssignmentHistory>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+
+            entity.HasOne(e => e.Ticket)
+                .WithMany(t => t.AssignmentHistory)
+                .HasForeignKey(e => e.TicketId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(e => e.FromUser)
+                .WithMany()
+                .HasForeignKey(e => e.FromUserId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            entity.HasOne(e => e.ToUser)
+                .WithMany()
+                .HasForeignKey(e => e.ToUserId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            entity.HasOne(e => e.AssignedByUser)
+                .WithMany()
+                .HasForeignKey(e => e.AssignedByUserId)
+                .OnDelete(DeleteBehavior.NoAction);
+
+            entity.HasIndex(e => e.TicketId);
+            entity.HasIndex(e => e.CreatedDate);
+
+            entity.HasQueryFilter(e => !e.IsDeleted);
+        });
+
+        #endregion
+
+        #region Seed Data تیکتینگ
+
+        // Seed Data - وضعیت‌های تیکت
+        modelBuilder.Entity<WebTicketStatus>().HasData(
+            new WebTicketStatus
+            {
+                Id = 1,
+                Key = TicketStatusKeys.Open,
+                DisplayName = "باز",
+                DisplayNameEn = "Open",
+                Description = "تیکت جدید ایجاد شده",
+                IconClass = "fa-folder-open",
+                ColorClass = "primary",
+                DisplayOrder = 1,
+                IsFinal = false,
+                IsActive = true,
+                CreatedDate = new DateTime(2025, 1, 1)
+            },
+            new WebTicketStatus
+            {
+                Id = 2,
+                Key = TicketStatusKeys.InProgress,
+                DisplayName = "در حال بررسی",
+                DisplayNameEn = "In Progress",
+                Description = "تیکت در دست بررسی پشتیبانی است",
+                IconClass = "fa-spinner",
+                ColorClass = "info",
+                DisplayOrder = 2,
+                IsFinal = false,
+                IsActive = true,
+                CreatedDate = new DateTime(2025, 1, 1)
+            },
+            new WebTicketStatus
+            {
+                Id = 3,
+                Key = TicketStatusKeys.WaitingForCustomer,
+                DisplayName = "منتظر پاسخ مشتری",
+                DisplayNameEn = "Waiting for Customer",
+                Description = "منتظر پاسخ یا اقدام از طرف مشتری",
+                IconClass = "fa-user-clock",
+                ColorClass = "warning",
+                DisplayOrder = 3,
+                IsFinal = false,
+                IsActive = true,
+                CreatedDate = new DateTime(2025, 1, 1)
+            },
+            new WebTicketStatus
+            {
+                Id = 4,
+                Key = TicketStatusKeys.WaitingForInternal,
+                DisplayName = "منتظر بررسی داخلی",
+                DisplayNameEn = "Waiting for Internal",
+                Description = "نیاز به هماهنگی یا بررسی داخلی",
+                IconClass = "fa-users-cog",
+                ColorClass = "secondary",
+                DisplayOrder = 4,
+                IsFinal = false,
+                IsActive = true,
+                CreatedDate = new DateTime(2025, 1, 1)
+            },
+            new WebTicketStatus
+            {
+                Id = 5,
+                Key = TicketStatusKeys.Resolved,
+                DisplayName = "حل شده",
+                DisplayNameEn = "Resolved",
+                Description = "مشکل برطرف شده اما هنوز بسته نشده",
+                IconClass = "fa-check",
+                ColorClass = "success",
+                DisplayOrder = 5,
+                IsFinal = false,
+                IsActive = true,
+                CreatedDate = new DateTime(2025, 1, 1)
+            },
+            new WebTicketStatus
+            {
+                Id = 6,
+                Key = TicketStatusKeys.Closed,
+                DisplayName = "بسته شده",
+                DisplayNameEn = "Closed",
+                Description = "تیکت بسته شده است",
+                IconClass = "fa-check-circle",
+                ColorClass = "dark",
+                DisplayOrder = 6,
+                IsFinal = true,
+                IsActive = true,
+                CreatedDate = new DateTime(2025, 1, 1)
+            },
+            new WebTicketStatus
+            {
+                Id = 7,
+                Key = TicketStatusKeys.Reopened,
+                DisplayName = "بازگشایی شده",
+                DisplayNameEn = "Reopened",
+                Description = "تیکت بسته مجدداً باز شده",
+                IconClass = "fa-redo",
+                ColorClass = "warning",
+                DisplayOrder = 7,
+                IsFinal = false,
+                IsActive = true,
+                CreatedDate = new DateTime(2025, 1, 1)
+            }
+        );
+
+        // Seed Data - اولویت‌های تیکت
+        modelBuilder.Entity<WebTicketPriority>().HasData(
+            new WebTicketPriority
+            {
+                Id = 1,
+                Key = TicketPriorityKeys.Low,
+                DisplayName = "پایین",
+                DisplayNameEn = "Low",
+                Description = "اولویت پایین - زمان پاسخ‌گویی بالا",
+                IconClass = "fa-arrow-down",
+                ColorClass = "secondary",
+                DisplayOrder = 4,
+                SortValue = 1,
+                FirstResponseDueHours = 48,
+                ResolutionDueHours = 168,
+                IsActive = true,
+                CreatedDate = new DateTime(2025, 1, 1)
+            },
+            new WebTicketPriority
+            {
+                Id = 2,
+                Key = TicketPriorityKeys.Normal,
+                DisplayName = "عادی",
+                DisplayNameEn = "Normal",
+                Description = "اولویت معمولی",
+                IconClass = "fa-minus",
+                ColorClass = "info",
+                DisplayOrder = 3,
+                SortValue = 2,
+                FirstResponseDueHours = 24,
+                ResolutionDueHours = 72,
+                IsActive = true,
+                CreatedDate = new DateTime(2025, 1, 1)
+            },
+            new WebTicketPriority
+            {
+                Id = 3,
+                Key = TicketPriorityKeys.High,
+                DisplayName = "بالا",
+                DisplayNameEn = "High",
+                Description = "اولویت بالا - نیاز به رسیدگی سریع",
+                IconClass = "fa-arrow-up",
+                ColorClass = "warning",
+                DisplayOrder = 2,
+                SortValue = 3,
+                FirstResponseDueHours = 8,
+                ResolutionDueHours = 24,
+                IsActive = true,
+                CreatedDate = new DateTime(2025, 1, 1)
+            },
+            new WebTicketPriority
+            {
+                Id = 4,
+                Key = TicketPriorityKeys.Critical,
+                DisplayName = "بحرانی",
+                DisplayNameEn = "Critical",
+                Description = "اولویت بحرانی - فوری",
+                IconClass = "fa-exclamation-triangle",
+                ColorClass = "danger",
+                DisplayOrder = 1,
+                SortValue = 4,
+                FirstResponseDueHours = 2,
+                ResolutionDueHours = 8,
+                IsActive = true,
+                CreatedDate = new DateTime(2025, 1, 1)
+            }
+        );
+
+        // Seed Data - دسته‌بندی‌های تیکت
+        modelBuilder.Entity<WebTicketCategory>().HasData(
+            new WebTicketCategory
+            {
+                Id = 1,
+                Name = "پشتیبانی فنی",
+                NameEn = "Technical Support",
+                Description = "مشکلات فنی و عملکردی سرویس‌ها",
+                IconClass = "fa-cogs",
+                ColorClass = "primary",
+                DisplayOrder = 1,
+                DefaultDepartment = (int)OrderApprovalSteps.TechnicalManager,
+                IsActive = true,
+                CreatedDate = new DateTime(2025, 1, 1)
+            },
+            new WebTicketCategory
+            {
+                Id = 2,
+                Name = "مالی و حسابداری",
+                NameEn = "Billing & Finance",
+                Description = "سوالات مربوط به پرداخت، فاکتور و حساب کاربری",
+                IconClass = "fa-credit-card",
+                ColorClass = "success",
+                DisplayOrder = 2,
+                DefaultDepartment = (int)OrderApprovalSteps.Accounting,
+                IsActive = true,
+                CreatedDate = new DateTime(2025, 1, 1)
+            },
+            new WebTicketCategory
+            {
+                Id = 3,
+                Name = "فروش",
+                NameEn = "Sales",
+                Description = "سوالات قبل از خرید و مشاوره",
+                IconClass = "fa-shopping-cart",
+                ColorClass = "info",
+                DisplayOrder = 3,
+                DefaultDepartment = null,
+                IsActive = true,
+                CreatedDate = new DateTime(2025, 1, 1)
+            },
+            new WebTicketCategory
+            {
+                Id = 4,
+                Name = "پشتیبانی عمومی",
+                NameEn = "General Support",
+                Description = "سایر سوالات و درخواست‌ها",
+                IconClass = "fa-question-circle",
+                ColorClass = "secondary",
+                DisplayOrder = 4,
+                DefaultDepartment = null,
+                IsActive = true,
+                CreatedDate = new DateTime(2025, 1, 1)
+            }
+        );
+
+        // Seed Data - تنظیمات تیکت
+        modelBuilder.Entity<WebTicketSettings>().HasData(
+            new WebTicketSettings
+            {
+                Id = 1,
+                Key = TicketSettingsKeys.MaxFileSizeMB,
+                Value = "10",
+                DisplayName = "حداکثر حجم فایل (مگابایت)",
+                Description = "حداکثر حجم هر فایل ضمیمه به مگابایت",
+                ValueType = "Number",
+                Group = "فایل",
+                DisplayOrder = 1,
+                CreatedDate = new DateTime(2025, 1, 1)
+            },
+            new WebTicketSettings
+            {
+                Id = 2,
+                Key = TicketSettingsKeys.AllowedFileExtensions,
+                Value = "jpg,jpeg,png,gif,pdf,doc,docx,xls,xlsx,zip,rar,txt",
+                DisplayName = "پسوندهای مجاز فایل",
+                Description = "لیست پسوندهای مجاز برای فایل‌های ضمیمه (با کاما جدا شوند)",
+                ValueType = "Text",
+                Group = "فایل",
+                DisplayOrder = 2,
+                CreatedDate = new DateTime(2025, 1, 1)
+            },
+            new WebTicketSettings
+            {
+                Id = 3,
+                Key = TicketSettingsKeys.MaxFilesPerMessage,
+                Value = "5",
+                DisplayName = "حداکثر تعداد فایل در هر پیام",
+                Description = "حداکثر تعداد فایل قابل ارسال در هر پیام",
+                ValueType = "Number",
+                Group = "فایل",
+                DisplayOrder = 3,
+                CreatedDate = new DateTime(2025, 1, 1)
+            },
+            new WebTicketSettings
+            {
+                Id = 4,
+                Key = TicketSettingsKeys.MaxOpenTicketsPerUser,
+                Value = "10",
+                DisplayName = "حداکثر تیکت باز برای هر کاربر",
+                Description = "حداکثر تعداد تیکت باز همزمان برای هر کاربر",
+                ValueType = "Number",
+                Group = "عمومی",
+                DisplayOrder = 4,
+                CreatedDate = new DateTime(2025, 1, 1)
+            },
+            new WebTicketSettings
+            {
+                Id = 5,
+                Key = TicketSettingsKeys.UploadPath,
+                Value = "uploads/tickets",
+                DisplayName = "مسیر ذخیره فایل‌ها",
+                Description = "مسیر نسبی برای ذخیره فایل‌های تیکت",
+                ValueType = "Text",
+                Group = "فایل",
+                DisplayOrder = 5,
+                CreatedDate = new DateTime(2025, 1, 1)
+            }
+        );
 
         #endregion
     }

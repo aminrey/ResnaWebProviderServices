@@ -403,6 +403,34 @@
                     </ul>
                 </li>
 
+                <!-- ============== 🎧 TICKETING SECTION ============== -->
+                <li class="nav-main-heading">پشتیبانی و تیکت</li>
+
+                <!-- تیکت‌ها -->
+                <li class="nav-main-item @(currentController == "Tickets" ? "open" : "")">
+                    <a class="nav-main-link nav-main-link-submenu" data-toggle="submenu" aria-haspopup="true" aria-expanded="@(currentController == "Tickets" ? "true" : "false")" href="#">
+                        <i class="nav-main-link-icon fa fa-headset text-info"></i>
+                        <span class="nav-main-link-name">تیکت‌های پشتیبانی</span>
+                    </a>
+                    <ul class="nav-main-submenu">
+                        <li class="nav-main-item">
+                            <a class="nav-main-link @(IsMenuItemActive(currentController, currentAction, "Tickets", "Index") ? "active" : "")" asp-area="AdminArea" asp-controller="Tickets" asp-action="Index">
+                                <span class="nav-main-link-name">همه تیکت‌ها</span>
+                            </a>
+                        </li>
+                        <li class="nav-main-item">
+                            <a class="nav-main-link @(IsMenuItemActive(currentController, currentAction, "Tickets", "AssignedToMe") ? "active" : "")" asp-area="AdminArea" asp-controller="Tickets" asp-action="AssignedToMe">
+                                <span class="nav-main-link-name">تیکت‌های من</span>
+                            </a>
+                        </li>
+                        <li class="nav-main-item">
+                            <a class="nav-main-link @(IsMenuItemActive(currentController, currentAction, "Tickets", "MyDepartment") ? "active" : "")" asp-area="AdminArea" asp-controller="Tickets" asp-action="MyDepartment">
+                                <span class="nav-main-link-name">تیکت‌های بخش من</span>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
                 <!-- ============== 🚪 LOGOUT ============== -->
                 <li class="nav-main-heading">خروج</li>
                 <li class="nav-main-item">

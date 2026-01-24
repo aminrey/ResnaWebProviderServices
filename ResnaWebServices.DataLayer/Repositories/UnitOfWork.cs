@@ -57,6 +57,16 @@ public class UnitOfWork : IUnitOfWork
     private IWebServiceLogRepository? _serviceLogs;
     private IWebProvisioningJobRepository? _provisioningJobs;
 
+    // تیکتینگ
+    private IWebTicketStatusRepository? _ticketStatuses;
+    private IWebTicketPriorityRepository? _ticketPriorities;
+    private IWebTicketCategoryRepository? _ticketCategories;
+    private IWebTicketSettingsRepository? _ticketSettings;
+    private IWebTicketRepository? _tickets;
+    private IWebTicketMessageRepository? _ticketMessages;
+    private IWebTicketAttachmentRepository? _ticketAttachments;
+    private IWebTicketAssignmentHistoryRepository? _ticketAssignmentHistory;
+
     // Properties with lazy loading using null-coalescing assignment operator
     public IUserRepository Users => _users ??= new UserRepository(_context);
     public IRoleRepository Roles => _roles ??= new RoleRepository(_context);
@@ -101,6 +111,16 @@ public class UnitOfWork : IUnitOfWork
     public IWebServiceCredentialRepository ServiceCredentials => _serviceCredentials ??= new WebServiceCredentialRepository(_context);
     public IWebServiceLogRepository ServiceLogs => _serviceLogs ??= new WebServiceLogRepository(_context);
     public IWebProvisioningJobRepository ProvisioningJobs => _provisioningJobs ??= new WebProvisioningJobRepository(_context);
+
+    // تیکتینگ
+    public IWebTicketStatusRepository TicketStatuses => _ticketStatuses ??= new WebTicketStatusRepository(_context);
+    public IWebTicketPriorityRepository TicketPriorities => _ticketPriorities ??= new WebTicketPriorityRepository(_context);
+    public IWebTicketCategoryRepository TicketCategories => _ticketCategories ??= new WebTicketCategoryRepository(_context);
+    public IWebTicketSettingsRepository TicketSettings => _ticketSettings ??= new WebTicketSettingsRepository(_context);
+    public IWebTicketRepository Tickets => _tickets ??= new WebTicketRepository(_context);
+    public IWebTicketMessageRepository TicketMessages => _ticketMessages ??= new WebTicketMessageRepository(_context);
+    public IWebTicketAttachmentRepository TicketAttachments => _ticketAttachments ??= new WebTicketAttachmentRepository(_context);
+    public IWebTicketAssignmentHistoryRepository TicketAssignmentHistory => _ticketAssignmentHistory ??= new WebTicketAssignmentHistoryRepository(_context);
 
     public UnitOfWork(ApplicationDbContext context)
     {

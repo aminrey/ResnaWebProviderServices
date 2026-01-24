@@ -16,7 +16,8 @@ builder.Services.AddSignalR(); // Real-time با SignalR
 builder.Services.AddAutoMapper(
     typeof(ResnaWebServices.DataLayer.Mappings.MappingProfile),
     typeof(ResnaWebServices.DataLayer.Mappings.CloudProviderMappingProfile),
-    typeof(ResnaWebServices.DataLayer.Mappings.ServiceMappingProfile)
+    typeof(ResnaWebServices.DataLayer.Mappings.ServiceMappingProfile),
+    typeof(ResnaWebServices.DataLayer.Mappings.TicketMappingProfile)
 );
 
 // Entity Framework Core با SQL Server
@@ -55,6 +56,9 @@ builder.Services.AddScoped<ResnaWebServices.DataLayer.Services.IPaymentService, 
 
 // Dependency Injection: Payment Gateway Factory
 builder.Services.AddScoped<ResnaWebServices.DataLayer.Services.PaymentGateways.PaymentGatewayFactory>();
+
+// Dependency Injection: Ticket Service
+builder.Services.AddScoped<ResnaWebServices.DataLayer.Services.ITicketService, ResnaWebServices.DataLayer.Services.TicketService>();
 
 // Session برای لاگین
 builder.Services.AddSession(options =>

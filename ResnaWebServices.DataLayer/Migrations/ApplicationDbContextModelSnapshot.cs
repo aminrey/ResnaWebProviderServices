@@ -191,6 +191,895 @@ namespace ResnaWebServices.RepositoryLayer.Migrations
                         });
                 });
 
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.Ticketing.WebTicket", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("AssignedToUserId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("AttachmentCount")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("CategoryId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ClosedByUserId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ClosedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("CurrentDepartment")
+                        .HasColumnType("int");
+
+                    b.Property<string>("CustomerIp")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime?>("DeletedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("FirstResponseDueDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("HasAttachment")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsFirstResponseSlaBreached")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsResolutionSlaBreached")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("LastAssignmentDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("LastCustomerReplyDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("LastReplyDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("MessageCount")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("OrderId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PriorityId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ProductItemId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ResolutionDueDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("ServiceId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("StatusId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Subject")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<string>("TicketNumber")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<string>("UserAgent")
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssignedToUserId");
+
+                    b.HasIndex("CategoryId");
+
+                    b.HasIndex("ClosedByUserId");
+
+                    b.HasIndex("CreatedDate");
+
+                    b.HasIndex("CurrentDepartment");
+
+                    b.HasIndex("OrderId");
+
+                    b.HasIndex("PriorityId");
+
+                    b.HasIndex("ProductItemId");
+
+                    b.HasIndex("ServiceId");
+
+                    b.HasIndex("StatusId");
+
+                    b.HasIndex("TicketNumber")
+                        .IsUnique();
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("WebTickets");
+                });
+
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.Ticketing.WebTicketAssignmentHistory", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("ActionType")
+                        .HasColumnType("int");
+
+                    b.Property<int>("AssignedByUserId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Comments")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DeletedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("FromDepartment")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("FromUserId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("TicketId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ToDepartment")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ToUserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssignedByUserId");
+
+                    b.HasIndex("CreatedDate");
+
+                    b.HasIndex("FromUserId");
+
+                    b.HasIndex("TicketId");
+
+                    b.HasIndex("ToUserId");
+
+                    b.ToTable("WebTicketAssignmentHistories");
+                });
+
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.Ticketing.WebTicketAttachment", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ContentType")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DeletedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("DownloadCount")
+                        .HasColumnType("int");
+
+                    b.Property<string>("FileExtension")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("nvarchar(20)");
+
+                    b.Property<string>("FilePath")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<long>("FileSize")
+                        .HasColumnType("bigint");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsImage")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("LastDownloadDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("MessageId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("OriginalFileName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<string>("StoredFileName")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
+
+                    b.Property<int>("UploadedByUserId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MessageId");
+
+                    b.HasIndex("UploadedByUserId");
+
+                    b.ToTable("WebTicketAttachments");
+                });
+
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.Ticketing.WebTicketCategory", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ColorClass")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("DefaultDepartment")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("DeletedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("int");
+
+                    b.Property<string>("IconClass")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("NameEn")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int?>("ParentId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DisplayOrder");
+
+                    b.HasIndex("ParentId");
+
+                    b.ToTable("WebTicketCategories");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            ColorClass = "primary",
+                            CreatedDate = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DefaultDepartment = 4,
+                            Description = "مشکلات فنی و عملکردی سرویس‌ها",
+                            DisplayOrder = 1,
+                            IconClass = "fa-cogs",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Name = "پشتیبانی فنی",
+                            NameEn = "Technical Support"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            ColorClass = "success",
+                            CreatedDate = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            DefaultDepartment = 1,
+                            Description = "سوالات مربوط به پرداخت، فاکتور و حساب کاربری",
+                            DisplayOrder = 2,
+                            IconClass = "fa-credit-card",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Name = "مالی و حسابداری",
+                            NameEn = "Billing & Finance"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            ColorClass = "info",
+                            CreatedDate = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Description = "سوالات قبل از خرید و مشاوره",
+                            DisplayOrder = 3,
+                            IconClass = "fa-shopping-cart",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Name = "فروش",
+                            NameEn = "Sales"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            ColorClass = "secondary",
+                            CreatedDate = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Description = "سایر سوالات و درخواست‌ها",
+                            DisplayOrder = 4,
+                            IconClass = "fa-question-circle",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Name = "پشتیبانی عمومی",
+                            NameEn = "General Support"
+                        });
+                });
+
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.Ticketing.WebTicketMessage", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ContentHtml")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DeletedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsInternalNote")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsReadByCustomer")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsReadByStaff")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsStaffReply")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("MessageType")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("ReadByCustomerDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("ReadByStaffDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("SenderId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("SenderIp")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<int>("TicketId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedDate");
+
+                    b.HasIndex("IsInternalNote");
+
+                    b.HasIndex("MessageType");
+
+                    b.HasIndex("SenderId");
+
+                    b.HasIndex("TicketId");
+
+                    b.ToTable("WebTicketMessages");
+                });
+
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.Ticketing.WebTicketPriority", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ColorClass")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DeletedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("DisplayNameEn")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("FirstResponseDueHours")
+                        .HasColumnType("int");
+
+                    b.Property<string>("IconClass")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("ResolutionDueHours")
+                        .HasColumnType("int");
+
+                    b.Property<int>("SortValue")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DisplayOrder");
+
+                    b.HasIndex("Key")
+                        .IsUnique();
+
+                    b.HasIndex("SortValue");
+
+                    b.ToTable("WebTicketPriorities");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            ColorClass = "secondary",
+                            CreatedDate = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Description = "اولویت پایین - زمان پاسخ‌گویی بالا",
+                            DisplayName = "پایین",
+                            DisplayNameEn = "Low",
+                            DisplayOrder = 4,
+                            FirstResponseDueHours = 48,
+                            IconClass = "fa-arrow-down",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Key = "Low",
+                            ResolutionDueHours = 168,
+                            SortValue = 1
+                        },
+                        new
+                        {
+                            Id = 2,
+                            ColorClass = "info",
+                            CreatedDate = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Description = "اولویت معمولی",
+                            DisplayName = "عادی",
+                            DisplayNameEn = "Normal",
+                            DisplayOrder = 3,
+                            FirstResponseDueHours = 24,
+                            IconClass = "fa-minus",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Key = "Normal",
+                            ResolutionDueHours = 72,
+                            SortValue = 2
+                        },
+                        new
+                        {
+                            Id = 3,
+                            ColorClass = "warning",
+                            CreatedDate = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Description = "اولویت بالا - نیاز به رسیدگی سریع",
+                            DisplayName = "بالا",
+                            DisplayNameEn = "High",
+                            DisplayOrder = 2,
+                            FirstResponseDueHours = 8,
+                            IconClass = "fa-arrow-up",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Key = "High",
+                            ResolutionDueHours = 24,
+                            SortValue = 3
+                        },
+                        new
+                        {
+                            Id = 4,
+                            ColorClass = "danger",
+                            CreatedDate = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Description = "اولویت بحرانی - فوری",
+                            DisplayName = "بحرانی",
+                            DisplayNameEn = "Critical",
+                            DisplayOrder = 1,
+                            FirstResponseDueHours = 2,
+                            IconClass = "fa-exclamation-triangle",
+                            IsActive = true,
+                            IsDeleted = false,
+                            Key = "Critical",
+                            ResolutionDueHours = 8,
+                            SortValue = 4
+                        });
+                });
+
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.Ticketing.WebTicketSettings", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DeletedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Group")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Value")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("ValueType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Key")
+                        .IsUnique();
+
+                    b.ToTable("WebTicketSettings");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            CreatedDate = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Description = "حداکثر حجم هر فایل ضمیمه به مگابایت",
+                            DisplayName = "حداکثر حجم فایل (مگابایت)",
+                            DisplayOrder = 1,
+                            Group = "فایل",
+                            IsDeleted = false,
+                            Key = "Ticket.MaxFileSizeMB",
+                            Value = "10",
+                            ValueType = "Number"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            CreatedDate = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Description = "لیست پسوندهای مجاز برای فایل‌های ضمیمه (با کاما جدا شوند)",
+                            DisplayName = "پسوندهای مجاز فایل",
+                            DisplayOrder = 2,
+                            Group = "فایل",
+                            IsDeleted = false,
+                            Key = "Ticket.AllowedFileExtensions",
+                            Value = "jpg,jpeg,png,gif,pdf,doc,docx,xls,xlsx,zip,rar,txt",
+                            ValueType = "Text"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            CreatedDate = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Description = "حداکثر تعداد فایل قابل ارسال در هر پیام",
+                            DisplayName = "حداکثر تعداد فایل در هر پیام",
+                            DisplayOrder = 3,
+                            Group = "فایل",
+                            IsDeleted = false,
+                            Key = "Ticket.MaxFilesPerMessage",
+                            Value = "5",
+                            ValueType = "Number"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            CreatedDate = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Description = "حداکثر تعداد تیکت باز همزمان برای هر کاربر",
+                            DisplayName = "حداکثر تیکت باز برای هر کاربر",
+                            DisplayOrder = 4,
+                            Group = "عمومی",
+                            IsDeleted = false,
+                            Key = "Ticket.MaxOpenTicketsPerUser",
+                            Value = "10",
+                            ValueType = "Number"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            CreatedDate = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Description = "مسیر نسبی برای ذخیره فایل‌های تیکت",
+                            DisplayName = "مسیر ذخیره فایل‌ها",
+                            DisplayOrder = 5,
+                            Group = "فایل",
+                            IsDeleted = false,
+                            Key = "Ticket.UploadPath",
+                            Value = "uploads/tickets",
+                            ValueType = "Text"
+                        });
+                });
+
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.Ticketing.WebTicketStatus", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ColorClass")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DeletedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("DisplayNameEn")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("int");
+
+                    b.Property<string>("IconClass")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsFinal")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DisplayOrder");
+
+                    b.HasIndex("Key")
+                        .IsUnique();
+
+                    b.ToTable("WebTicketStatuses");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            ColorClass = "primary",
+                            CreatedDate = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Description = "تیکت جدید ایجاد شده",
+                            DisplayName = "باز",
+                            DisplayNameEn = "Open",
+                            DisplayOrder = 1,
+                            IconClass = "fa-folder-open",
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsFinal = false,
+                            Key = "Open"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            ColorClass = "info",
+                            CreatedDate = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Description = "تیکت در دست بررسی پشتیبانی است",
+                            DisplayName = "در حال بررسی",
+                            DisplayNameEn = "In Progress",
+                            DisplayOrder = 2,
+                            IconClass = "fa-spinner",
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsFinal = false,
+                            Key = "InProgress"
+                        },
+                        new
+                        {
+                            Id = 3,
+                            ColorClass = "warning",
+                            CreatedDate = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Description = "منتظر پاسخ یا اقدام از طرف مشتری",
+                            DisplayName = "منتظر پاسخ مشتری",
+                            DisplayNameEn = "Waiting for Customer",
+                            DisplayOrder = 3,
+                            IconClass = "fa-user-clock",
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsFinal = false,
+                            Key = "WaitingForCustomer"
+                        },
+                        new
+                        {
+                            Id = 4,
+                            ColorClass = "secondary",
+                            CreatedDate = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Description = "نیاز به هماهنگی یا بررسی داخلی",
+                            DisplayName = "منتظر بررسی داخلی",
+                            DisplayNameEn = "Waiting for Internal",
+                            DisplayOrder = 4,
+                            IconClass = "fa-users-cog",
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsFinal = false,
+                            Key = "WaitingForInternal"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            ColorClass = "success",
+                            CreatedDate = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Description = "مشکل برطرف شده اما هنوز بسته نشده",
+                            DisplayName = "حل شده",
+                            DisplayNameEn = "Resolved",
+                            DisplayOrder = 5,
+                            IconClass = "fa-check",
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsFinal = false,
+                            Key = "Resolved"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            ColorClass = "dark",
+                            CreatedDate = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Description = "تیکت بسته شده است",
+                            DisplayName = "بسته شده",
+                            DisplayNameEn = "Closed",
+                            DisplayOrder = 6,
+                            IconClass = "fa-check-circle",
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsFinal = true,
+                            Key = "Closed"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            ColorClass = "warning",
+                            CreatedDate = new DateTime(2025, 1, 1, 0, 0, 0, 0, DateTimeKind.Unspecified),
+                            Description = "تیکت بسته مجدداً باز شده",
+                            DisplayName = "بازگشایی شده",
+                            DisplayNameEn = "Reopened",
+                            DisplayOrder = 7,
+                            IconClass = "fa-redo",
+                            IsActive = true,
+                            IsDeleted = false,
+                            IsFinal = false,
+                            Key = "Reopened"
+                        });
+                });
+
             modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.User", b =>
                 {
                     b.Property<int>("Id")
@@ -2970,6 +3859,156 @@ namespace ResnaWebServices.RepositoryLayer.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.Ticketing.WebTicket", b =>
+                {
+                    b.HasOne("ResnaWebServices.DataLayer.Entities.User", "AssignedToUser")
+                        .WithMany()
+                        .HasForeignKey("AssignedToUserId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("ResnaWebServices.DataLayer.Entities.Ticketing.WebTicketCategory", "Category")
+                        .WithMany("Tickets")
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("ResnaWebServices.DataLayer.Entities.User", "ClosedByUser")
+                        .WithMany()
+                        .HasForeignKey("ClosedByUserId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("ResnaWebServices.DataLayer.Entities.WebOrder", "Order")
+                        .WithMany()
+                        .HasForeignKey("OrderId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("ResnaWebServices.DataLayer.Entities.Ticketing.WebTicketPriority", "Priority")
+                        .WithMany("Tickets")
+                        .HasForeignKey("PriorityId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("ResnaWebServices.DataLayer.Entities.WebProductItem", "ProductItem")
+                        .WithMany()
+                        .HasForeignKey("ProductItemId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("ResnaWebServices.DataLayer.Entities.WebService", "Service")
+                        .WithMany()
+                        .HasForeignKey("ServiceId")
+                        .OnDelete(DeleteBehavior.SetNull);
+
+                    b.HasOne("ResnaWebServices.DataLayer.Entities.Ticketing.WebTicketStatus", "Status")
+                        .WithMany("Tickets")
+                        .HasForeignKey("StatusId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("ResnaWebServices.DataLayer.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("AssignedToUser");
+
+                    b.Navigation("Category");
+
+                    b.Navigation("ClosedByUser");
+
+                    b.Navigation("Order");
+
+                    b.Navigation("Priority");
+
+                    b.Navigation("ProductItem");
+
+                    b.Navigation("Service");
+
+                    b.Navigation("Status");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.Ticketing.WebTicketAssignmentHistory", b =>
+                {
+                    b.HasOne("ResnaWebServices.DataLayer.Entities.User", "AssignedByUser")
+                        .WithMany()
+                        .HasForeignKey("AssignedByUserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("ResnaWebServices.DataLayer.Entities.User", "FromUser")
+                        .WithMany()
+                        .HasForeignKey("FromUserId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("ResnaWebServices.DataLayer.Entities.Ticketing.WebTicket", "Ticket")
+                        .WithMany("AssignmentHistory")
+                        .HasForeignKey("TicketId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ResnaWebServices.DataLayer.Entities.User", "ToUser")
+                        .WithMany()
+                        .HasForeignKey("ToUserId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.Navigation("AssignedByUser");
+
+                    b.Navigation("FromUser");
+
+                    b.Navigation("Ticket");
+
+                    b.Navigation("ToUser");
+                });
+
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.Ticketing.WebTicketAttachment", b =>
+                {
+                    b.HasOne("ResnaWebServices.DataLayer.Entities.Ticketing.WebTicketMessage", "Message")
+                        .WithMany("Attachments")
+                        .HasForeignKey("MessageId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ResnaWebServices.DataLayer.Entities.User", "UploadedByUser")
+                        .WithMany()
+                        .HasForeignKey("UploadedByUserId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.Navigation("Message");
+
+                    b.Navigation("UploadedByUser");
+                });
+
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.Ticketing.WebTicketCategory", b =>
+                {
+                    b.HasOne("ResnaWebServices.DataLayer.Entities.Ticketing.WebTicketCategory", "Parent")
+                        .WithMany("Children")
+                        .HasForeignKey("ParentId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Parent");
+                });
+
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.Ticketing.WebTicketMessage", b =>
+                {
+                    b.HasOne("ResnaWebServices.DataLayer.Entities.User", "Sender")
+                        .WithMany()
+                        .HasForeignKey("SenderId")
+                        .OnDelete(DeleteBehavior.NoAction)
+                        .IsRequired();
+
+                    b.HasOne("ResnaWebServices.DataLayer.Entities.Ticketing.WebTicket", "Ticket")
+                        .WithMany("Messages")
+                        .HasForeignKey("TicketId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Sender");
+
+                    b.Navigation("Ticket");
+                });
+
             modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.UserCustomerProfile", b =>
                 {
                     b.HasOne("ResnaWebServices.DataLayer.Entities.User", "User")
@@ -3471,6 +4510,35 @@ namespace ResnaWebServices.RepositoryLayer.Migrations
             modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.Role", b =>
                 {
                     b.Navigation("UserRoles");
+                });
+
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.Ticketing.WebTicket", b =>
+                {
+                    b.Navigation("AssignmentHistory");
+
+                    b.Navigation("Messages");
+                });
+
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.Ticketing.WebTicketCategory", b =>
+                {
+                    b.Navigation("Children");
+
+                    b.Navigation("Tickets");
+                });
+
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.Ticketing.WebTicketMessage", b =>
+                {
+                    b.Navigation("Attachments");
+                });
+
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.Ticketing.WebTicketPriority", b =>
+                {
+                    b.Navigation("Tickets");
+                });
+
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.Ticketing.WebTicketStatus", b =>
+                {
+                    b.Navigation("Tickets");
                 });
 
             modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.User", b =>

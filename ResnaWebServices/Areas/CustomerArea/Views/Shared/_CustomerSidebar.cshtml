@@ -105,6 +105,27 @@
                     </a>
                 </li>
 
+                <!-- پشتیبانی -->
+                <li class="nav-main-heading">پشتیبانی</li>
+                <li class="nav-main-item @(currentController == "Tickets" ? "open" : "")">
+                    <a class="nav-main-link nav-main-link-submenu" data-toggle="submenu" aria-haspopup="true" aria-expanded="@(currentController == "Tickets" ? "true" : "false")" href="#">
+                        <i class="nav-main-link-icon fa fa-headset text-info"></i>
+                        <span class="nav-main-link-name">تیکت‌های پشتیبانی</span>
+                    </a>
+                    <ul class="nav-main-submenu">
+                        <li class="nav-main-item">
+                            <a class="nav-main-link @(IsMenuItemActive(currentController, currentAction, "Tickets", "Index") ? "active" : "")" asp-area="CustomerArea" asp-controller="Tickets" asp-action="Index">
+                                <span class="nav-main-link-name">لیست تیکت‌ها</span>
+                            </a>
+                        </li>
+                        <li class="nav-main-item">
+                            <a class="nav-main-link @(IsMenuItemActive(currentController, currentAction, "Tickets", "Create") ? "active" : "")" asp-area="CustomerArea" asp-controller="Tickets" asp-action="Create">
+                                <span class="nav-main-link-name">ایجاد تیکت جدید</span>
+                            </a>
+                        </li>
+                    </ul>
+                </li>
+
                 <!-- خروج -->
                 <li class="nav-main-heading">خروج</li>
                 <li class="nav-main-item">

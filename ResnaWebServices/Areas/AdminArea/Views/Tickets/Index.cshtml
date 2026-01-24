@@ -1,0 +1,263 @@
+﻿@model ResnaWebServices.DataLayer.ViewModels.PagedTicketResult
+@{
+    ViewData["Title"] = "مدیریت تیکت‌ها";
+    var statuses = ViewBag.Statuses as List<ResnaWebServices.DataLayer.ViewModels.TicketStatusViewModel>;
+    var priorities = ViewBag.Priorities as List<ResnaWebServices.DataLayer.ViewModels.TicketPriorityViewModel>;
+    var categories = ViewBag.Categories as List<ResnaWebServices.DataLayer.ViewModels.TicketCategoryViewModel>;
+    var filter = ViewBag.Filter as ResnaWebServices.DataLayer.ViewModels.TicketFilterDto ?? new ResnaWebServices.DataLayer.ViewModels.TicketFilterDto();
+}
+
+<!-- Hero -->
+<div class="bg-body-light">
+    <div class="content content-full">
+        <div class="d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center">
+            <h1 class="flex-grow-1 fs-3 fw-semibold my-2 my-sm-3">
+                <i class="fa fa-headset text-primary me-2"></i>مدیریت تیکت‌ها
+            </h1>
+            <nav class="flex-shrink-0 my-2 my-sm-0 ms-sm-3" aria-label="breadcrumb">
+                <ol class="breadcrumb">
+                    <li class="breadcrumb-item">
+                        <a asp-area="AdminArea" asp-controller="Dashboard" asp-action="Index">داشبورد</a>
+                    </li>
+                    <li class="breadcrumb-item active" aria-current="page">تیکت‌ها</li>
+                </ol>
+            </nav>
+        </div>
+    </div>
+</div>
+
+<div class="content">
+    <!-- فیلترها -->
+    <div class="block block-rounded">
+        <div class="block-header block-header-default">
+            <h3 class="block-title"><i class="fa fa-filter me-1"></i>فیلتر</h3>
+            <div class="block-options">
+                <button type="button" class="btn-block-option" data-toggle="block-option" data-action="content_toggle">
+                    <i class="si si-arrow-up"></i>
+                </button>
+            </div>
+        </div>
+        <div class="block-content">
+            <form asp-action="Index" method="get">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <label class="form-label">وضعیت</label>
+                        <select class="form-select" name="StatusId">
+                            <option value="">همه</option>
+                            @if (statuses != null)
+                            {
+                                @foreach (var status in statuses)
+                                {
+                                    <option value="@status.Id" selected="@(filter.StatusId == status.Id)">@status.DisplayName</option>
+                                }
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">اولویت</label>
+                        <select class="form-select" name="PriorityId">
+                            <option value="">همه</option>
+                            @if (priorities != null)
+                            {
+                                @foreach (var priority in priorities)
+                                {
+                                    <option value="@priority.Id" selected="@(filter.PriorityId == priority.Id)">@priority.DisplayName</option>
+                                }
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">دسته‌بندی</label>
+                        <select class="form-select" name="CategoryId">
+                            <option value="">همه</option>
+                            @if (categories != null)
+                            {
+                                @foreach (var category in categories)
+                                {
+                                    <option value="@category.Id" selected="@(filter.CategoryId == category.Id)">@category.Name</option>
+                                }
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">جستجو</label>
+                        <input type="text" class="form-control" name="SearchText" value="@filter.SearchText" placeholder="شماره تیکت، موضوع...">
+                    </div>
+                </div>
+                <div class="row g-3 mt-2">
+                    <div class="col-md-3">
+                        <label class="form-label">از تاریخ</label>
+                        <input type="date" class="form-control" name="FromDate" value="@filter.FromDate?.ToString("yyyy-MM-dd")">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">تا تاریخ</label>
+                        <input type="date" class="form-control" name="ToDate" value="@filter.ToDate?.ToString("yyyy-MM-dd")">
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">SLA</label>
+                        <select class="form-select" name="IsSlaBreached">
+                            <option value="">همه</option>
+                            <option value="true" selected="@(filter.IsSlaBreached == true)">نقض SLA</option>
+                            <option value="false" selected="@(filter.IsSlaBreached == false)">در محدوده</option>
+                        </select>
+                    </div>
+                    <div class="col-md-3 d-flex align-items-end">
+                        <button type="submit" class="btn btn-primary me-2">
+                            <i class="fa fa-search me-1"></i> جستجو
+                        </button>
+                        <a asp-action="Index" class="btn btn-alt-secondary">
+                            <i class="fa fa-undo me-1"></i> پاک کردن
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- لیست تیکت‌ها -->
+    <div class="block block-rounded">
+        <div class="block-header block-header-default">
+            <h3 class="block-title">
+                لیست تیکت‌ها
+                <span class="badge bg-secondary">@Model.TotalCount مورد</span>
+            </h3>
+            <div class="block-options">
+                <a asp-action="AssignedToMe" class="btn btn-sm btn-alt-primary me-1">
+                    <i class="fa fa-user me-1"></i> تیکت‌های من
+                </a>
+            </div>
+        </div>
+        <div class="block-content">
+            @if (Model.Items == null || !Model.Items.Any())
+            {
+                <div class="text-center py-5">
+                    <i class="fa fa-inbox fa-3x text-muted mb-3"></i>
+                    <p class="text-muted">تیکتی یافت نشد</p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-borderless table-striped table-vcenter">
+                        <thead>
+                            <tr>
+                                <th>شماره</th>
+                                <th>موضوع</th>
+                                <th>کاربر</th>
+                                <th class="text-center">وضعیت</th>
+                                <th class="text-center">اولویت</th>
+                                <th class="text-center">بخش</th>
+                                <th class="text-center">تخصیص</th>
+                                <th class="text-center">تاریخ</th>
+                                <th class="text-center">عملیات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var ticket in Model.Items)
+                            {
+                                <tr class="@(ticket.IsFirstResponseSlaBreached || ticket.IsResolutionSlaBreached ? "table-warning" : "")">
+                                    <td>
+                                        <span class="fw-semibold">@ticket.TicketNumber</span>
+                                        @if (ticket.HasAttachment)
+                                        {
+                                            <i class="fa fa-paperclip text-muted ms-1" title="دارای فایل ضمیمه"></i>
+                                        }
+                                        @if (ticket.IsFirstResponseSlaBreached || ticket.IsResolutionSlaBreached)
+                                        {
+                                            <i class="fa fa-exclamation-triangle text-danger ms-1" title="نقض SLA"></i>
+                                        }
+                                    </td>
+                                    <td>
+                                        <a asp-action="Details" asp-route-id="@ticket.Id" class="text-dark fw-medium">
+                                            @ticket.Subject.Substring(0, Math.Min(ticket.Subject.Length, 40))@(ticket.Subject.Length > 40 ? "..." : "")
+                                        </a>
+                                        @if (!string.IsNullOrEmpty(ticket.CategoryName))
+                                        {
+                                            <div class="small text-muted">@ticket.CategoryName</div>
+                                        }
+                                    </td>
+                                    <td>
+                                        <span class="small">@ticket.UserFullName</span>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge bg-@ticket.StatusColor">
+                                            <i class="@ticket.StatusIcon me-1"></i>@ticket.StatusName
+                                        </span>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="badge bg-@ticket.PriorityColor">@ticket.PriorityName</span>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="small text-muted">@(ticket.CurrentDepartmentName ?? "-")</span>
+                                    </td>
+                                    <td class="text-center">
+                                        @if (!string.IsNullOrEmpty(ticket.AssignedToUserName))
+                                        {
+                                            <span class="badge bg-info">@ticket.AssignedToUserName</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted small">تخصیص نشده</span>
+                                        }
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="small">@ticket.CreatedDateDisplay</span>
+                                        @if (ticket.LastReplyDate.HasValue)
+                                        {
+                                            <div class="small text-muted">آخرین: @ticket.LastReplyDateDisplay</div>
+                                        }
+                                    </td>
+                                    <td class="text-center">
+                                        <a asp-action="Details" asp-route-id="@ticket.Id" class="btn btn-sm btn-alt-primary" title="مشاهده">
+                                            <i class="fa fa-eye"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- صفحه‌بندی -->
+                @if (Model.TotalPages > 1)
+                {
+                    <nav class="d-flex justify-content-center mt-4">
+                        <ul class="pagination">
+                            <li class="page-item @(Model.HasPreviousPage ? "" : "disabled")">
+                                <a class="page-link" asp-action="Index"
+                                   asp-route-Page="@(Model.Page - 1)"
+                                   asp-route-StatusId="@filter.StatusId"
+                                   asp-route-PriorityId="@filter.PriorityId"
+                                   asp-route-CategoryId="@filter.CategoryId"
+                                   asp-route-SearchText="@filter.SearchText">
+                                    <i class="fa fa-chevron-right"></i>
+                                </a>
+                            </li>
+                            @for (int i = 1; i <= Model.TotalPages; i++)
+                            {
+                                <li class="page-item @(i == Model.Page ? "active" : "")">
+                                    <a class="page-link" asp-action="Index"
+                                       asp-route-Page="@i"
+                                       asp-route-StatusId="@filter.StatusId"
+                                       asp-route-PriorityId="@filter.PriorityId"
+                                       asp-route-CategoryId="@filter.CategoryId"
+                                       asp-route-SearchText="@filter.SearchText">@i</a>
+                                </li>
+                            }
+                            <li class="page-item @(Model.HasNextPage ? "" : "disabled")">
+                                <a class="page-link" asp-action="Index"
+                                   asp-route-Page="@(Model.Page + 1)"
+                                   asp-route-StatusId="@filter.StatusId"
+                                   asp-route-PriorityId="@filter.PriorityId"
+                                   asp-route-CategoryId="@filter.CategoryId"
+                                   asp-route-SearchText="@filter.SearchText">
+                                    <i class="fa fa-chevron-left"></i>
+                                </a>
+                            </li>
+                        </ul>
+                    </nav>
+                }
+            }
+        </div>
+    </div>
+</div>

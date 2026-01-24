@@ -202,6 +202,50 @@ public interface IUnitOfWork : IDisposable
 
     #endregion
 
+    #region تیکتینگ
+
+    /// <summary>
+    /// ریپازیتوری وضعیت تیکت
+    /// </summary>
+    IWebTicketStatusRepository TicketStatuses { get; }
+
+    /// <summary>
+    /// ریپازیتوری اولویت تیکت
+    /// </summary>
+    IWebTicketPriorityRepository TicketPriorities { get; }
+
+    /// <summary>
+    /// ریپازیتوری دسته‌بندی تیکت
+    /// </summary>
+    IWebTicketCategoryRepository TicketCategories { get; }
+
+    /// <summary>
+    /// ریپازیتوری تنظیمات تیکت
+    /// </summary>
+    IWebTicketSettingsRepository TicketSettings { get; }
+
+    /// <summary>
+    /// ریپازیتوری تیکت
+    /// </summary>
+    IWebTicketRepository Tickets { get; }
+
+    /// <summary>
+    /// ریپازیتوری پیام تیکت
+    /// </summary>
+    IWebTicketMessageRepository TicketMessages { get; }
+
+    /// <summary>
+    /// ریپازیتوری فایل ضمیمه تیکت
+    /// </summary>
+    IWebTicketAttachmentRepository TicketAttachments { get; }
+
+    /// <summary>
+    /// ریپازیتوری تاریخچه ارجاع تیکت
+    /// </summary>
+    IWebTicketAssignmentHistoryRepository TicketAssignmentHistory { get; }
+
+    #endregion
+
     /// <summary>
     /// ذخیره تغییرات
     /// </summary>
