@@ -34,33 +34,132 @@ public class ServicesController : Controller
     }
 
     /// <summary>
-    /// لیست سرویس‌های من
+    /// لیست سرویس‌های من با فیلتر دسته‌بندی و جستجو
     /// </summary>
     [HttpGet]
-    public async Task<IActionResult> Index(string? status = null)
+    public async Task<IActionResult> Index(int? categoryId = null, string? status = null, string? search = null)
     {
         var userId = GetCurrentUserId();
-        var services = await _unitOfWork.Services.GetByUserIdAsync(userId);
+        var allServices = await _unitOfWork.Services.GetByUserIdAsync(userId);
+        var servicesList = allServices.ToList();
+
+        // ساخت ViewModel صفحه
+        var viewModel = new MyServicesPageViewModel
+        {
+            SelectedCategoryId = categoryId,
+            SelectedStatus = status,
+            SearchTerm = search
+        };
+
+        // آمار کلی
+        viewModel.TotalCount = servicesList.Count;
+        viewModel.ActiveCount = servicesList.Count(s => s.Status?.Key == ServiceStatusKeys.Active);
+        viewModel.ExpiredCount = servicesList.Count(s => s.Status?.Key == ServiceStatusKeys.Expired);
+        viewModel.PendingCount = servicesList.Count(s => s.Status?.Key == ServiceStatusKeys.PendingProvider || s.Status?.Key == ServiceStatusKeys.Queued);
+        viewModel.SuspendedCount = servicesList.Count(s => s.Status?.Key == ServiceStatusKeys.Suspended);
+
+        // ساخت لیست دسته‌بندی‌ها از سرویس‌های موجود
+        viewModel.Categories = BuildCategoryFilters(servicesList, categoryId);
+
+        // اعمال فیلترها
+        var filteredServices = servicesList.AsEnumerable();
+
+        // فیلتر بر اساس دسته‌بندی
+        if (categoryId.HasValue)
+        {
+            filteredServices = filteredServices.Where(s =>
+                s.ProductItem?.WebProduct?.CategoryId == categoryId.Value);
+        }
 
         // فیلتر بر اساس وضعیت
         if (!string.IsNullOrEmpty(status))
         {
-            services = services.Where(s => s.Status?.Key == status);
+            filteredServices = filteredServices.Where(s => s.Status?.Key == status);
         }
 
-        var viewModels = services.Select(s => _mapper.Map<ServiceListViewModel>(s)).ToList();
+        // فیلتر بر اساس جستجو
+        if (!string.IsNullOrEmpty(search))
+        {
+            var searchLower = search.ToLower();
+            filteredServices = filteredServices.Where(s =>
+                (s.ServiceNumber?.ToLower().Contains(searchLower) ?? false) ||
+                (s.Domain?.ToLower().Contains(searchLower) ?? false) ||
+                (s.IpAddress?.ToLower().Contains(searchLower) ?? false) ||
+                (s.ProductItem?.Title?.ToLower().Contains(searchLower) ?? false));
+        }
 
-        // آمار سریع
-        var allServices = await _unitOfWork.Services.GetByUserIdAsync(userId);
-        ViewBag.TotalCount = allServices.Count();
-        ViewBag.ActiveCount = allServices.Count(s => s.Status?.Key == ServiceStatusKeys.Active);
-        ViewBag.ExpiredCount = allServices.Count(s => s.Status?.Key == ServiceStatusKeys.Expired);
-        ViewBag.PendingCount = allServices.Count(s => s.Status?.Key == ServiceStatusKeys.PendingProvider || s.Status?.Key == ServiceStatusKeys.Queued);
+        // مپ کردن به ویومدل
+        viewModel.Services = filteredServices.Select(s => _mapper.Map<ServiceListViewModel>(s)).ToList();
 
-        // وضعیت‌ها برای فیلتر
-        ViewBag.CurrentStatus = status;
+        return View(viewModel);
+    }
 
-        return View(viewModels);
+    /// <summary>
+    /// ساخت لیست فیلتر دسته‌بندی‌ها
+    /// </summary>
+    private List<ServiceCategoryFilterViewModel> BuildCategoryFilters(List<WebService> services, int? selectedCategoryId)
+    {
+        var categories = new List<ServiceCategoryFilterViewModel>();
+
+        // آیتم "همه سرویس‌ها"
+        categories.Add(new ServiceCategoryFilterViewModel
+        {
+            CategoryId = null,
+            CategoryName = "همه سرویس‌ها",
+            IconClass = "fa fa-th-large",
+            ColorClass = "text-primary",
+            ServiceCount = services.Count,
+            IsSelected = !selectedCategoryId.HasValue
+        });
+
+        // گروه‌بندی بر اساس دسته‌بندی
+        var categoryGroups = services
+            .Where(s => s.ProductItem?.WebProduct?.Category != null)
+            .GroupBy(s => new
+            {
+                Id = s.ProductItem!.WebProduct!.CategoryId,
+                Name = s.ProductItem.WebProduct.Category!.Name,
+                Slug = s.ProductItem.WebProduct.Category.Slug,
+                IconClass = s.ProductItem.WebProduct.Category.IconClass,
+                ColorClass = s.ProductItem.WebProduct.Category.ColorClass,
+                DisplayOrder = s.ProductItem.WebProduct.Category.DisplayOrder
+            })
+            .OrderBy(g => g.Key.DisplayOrder)
+            .ToList();
+
+        foreach (var group in categoryGroups)
+        {
+            categories.Add(new ServiceCategoryFilterViewModel
+            {
+                CategoryId = group.Key.Id,
+                CategoryName = group.Key.Name,
+                CategorySlug = group.Key.Slug,
+                IconClass = group.Key.IconClass ?? GetDefaultIconForCategory(group.Key.Slug),
+                ColorClass = group.Key.ColorClass ?? "text-secondary",
+                ServiceCount = group.Count(),
+                IsSelected = selectedCategoryId == group.Key.Id
+            });
+        }
+
+        return categories;
+    }
+
+    /// <summary>
+    /// آیکون پیش‌فرض برای دسته‌بندی
+    /// </summary>
+    private static string GetDefaultIconForCategory(string? slug)
+    {
+        return slug?.ToLower() switch
+        {
+            "hosting" or "host" or "هاست" => "fa fa-server",
+            "vps" or "server" or "سرور" => "fa fa-hdd",
+            "domain" or "دامنه" => "fa fa-globe",
+            "ssl" => "fa fa-shield-alt",
+            "cdn" => "fa fa-network-wired",
+            "email" or "ایمیل" => "fa fa-envelope",
+            "backup" or "بکاپ" => "fa fa-database",
+            _ => "fa fa-cube"
+        };
     }
 
     /// <summary>

@@ -304,8 +304,11 @@
                     <i class="fa fa-headset fa-3x text-primary mb-3"></i>
                     <h5>نیاز به کمک دارید؟</h5>
                     <p class="text-muted small mb-3">تیم پشتیبانی ما آماده کمک به شماست</p>
-                    <a href="mailto:support@resna.ir" class="btn btn-sm btn-alt-primary">
-                        <i class="fa fa-envelope me-1"></i>ارسال تیکت
+                    <a asp-area="CustomerArea" asp-controller="Tickets" asp-action="Create" 
+                       asp-route-serviceId="@Model.Id"
+                       asp-route-subject="@($"پشتیبانی سرویس {Model.ServiceNumber}")"
+                       class="btn btn-sm btn-alt-primary">
+                        <i class="fa fa-ticket-alt me-1"></i>ارسال تیکت پشتیبانی
                     </a>
                 </div>
             </div>

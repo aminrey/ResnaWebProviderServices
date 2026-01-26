@@ -104,7 +104,7 @@ public class TicketsController : Controller
     /// صفحه ایجاد تیکت جدید
     /// </summary>
     [HttpGet]
-    public async Task<IActionResult> Create(int? orderId = null, int? serviceId = null, int? productItemId = null)
+    public async Task<IActionResult> Create(int? orderId = null, int? serviceId = null, int? productItemId = null, string? subject = null)
     {
         // لود اطلاعات لازم
         ViewBag.Priorities = await _ticketService.GetPrioritiesAsync();
@@ -115,7 +115,8 @@ public class TicketsController : Controller
         {
             OrderId = orderId,
             ServiceId = serviceId,
-            ProductItemId = productItemId
+            ProductItemId = productItemId,
+            Subject = subject ?? string.Empty
         };
 
         return View(model);

@@ -43,6 +43,16 @@ public class WebProductCategory : BaseEntity
     public string? ImagePath { get; set; }
 
     /// <summary>
+    /// کلاس آیکون (مثلاً fa fa-server)
+    /// </summary>
+    public string? IconClass { get; set; }
+
+    /// <summary>
+    /// رنگ آیکون (مثلاً text-primary)
+    /// </summary>
+    public string? ColorClass { get; set; }
+
+    /// <summary>
     /// ترتیب نمایش
     /// </summary>
     public int DisplayOrder { get; set; }

@@ -17,13 +17,20 @@ public class ServiceMappingProfile : Profile
             .ForMember(dest => dest.StatusKey, opt => opt.MapFrom(src => src.Status != null ? src.Status.Key : ""))
             .ForMember(dest => dest.StatusBadgeClass, opt => opt.MapFrom(src => GetStatusBadgeClass(src.Status != null ? src.Status.Key : "")))
             .ForMember(dest => dest.ProductName, opt => opt.MapFrom(src => src.ProductItem != null ? src.ProductItem.Title : ""))
+            .ForMember(dest => dest.ProductItemTitle, opt => opt.MapFrom(src => src.ProductItem != null ? src.ProductItem.Title : ""))
             .ForMember(dest => dest.UserEmail, opt => opt.MapFrom(src => src.User != null ? src.User.Email : ""))
             .ForMember(dest => dest.UserFullName, opt => opt.MapFrom(src => src.User != null ? $"{src.User.FirstName} {src.User.LastName}" : ""))
             .ForMember(dest => dest.CloudProviderName, opt => opt.MapFrom(src => src.CloudProvider != null ? src.CloudProvider.DisplayName : null))
             .ForMember(dest => dest.ExpiryDatePersian, opt => opt.MapFrom(src => src.ExpiryDate.HasValue ? ToPersianDate(src.ExpiryDate.Value) : null))
             .ForMember(dest => dest.CreatedDatePersian, opt => opt.MapFrom(src => ToPersianDate(src.CreatedDate)))
             .ForMember(dest => dest.IsExpiringSoon, opt => opt.MapFrom(src => src.ExpiryDate.HasValue && src.ExpiryDate.Value <= DateTime.Now.AddDays(7) && src.ExpiryDate.Value > DateTime.Now))
-            .ForMember(dest => dest.DaysRemaining, opt => opt.MapFrom(src => src.ExpiryDate.HasValue ? (int?)(src.ExpiryDate.Value - DateTime.Now).TotalDays : null));
+            .ForMember(dest => dest.DaysRemaining, opt => opt.MapFrom(src => src.ExpiryDate.HasValue ? (int?)(src.ExpiryDate.Value - DateTime.Now).TotalDays : null))
+            // دسته‌بندی محصول
+            .ForMember(dest => dest.CategoryId, opt => opt.MapFrom(src => src.ProductItem != null && src.ProductItem.WebProduct != null ? src.ProductItem.WebProduct.CategoryId : null))
+            .ForMember(dest => dest.CategoryName, opt => opt.MapFrom(src => src.ProductItem != null && src.ProductItem.WebProduct != null && src.ProductItem.WebProduct.Category != null ? src.ProductItem.WebProduct.Category.Name : null))
+            .ForMember(dest => dest.CategorySlug, opt => opt.MapFrom(src => src.ProductItem != null && src.ProductItem.WebProduct != null && src.ProductItem.WebProduct.Category != null ? src.ProductItem.WebProduct.Category.Slug : null))
+            .ForMember(dest => dest.CategoryIconClass, opt => opt.MapFrom(src => src.ProductItem != null && src.ProductItem.WebProduct != null && src.ProductItem.WebProduct.Category != null ? src.ProductItem.WebProduct.Category.IconClass : null))
+            .ForMember(dest => dest.CategoryColorClass, opt => opt.MapFrom(src => src.ProductItem != null && src.ProductItem.WebProduct != null && src.ProductItem.WebProduct.Category != null ? src.ProductItem.WebProduct.Category.ColorClass : null));
 
         // WebService -> ServiceDetailViewModel
         CreateMap<WebService, ServiceDetailViewModel>()

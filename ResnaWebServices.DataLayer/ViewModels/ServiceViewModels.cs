@@ -47,6 +47,13 @@ public class ServiceListViewModel
     public string? ProductItemTitle { get; set; }
     public string? ProductName { get; set; }
 
+    // دسته‌بندی محصول
+    public int? CategoryId { get; set; }
+    public string? CategoryName { get; set; }
+    public string? CategorySlug { get; set; }
+    public string? CategoryIconClass { get; set; }
+    public string? CategoryColorClass { get; set; }
+
     // وضعیت
     public int StatusId { get; set; }
     public string? StatusName { get; set; }
@@ -79,6 +86,60 @@ public class ServiceListViewModel
     public bool IsExpired => ExpiryDate.HasValue && ExpiryDate.Value < DateTime.Now;
     public int? DaysUntilExpiry => ExpiryDate.HasValue ? (int)(ExpiryDate.Value - DateTime.Now).TotalDays : null;
     public int? DaysRemaining { get; set; }
+}
+
+/// <summary>
+/// ویومدل دسته‌بندی سرویس‌ها برای فیلتر
+/// </summary>
+public class ServiceCategoryFilterViewModel
+{
+    public int? CategoryId { get; set; }
+    public string CategoryName { get; set; } = "همه سرویس‌ها";
+    public string? CategorySlug { get; set; }
+    public string IconClass { get; set; } = "fa fa-th-large";
+    public string ColorClass { get; set; } = "text-primary";
+    public int ServiceCount { get; set; }
+    public bool IsSelected { get; set; }
+}
+
+/// <summary>
+/// ویومدل صفحه سرویس‌های من
+/// </summary>
+public class MyServicesPageViewModel
+{
+    /// <summary>
+    /// لیست دسته‌بندی‌ها برای فیلتر
+    /// </summary>
+    public List<ServiceCategoryFilterViewModel> Categories { get; set; } = new();
+
+    /// <summary>
+    /// لیست سرویس‌ها
+    /// </summary>
+    public List<ServiceListViewModel> Services { get; set; } = new();
+
+    /// <summary>
+    /// دسته‌بندی انتخاب شده
+    /// </summary>
+    public int? SelectedCategoryId { get; set; }
+
+    /// <summary>
+    /// وضعیت انتخاب شده
+    /// </summary>
+    public string? SelectedStatus { get; set; }
+
+    /// <summary>
+    /// عبارت جستجو
+    /// </summary>
+    public string? SearchTerm { get; set; }
+
+    /// <summary>
+    /// آمار کلی
+    /// </summary>
+    public int TotalCount { get; set; }
+    public int ActiveCount { get; set; }
+    public int ExpiredCount { get; set; }
+    public int PendingCount { get; set; }
+    public int SuspendedCount { get; set; }
 }
 
 /// <summary>
