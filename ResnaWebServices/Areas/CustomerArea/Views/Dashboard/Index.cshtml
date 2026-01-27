@@ -3,136 +3,211 @@
     Layout = "_CustomerLayout";
 }
 
-<!-- Header -->
-<div class="bg-body-light">
-    <div class="content content-full">
-        <div class="d-flex flex-column flex-sm-row justify-content-sm-between align-items-sm-center">
-            <h1 class="flex-grow-1 fs-3 fw-semibold my-2 my-sm-3">خوش آمدید، @ViewBag.FullName</h1>
-        </div>
-    </div>
-</div>
-
-<!-- محتوای صفحه -->
+<!-- Main Content - Services Dashboard Style -->
 <div class="content">
-    <!-- آمار سریع -->
     <div class="row">
-        <div class="col-6 col-md-4">
-            <a class="block block-rounded block-link-shadow text-center" href="javascript:void(0)">
-                <div class="block-content block-content-full">
-                    <div class="fs-2 fw-bold text-primary">
-                        <i class="fa fa-user"></i>
-                    </div>
-                    <div class="fs-sm fw-semibold text-muted text-uppercase mt-2">حساب کاربری</div>
-                    <div class="fs-sm text-muted">فعال</div>
-                </div>
-            </a>
-        </div>
-        <div class="col-6 col-md-4">
-            <a class="block block-rounded block-link-shadow text-center" asp-controller="Profile" asp-action="Index">
-                <div class="block-content block-content-full">
-                    <div class="fs-2 fw-bold text-info">
-                        <i class="fa fa-id-card"></i>
-                    </div>
-                    <div class="fs-sm fw-semibold text-muted text-uppercase mt-2">پروفایل من</div>
-                    <div class="fs-sm text-muted">مشاهده و ویرایش</div>
-                </div>
-            </a>
-        </div>
-        <div class="col-6 col-md-4">
-            <a class="block block-rounded block-link-shadow text-center" href="javascript:void(0)">
-                <div class="block-content block-content-full">
-                    <div class="fs-2 fw-bold text-success">
-                        <i class="fa fa-check-circle"></i>
-                    </div>
-                    <div class="fs-sm fw-semibold text-muted text-uppercase mt-2">وضعیت</div>
-                    <div class="fs-sm text-muted">تایید شده</div>
-                </div>
-            </a>
-        </div>
-    </div>
-
-    <!-- اطلاعات حساب -->
-    <div class="row">
-        <div class="col-md-6">
-            <div class="block block-rounded">
-                <div class="block-header block-header-default">
-                    <h3 class="block-title">
-                        <i class="fa fa-info-circle me-1 text-muted"></i> اطلاعات حساب
-                    </h3>
-                    <div class="block-options">
-                        <a asp-controller="Profile" asp-action="Edit" class="btn btn-sm btn-alt-secondary">
-                            <i class="fa fa-pencil-alt me-1"></i> ویرایش
-                        </a>
-                    </div>
-                </div>
-                <div class="block-content">
-                    <table class="table table-borderless">
-                        <tr>
-                            <th style="width: 150px;">نام کاربری:</th>
-                            <td>@ViewBag.Username</td>
-                        </tr>
-                        <tr>
-                            <th>نام و نام خانوادگی:</th>
-                            <td>@ViewBag.FullName</td>
-                        </tr>
-                        <tr>
-                            <th>ایمیل:</th>
-                            <td>@ViewBag.Email</td>
-                        </tr>
-                    </table>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-md-6">
-            <div class="block block-rounded">
-                <div class="block-header block-header-default">
-                    <h3 class="block-title">
-                        <i class="fa fa-bell me-1 text-muted"></i> اطلاعیه‌ها
-                    </h3>
-                </div>
-                <div class="block-content">
-                    <div class="alert alert-info">
-                        <i class="fa fa-info-circle me-1"></i>
-                        به پنل مشتری خوش آمدید! از اینجا می‌توانید اطلاعات خود را مدیریت کنید.
+        <!-- Main Content Area -->
+        <div class="col-12">
+            <!-- Page Header Card -->
+            <div class="block block-rounded mb-4">
+                <div class="block-content py-4">
+                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center">
+                        <div>
+                            <h3 class="mb-1" style="color: var(--customer-text, #2D3748);">
+                                سرویس‌های من
+                            </h3>
+                            <p class="text-muted mb-0">مدیریت و مشاهده سرویس‌های فعال شما</p>
+                        </div>
+                        <div class="mt-3 mt-md-0 d-flex gap-2">
+                            <div class="customer-search-box">
+                                <i class="fa fa-search search-icon"></i>
+                                <input type="text" class="form-control" placeholder="جستجو..." style="min-width: 200px;">
+                            </div>
+                            <button class="btn btn-customer-secondary">
+                                <i class="fa fa-filter"></i>
+                            </button>
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
-    </div>
 
-    <!-- دسترسی سریع -->
-    <div class="block block-rounded">
-        <div class="block-header block-header-default">
-            <h3 class="block-title">
-                <i class="fa fa-link me-1 text-muted"></i> دسترسی سریع
-            </h3>
-        </div>
-        <div class="block-content">
-            <div class="row">
-                <div class="col-md-4">
-                    <a asp-controller="Profile" asp-action="Index" class="block block-rounded block-link-shadow text-center mb-0">
-                        <div class="block-content">
-                            <i class="fa fa-2x fa-user text-primary mb-2"></i>
-                            <p class="fw-semibold">مشاهده پروفایل</p>
-                        </div>
-                    </a>
+            <!-- Category Tabs -->
+            <div class="customer-category-tabs mb-4">
+                <a href="#" class="customer-category-tab active">
+                    <i class="fa fa-th-large tab-icon"></i>
+                    <span class="tab-title">همه سرویس‌ها</span>
+                    <span class="tab-count">۲۳</span>
+                </a>
+                <a asp-controller="Services" asp-action="Index" asp-route-categoryId="" class="customer-category-tab">
+                    <i class="fa fa-server tab-icon"></i>
+                    <span class="tab-title">هاست</span>
+                    <span class="tab-count">۸</span>
+                </a>
+                <a asp-controller="Services" asp-action="Index" asp-route-categoryId="" class="customer-category-tab">
+                    <i class="fa fa-globe tab-icon"></i>
+                    <span class="tab-title">دامنه</span>
+                    <span class="tab-count">۲۳</span>
+                </a>
+                <a asp-controller="Services" asp-action="Index" asp-route-categoryId="" class="customer-category-tab">
+                    <i class="fa fa-cloud tab-icon"></i>
+                    <span class="tab-title">سرور ابری</span>
+                    <span class="tab-count">۱</span>
+                </a>
+                <a asp-controller="Services" asp-action="Index" asp-route-categoryId="" class="customer-category-tab">
+                    <i class="fa fa-shield-halved tab-icon"></i>
+                    <span class="tab-title">SSL</span>
+                    <span class="tab-count">۱</span>
+                </a>
+                <a asp-controller="Services" asp-action="Index" asp-route-categoryId="" class="customer-category-tab">
+                    <i class="fa fa-network-wired tab-icon"></i>
+                    <span class="tab-title">CDN</span>
+                    <span class="tab-count">۱</span>
+                </a>
+                <a asp-controller="Services" asp-action="Index" asp-route-categoryId="" class="customer-category-tab">
+                    <i class="fa fa-ellipsis-h tab-icon"></i>
+                    <span class="tab-title">سایر محصولات</span>
+                    <span class="tab-count">۰</span>
+                </a>
+            </div>
+
+            <!-- Services Table Card -->
+            <div class="block block-rounded">
+                <div class="block-content p-0">
+                    <div class="table-responsive">
+                        <table class="table customer-service-table mb-0">
+                            <thead>
+                                <tr>
+                                    <th>نام / مشخصه</th>
+                                    <th class="text-center">هزینه</th>
+                                    <th class="text-center">تاریخ سررسید</th>
+                                    <th class="text-center" style="width: 150px;">عملیات</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Sample Row 1 -->
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="service-icon-circle icon-domain me-3">
+                                                <i class="fa fa-globe"></i>
+                                            </div>
+                                            <div>
+                                                <a href="#" class="service-name">resna24.ir</a>
+                                                <div class="service-desc">دامنه</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="service-price">۲۷۵,۰۰۰</span>
+                                        <span class="text-muted">تومان</span>
+                                        <div class="service-price-duration">(پنج ساله)</div>
+                                    </td>
+                                    <td class="text-center">
+                                        <span>۱۴۰۷/۹/۱۴</span>
+                                    </td>
+                                    <td class="text-center">
+                                        <a href="#" class="btn-service-action">
+                                            مدیریت سرویس
+                                            <i class="fa fa-arrow-left"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                <!-- Sample Row 2 -->
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="service-icon-circle icon-domain me-3">
+                                                <i class="fa fa-globe"></i>
+                                            </div>
+                                            <div>
+                                                <a href="#" class="service-name">alamotkoosha.com</a>
+                                                <div class="service-desc">دامنه</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="service-price">۱,۶۹۴,۰۰۰</span>
+                                        <span class="text-muted">تومان</span>
+                                        <div class="service-price-duration">(سالانه)</div>
+                                    </td>
+                                    <td class="text-center">
+                                        <span>۱۴۰۵/۲/۱۵</span>
+                                    </td>
+                                    <td class="text-center">
+                                        <a href="#" class="btn-service-action">
+                                            مدیریت سرویس
+                                            <i class="fa fa-arrow-left"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                                <!-- Sample Row 3 -->
+                                <tr>
+                                    <td>
+                                        <div class="d-flex align-items-center">
+                                            <div class="service-icon-circle icon-host me-3">
+                                                <i class="fa fa-server"></i>
+                                            </div>
+                                            <div>
+                                                <a href="#" class="service-name">aactive.ir</a>
+                                                <div class="service-desc">هاست ابری</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="service-price">۲۷۵,۰۰۰</span>
+                                        <span class="text-muted">تومان</span>
+                                        <div class="service-price-duration">(پنج ساله)</div>
+                                    </td>
+                                    <td class="text-center">
+                                        <span>۱۴۰۸/۵/۲۵</span>
+                                    </td>
+                                    <td class="text-center">
+                                        <a href="#" class="btn-service-action">
+                                            مدیریت سرویس
+                                            <i class="fa fa-arrow-left"></i>
+                                        </a>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </div>
-                <div class="col-md-4">
-                    <a asp-controller="Profile" asp-action="Edit" class="block block-rounded block-link-shadow text-center mb-0">
-                        <div class="block-content">
-                            <i class="fa fa-2x fa-edit text-info mb-2"></i>
-                            <p class="fw-semibold">ویرایش اطلاعات</p>
+
+                <!-- Pagination Footer -->
+                <div class="block-content block-content-full bg-body-light border-top">
+                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-center">
+                        <div class="mb-2 mb-md-0 text-muted small">
+                            مورد در صفحه
+                            <select class="form-select form-select-sm d-inline-block" style="width: auto;">
+                                <option>۷</option>
+                                <option>۱۰</option>
+                                <option>۲۵</option>
+                                <option>۵۰</option>
+                            </select>
                         </div>
-                    </a>
-                </div>
-                <div class="col-md-4">
-                    <a href="javascript:void(0)" class="block block-rounded block-link-shadow text-center mb-0">
-                        <div class="block-content">
-                            <i class="fa fa-2x fa-life-ring text-success mb-2"></i>
-                            <p class="fw-semibold">پشتیبانی</p>
-                        </div>
-                    </a>
+                        <nav aria-label="صفحه‌بندی">
+                            <ul class="pagination pagination-sm mb-0">
+                                <li class="page-item">
+                                    <a class="page-link" href="#"><i class="fa fa-chevron-right"></i></a>
+                                </li>
+                                <li class="page-item active">
+                                    <a class="page-link" href="#">۱</a>
+                                </li>
+                                <li class="page-item">
+                                    <a class="page-link" href="#">۲</a>
+                                </li>
+                                <li class="page-item">
+                                    <a class="page-link" href="#">۳</a>
+                                </li>
+                                <li class="page-item">
+                                    <a class="page-link" href="#">۴</a>
+                                </li>
+                                <li class="page-item">
+                                    <a class="page-link" href="#"><i class="fa fa-chevron-left"></i></a>
+                                </li>
+                            </ul>
+                        </nav>
+                    </div>
                 </div>
             </div>
         </div>

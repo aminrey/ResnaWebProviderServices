@@ -143,4 +143,21 @@ public class UserRepository : GenericRepository<User>, IUserRepository
         _context.UserRoles.RemoveRange(existingRoles);
         await Task.CompletedTask;
     }
+
+    /// <summary>
+    /// تغییر رمز عبور کاربر
+    /// </summary>
+    public async Task<bool> ChangePasswordAsync(int userId, string newPasswordHash)
+    {
+        var user = await _dbSet.FirstOrDefaultAsync(u => u.Id == userId);
+        if (user == null)
+        {
+            return false;
+        }
+
+        user.PasswordHash = newPasswordHash;
+        user.ModifiedDate = DateTime.Now;
+        
+        return true;
+    }
 }

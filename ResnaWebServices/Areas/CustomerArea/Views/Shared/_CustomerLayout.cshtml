@@ -32,12 +32,14 @@
     <link rel="stylesheet" id="css-theme" href="/assets/css/themes/xplay.min.css">
     <link href="/assets/css/custom-fonts.css" rel="stylesheet" />
     <link href="/assets/css/CustomStyle.css" rel="stylesheet" />
+    <!-- Customer Area Theme -->
+    <link href="/assets/css/customer-theme.css" rel="stylesheet" />
 
     @RenderSection("styles", required: false)
 </head>
 
-<body>
-    <div class="rtl-support sidebar-o sidebar-dark enable-page-overlay side-scroll page-header-fixed main-content-narrow" id="page-container">
+<body class="customer-area">
+    <div class="rtl-support sidebar-o sidebar-dark enable-page-overlay side-scroll page-header-fixed main-content-narrow customer-area" id="page-container">
 
         <!-- Sidebar -->
         <partial name="_CustomerSidebar" />

@@ -386,18 +386,18 @@
                 <!-- CloudProviders -->
                 <li class="nav-main-item @(currentController == "CloudProviders" ? "open" : "")">
                     <a class="nav-main-link nav-main-link-submenu" data-toggle="submenu" aria-haspopup="true" aria-expanded="@(currentController == "CloudProviders" ? "true" : "false")" href="#">
-                        <i class="nav-main-link-icon fa fa-server text-primary"></i>
-                        <span class="nav-main-link-name">سرورها</span>
+                        <i class="nav-main-link-icon fa fa-server text-info"></i>
+                        <span class="nav-main-link-name">پنل‌های میزبانی</span>
                     </a>
                     <ul class="nav-main-submenu">
                         <li class="nav-main-item">
                             <a class="nav-main-link @(IsMenuItemActive(currentController, currentAction, "CloudProviders", "Index") ? "active" : "")" asp-area="AdminArea" asp-controller="CloudProviders" asp-action="Index">
-                                <span class="nav-main-link-name">لیست سرورها</span>
+                                <span class="nav-main-link-name">لیست پنل‌ها</span>
                             </a>
                         </li>
                         <li class="nav-main-item">
                             <a class="nav-main-link @(IsMenuItemActive(currentController, currentAction, "CloudProviders", "Create") ? "active" : "")" asp-area="AdminArea" asp-controller="CloudProviders" asp-action="Create">
-                                <span class="nav-main-link-name">افزودن سرور</span>
+                                <span class="nav-main-link-name">افزودن پنل</span>
                             </a>
                         </li>
                     </ul>

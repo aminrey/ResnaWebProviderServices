@@ -76,4 +76,9 @@ public interface IUserRepository : IGenericRepository<User>
     /// حذف همه نقش‌های کاربر
     /// </summary>
     Task RemoveAllRolesAsync(int userId);
+
+    /// <summary>
+    /// تغییر رمز عبور کاربر توسط ادمین
+    /// </summary>
+    Task<bool> ChangePasswordAsync(int userId, string newPasswordHash);
 }

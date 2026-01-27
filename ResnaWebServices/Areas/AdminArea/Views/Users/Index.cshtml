@@ -125,6 +125,9 @@
                                             <a asp-action="Edit" asp-route-id="@user.Id" class="btn btn-sm btn-alt-secondary" data-bs-toggle="tooltip" title="ویرایش">
                                                 <i class="fa fa-pencil-alt"></i>
                                             </a>
+                                            <button type="button" class="btn btn-sm btn-alt-warning" data-bs-toggle="tooltip" title="تغییر رمز" data-toggle="modal-ajax" href="@Url.Action("ChangePasswordModal", "Users", new { area = "AdminArea", id = user.Id })">
+                                                <i class="fa fa-key"></i>
+                                            </button>
                                             <a asp-action="AssignRole" asp-route-id="@user.Id" class="btn btn-sm btn-alt-info" data-bs-toggle="tooltip" title="تخصیص نقش">
                                                 <i class="fa fa-user-tag"></i>
                                             </a>

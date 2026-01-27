@@ -9,32 +9,67 @@
             <button class="btn btn-sm btn-alt-secondary me-2 d-none d-lg-inline-block" data-action="sidebar_mini_toggle" data-toggle="layout" type="button">
                 <i class="fa fa-fw fa-ellipsis-v"></i>
             </button>
+            
+            <!-- Buy Service Button -->
+            <a asp-area="CustomerArea" asp-controller="Products" asp-action="Index" class="btn btn-buy-service d-none d-md-inline-flex">
+                <i class="fa fa-cart-shopping"></i>
+                <span>خرید سرویس</span>
+                <i class="fa fa-chevron-down opacity-50 ms-1"></i>
+            </a>
         </div>
 
         <!-- Right Section -->
         <div class="d-flex align-items-center">
+            <!-- Notifications -->
+            <div class="dropdown d-inline-block">
+                <button class="btn btn-sm btn-alt-secondary position-relative" data-bs-toggle="dropdown" type="button" aria-haspopup="true" aria-expanded="false">
+                    <i class="fa fa-fw fa-bell"></i>
+                </button>
+                <div class="dropdown-menu dropdown-menu-lg dropdown-menu-end p-0 border-0">
+                    <div class="p-3 bg-body-light rounded-top">
+                        <h5 class="h6 text-center mb-0">اعلان‌ها</h5>
+                    </div>
+                    <div class="p-3 text-center text-muted">
+                        <i class="fa fa-bell-slash mb-2"></i>
+                        <p class="mb-0 small">اعلان جدیدی ندارید</p>
+                    </div>
+                </div>
+            </div>
+
             <!-- User Dropdown -->
             <div class="dropdown d-inline-block ms-2">
                 <button class="btn btn-sm btn-alt-secondary d-flex align-items-center" data-bs-toggle="dropdown" type="button" aria-haspopup="true" aria-expanded="false">
-                    <img alt="Avatar" class="rounded-circle" src="/assets/media/avatars/avatar10.jpg" style="width: 21px;" />
-                    <span class="d-none d-sm-inline-block ms-2">@User.Identity?.Name</span>
-                    <i class="fa fa-fw fa-angle-down d-none d-sm-inline-block opacity-50 ms-1 mt-1"></i>
+                    <div class="d-flex align-items-center justify-content-center rounded-circle bg-body-light" style="width: 32px; height: 32px;">
+                        <i class="fa fa-user text-muted"></i>
+                    </div>
+                    <span class="d-none d-sm-inline-block ms-2 fw-medium">@User.Identity?.Name</span>
+                    <i class="fa fa-fw fa-angle-down d-none d-sm-inline-block opacity-50 ms-1"></i>
                 </button>
-                <div aria-labelledby="dropdown-user" class="dropdown-menu dropdown-menu-md dropdown-menu-end p-0 border-0">
-                    <div class="p-3 text-center bg-primary-dark rounded-top">
-                        <img alt="Avatar" class="img-avatar img-avatar48 img-avatar-thumb" src="/assets/media/avatars/avatar10.jpg" />
+                <div aria-labelledby="dropdown-user" class="dropdown-menu dropdown-menu-md dropdown-menu-end p-0 border-0" style="box-shadow: var(--customer-shadow-lg, 0 10px 25px rgba(0,0,0,0.12)); border-radius: 12px;">
+                    <div class="p-3 text-center rounded-top" style="background: linear-gradient(135deg, #4A90A4, #5DADE2);">
+                        <div class="d-flex align-items-center justify-content-center rounded-circle bg-white mx-auto mb-2" style="width: 56px; height: 56px;">
+                            <i class="fa fa-user fa-lg" style="color: #4A90A4;"></i>
+                        </div>
                         <p class="mt-2 mb-0 text-white fw-medium">@User.Identity?.Name</p>
                         <p class="mb-0 text-white-50 fs-sm">مشتری</p>
                     </div>
                     <div class="p-2">
-                        <a asp-area="CustomerArea" asp-controller="Profile" asp-action="Index" class="dropdown-item d-flex align-items-center justify-content-between">
+                        <a asp-area="CustomerArea" asp-controller="Profile" asp-action="Index" class="dropdown-item d-flex align-items-center justify-content-between rounded py-2">
                             <span class="fs-sm fw-medium">پروفایل من</span>
                             <i class="fa fa-fw fa-user opacity-25"></i>
                         </a>
-                        <div class="dropdown-divider" role="separator"></div>
-                        <a asp-page="/Logout" class="dropdown-item d-flex align-items-center justify-content-between">
+                        <a asp-area="CustomerArea" asp-controller="Orders" asp-action="Index" class="dropdown-item d-flex align-items-center justify-content-between rounded py-2">
+                            <span class="fs-sm fw-medium">سفارشات من</span>
+                            <i class="fa fa-fw fa-receipt opacity-25"></i>
+                        </a>
+                        <a asp-area="CustomerArea" asp-controller="Tickets" asp-action="Index" class="dropdown-item d-flex align-items-center justify-content-between rounded py-2">
+                            <span class="fs-sm fw-medium">تیکت‌های پشتیبانی</span>
+                            <i class="fa fa-fw fa-headset opacity-25"></i>
+                        </a>
+                        <div class="dropdown-divider my-2" role="separator"></div>
+                        <a asp-page="/Logout" class="dropdown-item d-flex align-items-center justify-content-between rounded py-2" style="color: #E57373;">
                             <span class="fs-sm fw-medium">خروج</span>
-                            <i class="fa fa-fw fa-sign-out-alt opacity-25"></i>
+                            <i class="fa fa-fw fa-sign-out-alt opacity-50"></i>
                         </a>
                     </div>
                 </div>

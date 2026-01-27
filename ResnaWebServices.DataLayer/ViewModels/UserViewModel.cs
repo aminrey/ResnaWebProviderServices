@@ -1,4 +1,5 @@
-﻿using ResnaWebServices.CommonLayer.Enums;
+﻿using System.ComponentModel.DataAnnotations;
+using ResnaWebServices.CommonLayer.Enums;
 
 namespace ResnaWebServices.DataLayer.ViewModels;
 
@@ -50,4 +51,26 @@ public class UserViewModel
         CustomerType.Customer => "مشتری",
         _ => "نامشخص"
     };
+}
+
+/// <summary>
+/// DTO برای تغییر رمز عبور کاربر توسط ادمین
+/// </summary>
+public class ChangePasswordByAdminDto
+{
+    public int UserId { get; set; }
+    
+    public string Username { get; set; } = string.Empty;
+    
+    public string FullName { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "رمز عبور جدید الزامی است")]
+    [StringLength(100, MinimumLength = 3, ErrorMessage = "رمز عبور باید حداقل 3 کاراکتر باشد")]
+    [DataType(DataType.Password)]
+    public string NewPassword { get; set; } = string.Empty;
+
+    [Required(ErrorMessage = "تکرار رمز عبور الزامی است")]
+    [Compare("NewPassword", ErrorMessage = "رمز عبور و تکرار آن یکسان نیستند")]
+    [DataType(DataType.Password)]
+    public string ConfirmPassword { get; set; } = string.Empty;
 }

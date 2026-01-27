@@ -13,7 +13,7 @@
                     ر<span class="opacity-75">س</span>
                 </span>
                 <span class="smini-hidden">
-                    پنل<span class="opacity-75">مشتری</span>
+                    <i class="fa fa-cubes me-2 opacity-75"></i>رسنا<span class="opacity-75">سرویس</span>
                 </span>
             </a>
             <div>
@@ -26,111 +26,118 @@
 
     <!-- Sidebar Scrolling -->
     <div class="js-sidebar-scroll">
-        <div class="content-side">
+        <div class="content-side pt-3">
             <ul class="nav-main">
 
-                <!-- داشبورد -->
-                <li class="nav-main-heading">منوی اصلی</li>
-                <li class="nav-main-item @(IsMenuItemActive(currentController, currentAction, "Dashboard", "Index") ? "active" : "")">
-                    <a class="nav-main-link @(IsMenuItemActive(currentController, currentAction, "Dashboard", "Index") ? "active" : "")" asp-area="CustomerArea" asp-controller="Dashboard" asp-action="Index">
-                        <i class="nav-main-link-icon fa fa-tachometer-alt text-primary"></i>
-                        <span class="nav-main-link-name fw-semibold">داشبورد</span>
+                <!-- سرویس‌های من -->
+                <li class="nav-main-item @(currentController == "Services" ? "active" : "")">
+                    <a class="nav-main-link @(currentController == "Services" ? "active" : "")" asp-area="CustomerArea" asp-controller="Services" asp-action="Index">
+                        <i class="nav-main-link-icon fa fa-th-large" style="color: #5DADE2;"></i>
+                        <span class="nav-main-link-name fw-semibold">سرویس‌های من</span>
                     </a>
                 </li>
 
-                <!-- پروفایل -->
-                <li class="nav-main-heading">حساب کاربری</li>
-                <li class="nav-main-item @(currentController == "Profile" ? "open" : "")">
-                    <a class="nav-main-link nav-main-link-submenu" data-toggle="submenu" aria-haspopup="true" aria-expanded="@(currentController == "Profile" ? "true" : "false")" href="#">
-                        <i class="nav-main-link-icon fa fa-user text-info"></i>
-                        <span class="nav-main-link-name">پروفایل من</span>
+                <!-- دسته‌بندی محصولات -->
+                <li class="nav-main-heading mt-3">دسته‌بندی سرویس‌ها</li>
+                
+                <li class="nav-main-item">
+                    <a class="nav-main-link" asp-area="CustomerArea" asp-controller="Services" asp-action="Index" asp-route-categoryId="">
+                        <i class="nav-main-link-icon fa fa-server" style="color: #58B19F;"></i>
+                        <span class="nav-main-link-name">هاست ابری</span>
                     </a>
-                    <ul class="nav-main-submenu">
-                        <li class="nav-main-item">
-                            <a class="nav-main-link @(IsMenuItemActive(currentController, currentAction, "Profile", "Index") ? "active" : "")" asp-area="CustomerArea" asp-controller="Profile" asp-action="Index">
-                                <span class="nav-main-link-name">مشاهده پروفایل</span>
-                            </a>
-                        </li>
-                        <li class="nav-main-item">
-                            <a class="nav-main-link @(IsMenuItemActive(currentController, currentAction, "Profile", "Edit") ? "active" : "")" asp-area="CustomerArea" asp-controller="Profile" asp-action="Edit">
-                                <span class="nav-main-link-name">ویرایش اطلاعات</span>
-                            </a>
-                        </li>
-                    </ul>
                 </li>
 
-                <!-- فروشگاه -->
-                <li class="nav-main-heading">فروشگاه</li>
-                <li class="nav-main-item @(currentController == "Products" ? "active" : "")">
-                    <a class="nav-main-link @(currentController == "Products" ? "active" : "")" asp-area="CustomerArea" asp-controller="Products" asp-action="Index">
-                        <i class="nav-main-link-icon fa fa-shopping-bag text-success"></i>
-                        <span class="nav-main-link-name">محصولات</span>
+                <li class="nav-main-item">
+                    <a class="nav-main-link" asp-area="CustomerArea" asp-controller="Services" asp-action="Index" asp-route-categoryId="">
+                        <i class="nav-main-link-icon fa fa-globe" style="color: #48C9B0;"></i>
+                        <span class="nav-main-link-name">دامنه</span>
                     </a>
                 </li>
+
+                <li class="nav-main-item">
+                    <a class="nav-main-link" asp-area="CustomerArea" asp-controller="Services" asp-action="Index" asp-route-categoryId="">
+                        <i class="nav-main-link-icon fa fa-cloud" style="color: #5DADE2;"></i>
+                        <span class="nav-main-link-name">سرور ابری</span>
+                    </a>
+                </li>
+
+                <li class="nav-main-item">
+                    <a class="nav-main-link" asp-area="CustomerArea" asp-controller="Services" asp-action="Index" asp-route-categoryId="">
+                        <i class="nav-main-link-icon fa fa-database" style="color: #7FB3D5;"></i>
+                        <span class="nav-main-link-name">فضای ابری</span>
+                    </a>
+                </li>
+
+                <li class="nav-main-item">
+                    <a class="nav-main-link" asp-area="CustomerArea" asp-controller="Services" asp-action="Index" asp-route-categoryId="">
+                        <i class="nav-main-link-icon fa fa-shield-halved" style="color: #AF7AC5;"></i>
+                        <span class="nav-main-link-name">SSL</span>
+                    </a>
+                </li>
+
+                <li class="nav-main-item">
+                    <a class="nav-main-link" asp-area="CustomerArea" asp-controller="Services" asp-action="Index" asp-route-categoryId="">
+                        <i class="nav-main-link-icon fa fa-network-wired" style="color: #F0B86E;"></i>
+                        <span class="nav-main-link-name">CDN</span>
+                    </a>
+                </li>
+
+                <li class="nav-main-item">
+                    <a class="nav-main-link" asp-area="CustomerArea" asp-controller="Services" asp-action="Index" asp-route-categoryId="">
+                        <i class="nav-main-link-icon fa fa-layer-group" style="color: #58D68D;"></i>
+                        <span class="nav-main-link-name">PaaS</span>
+                    </a>
+                </li>
+
+                <li class="nav-main-item">
+                    <a class="nav-main-link" asp-area="CustomerArea" asp-controller="Services" asp-action="Index" asp-route-categoryId="">
+                        <i class="nav-main-link-icon fa fa-download" style="color: #85C1E9;"></i>
+                        <span class="nav-main-link-name">هاست دانلود</span>
+                    </a>
+                </li>
+
+                <!-- مالی -->
+                <li class="nav-main-heading mt-3">مالی و سفارشات</li>
+                
+                <li class="nav-main-item @(currentController == "Orders" ? "active" : "")">
+                    <a class="nav-main-link @(currentController == "Orders" ? "active" : "")" asp-area="CustomerArea" asp-controller="Orders" asp-action="Index">
+                        <i class="nav-main-link-icon fa fa-receipt" style="color: #F0B86E;"></i>
+                        <span class="nav-main-link-name">سفارشات من</span>
+                    </a>
+                </li>
+
                 <li class="nav-main-item @(currentController == "Cart" ? "active" : "")">
                     <a class="nav-main-link @(currentController == "Cart" ? "active" : "")" asp-area="CustomerArea" asp-controller="Cart" asp-action="Index">
-                        <i class="nav-main-link-icon fa fa-shopping-cart text-warning"></i>
+                        <i class="nav-main-link-icon fa fa-shopping-cart" style="color: #58B19F;"></i>
                         <span class="nav-main-link-name">سبد خرید</span>
                         <span class="badge bg-warning text-dark ms-auto cart-count-badge" style="display: none;">0</span>
                     </a>
                 </li>
 
-                <!-- سفارشات -->
-                <li class="nav-main-heading">سفارشات</li>
-                <li class="nav-main-item @(currentController == "Orders" || currentController == "Checkout" ? "open" : "")">
-                    <a class="nav-main-link nav-main-link-submenu" data-toggle="submenu" aria-haspopup="true" aria-expanded="@(currentController == "Orders" || currentController == "Checkout" ? "true" : "false")" href="#">
-                        <i class="nav-main-link-icon fa fa-receipt text-primary"></i>
-                        <span class="nav-main-link-name">سفارشات من</span>
-                    </a>
-                    <ul class="nav-main-submenu">
-                        <li class="nav-main-item">
-                            <a class="nav-main-link @(IsMenuItemActive(currentController, currentAction, "Orders", "Index") ? "active" : "")" asp-area="CustomerArea" asp-controller="Orders" asp-action="Index">
-                                <span class="nav-main-link-name">لیست سفارشات</span>
-                            </a>
-                        </li>
-                        <li class="nav-main-item">
-                            <a class="nav-main-link @(IsMenuItemActive(currentController, currentAction, "Orders", "Track") ? "active" : "")" asp-area="CustomerArea" asp-controller="Orders" asp-action="Track">
-                                <span class="nav-main-link-name">پیگیری سفارش</span>
-                            </a>
-                        </li>
-                    </ul>
-                </li>
-
-                <!-- سرویس‌های من -->
-                <li class="nav-main-heading">سرویس‌های من</li>
-                <li class="nav-main-item @(currentController == "Services" ? "active" : "")">
-                    <a class="nav-main-link @(currentController == "Services" ? "active" : "")" asp-area="CustomerArea" asp-controller="Services" asp-action="Index">
-                        <i class="nav-main-link-icon fa fa-cube text-success"></i>
-                        <span class="nav-main-link-name">سرویس‌های در حال استفاده</span>
-                    </a>
-                </li>
-
                 <!-- پشتیبانی -->
-                <li class="nav-main-heading">پشتیبانی</li>
-                <li class="nav-main-item @(currentController == "Tickets" ? "open" : "")">
-                    <a class="nav-main-link nav-main-link-submenu" data-toggle="submenu" aria-haspopup="true" aria-expanded="@(currentController == "Tickets" ? "true" : "false")" href="#">
-                        <i class="nav-main-link-icon fa fa-headset text-info"></i>
-                        <span class="nav-main-link-name">تیکت‌های پشتیبانی</span>
+                <li class="nav-main-heading mt-3">پشتیبانی</li>
+                
+                <li class="nav-main-item @(currentController == "Tickets" ? "active" : "")">
+                    <a class="nav-main-link @(currentController == "Tickets" ? "active" : "")" asp-area="CustomerArea" asp-controller="Tickets" asp-action="Index">
+                        <i class="nav-main-link-icon fa fa-headset" style="color: #5DADE2;"></i>
+                        <span class="nav-main-link-name">تیکت</span>
                     </a>
-                    <ul class="nav-main-submenu">
-                        <li class="nav-main-item">
-                            <a class="nav-main-link @(IsMenuItemActive(currentController, currentAction, "Tickets", "Index") ? "active" : "")" asp-area="CustomerArea" asp-controller="Tickets" asp-action="Index">
-                                <span class="nav-main-link-name">لیست تیکت‌ها</span>
-                            </a>
-                        </li>
-                        <li class="nav-main-item">
-                            <a class="nav-main-link @(IsMenuItemActive(currentController, currentAction, "Tickets", "Create") ? "active" : "")" asp-area="CustomerArea" asp-controller="Tickets" asp-action="Create">
-                                <span class="nav-main-link-name">ایجاد تیکت جدید</span>
-                            </a>
-                        </li>
-                    </ul>
+                </li>
+
+                <!-- حساب کاربری -->
+                <li class="nav-main-heading mt-3">حساب کاربری</li>
+                
+                <li class="nav-main-item @(currentController == "Profile" ? "active" : "")">
+                    <a class="nav-main-link @(currentController == "Profile" ? "active" : "")" asp-area="CustomerArea" asp-controller="Profile" asp-action="Index">
+                        <i class="nav-main-link-icon fa fa-user-circle" style="color: #7FB3D5;"></i>
+                        <span class="nav-main-link-name">حساب کاربری</span>
+                    </a>
                 </li>
 
                 <!-- خروج -->
-                <li class="nav-main-heading">خروج</li>
-                <li class="nav-main-item">
+                <li class="nav-main-item mt-4">
                     <a class="nav-main-link logout-link" asp-page="/Logout">
-                        <i class="nav-main-link-icon fa fa-sign-out-alt text-danger"></i>
+                        <i class="nav-main-link-icon fa fa-sign-out-alt" style="color: #E57373;"></i>
                         <span class="nav-main-link-name">خروج از سیستم</span>
                     </a>
                 </li>

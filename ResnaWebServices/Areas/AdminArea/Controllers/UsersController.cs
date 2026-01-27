@@ -685,4 +685,123 @@ public class UsersController : Controller
             Description = r.Description
         }).ToList();
     }
+
+    /// <summary>
+    /// نمایش مودال تغییر رمز عبور کاربر
+    /// </summary>
+    [HttpGet]
+    public async Task<IActionResult> ChangePasswordModal(int id)
+    {
+        var user = await _unitOfWork.Users.GetByIdAsync(id);
+        if (user == null)
+        {
+            return NotFound();
+        }
+
+        var model = new ChangePasswordByAdminDto
+        {
+            UserId = user.Id,
+            Username = user.Username,
+            FullName = user.FullName
+        };
+
+        return PartialView("_ChangePasswordModal", model);
+    }
+
+    /// <summary>
+    /// تغییر رمز عبور کاربر توسط ادمین
+    /// </summary>
+    [HttpPost]
+    [ValidateAntiForgeryToken]
+    public async Task<IActionResult> ChangePassword(ChangePasswordByAdminDto input)
+    {
+        // بررسی وجود داده‌ها
+        if (input == null)
+        {
+            TempData["ErrorMessage"] = "داده‌های ورودی نامعتبر است";
+            return RedirectToAction(nameof(Customers));
+        }
+
+        // بررسی خالی نبودن رمز عبور
+        if (string.IsNullOrWhiteSpace(input.NewPassword) || string.IsNullOrWhiteSpace(input.ConfirmPassword))
+        {
+            TempData["ErrorMessage"] = "لطفاً رمز عبور و تکرار آن را وارد کنید";
+            return RedirectToAction(nameof(Customers));
+        }
+
+        // بررسی حداقل طول رمز عبور
+        if (input.NewPassword.Length < 3)
+        {
+            TempData["ErrorMessage"] = "رمز عبور باید حداقل 3 کاراکتر باشد";
+            return RedirectToAction(nameof(Customers));
+        }
+
+        // بررسی تطابق رمز عبور - مهم‌ترین بررسی
+        if (input.NewPassword != input.ConfirmPassword)
+        {
+            TempData["ErrorMessage"] = "رمز عبور و تکرار آن یکسان نیستند";
+            return RedirectToAction(nameof(Customers));
+        }
+
+        // بررسی ModelState
+        if (!ModelState.IsValid)
+        {
+            TempData["ErrorMessage"] = "لطفاً اطلاعات را به درستی وارد کنید";
+            return RedirectToAction(nameof(Customers));
+        }
+
+        try
+        {
+            var user = await _unitOfWork.Users.GetByIdAsync(input.UserId);
+            if (user == null)
+            {
+                TempData["ErrorMessage"] = "کاربر یافت نشد";
+                return RedirectToAction(nameof(Customers));
+            }
+
+            // هش کردن رمز عبور جدید
+            var hashedPassword = input.NewPassword.ToSHA256();
+
+            // تغییر رمز عبور
+            var result = await _unitOfWork.Users.ChangePasswordAsync(input.UserId, hashedPassword);
+            
+            if (!result)
+            {
+                TempData["ErrorMessage"] = "خطا در تغییر رمز عبور";
+                return RedirectToAction(nameof(Customers));
+            }
+
+            await _unitOfWork.SaveChangesAsync();
+
+            // ثبت لاگ تغییر رمز (بدون ذکر رمز عبور)
+            await _auditLogService.LogAsync(
+                LogType.ChangePassword,
+                $"تغییر رمز عبور کاربر {user.Username} توسط ادمین",
+                "User",
+                user.Id);
+
+            TempData["SuccessMessage"] = $"رمز عبور کاربر {user.Username} با موفقیت تغییر یافت";
+            
+            // بازگشت به صفحه مشتریان یا کاربران بسته به نوع کاربر
+            if (user.CustomerType == CustomerType.Customer)
+            {
+                return RedirectToAction(nameof(Customers));
+            }
+            return RedirectToAction(nameof(Index));
+        }
+        catch (Exception ex)
+        {
+            // ثبت لاگ خطا
+            await _auditLogService.LogAsync(
+                LogType.Error,
+                $"خطا در تغییر رمز عبور کاربر #{input.UserId}: {ex.Message}",
+                "User",
+                input.UserId,
+                logLevel: CommonLayer.Enums.LogLevel.Error,
+                errorDetails: ex.StackTrace);
+
+            TempData["ErrorMessage"] = "خطا در تغییر رمز عبور";
+            return RedirectToAction(nameof(Customers));
+        }
+    }
 }
