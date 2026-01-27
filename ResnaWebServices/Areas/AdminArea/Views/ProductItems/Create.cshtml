@@ -469,6 +469,40 @@
 
                 <!-- ستون جانبی -->
                 <div class="col-lg-4">
+                    <!-- پنل‌های سرویس -->
+                    @if (ViewBag.ServicePanels != null)
+                    {
+                        var servicePanels = ViewBag.ServicePanels as List<SelectListItem>;
+                        if (servicePanels != null && servicePanels.Any())
+                        {
+                            <div class="block block-rounded">
+                                <div class="block-header block-header-default">
+                                    <h3 class="block-title">
+                                        <i class="fa fa-server me-1 text-info"></i> پنل‌های میزبانی
+                                    </h3>
+                                </div>
+                                <div class="block-content">
+                                    <p class="text-muted small mb-3">
+                                        پنل‌هایی که این محصول می‌تواند روی آن‌ها ارائه شود را انتخاب کنید.
+                                    </p>
+                                    @foreach (var panel in servicePanels)
+                                    {
+                                        <div class="form-check mb-2">
+                                            <input class="form-check-input" type="checkbox" 
+                                                   name="SelectedServicePanelIds" 
+                                                   value="@panel.Value" 
+                                                   id="panel_@panel.Value"
+                                                   @(panel.Selected ? "checked" : "") />
+                                            <label class="form-check-label" for="panel_@panel.Value">
+                                                @panel.Text
+                                            </label>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    }
+
                     <!-- تنظیمات -->
                     <div class="block block-rounded">
                         <div class="block-header block-header-default">

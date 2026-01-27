@@ -2,12 +2,12 @@
 
 namespace ResnaWebServices.DataLayer.ViewModels;
 
-#region CloudProviderType ViewModels
+#region ServicePanelType ViewModels
 
 /// <summary>
-/// ویومدل نوع CloudProvider
+/// ویومدل نوع پنل سرویس
 /// </summary>
-public class CloudProviderTypeViewModel
+public class ServicePanelTypeViewModel
 {
     public int Id { get; set; }
     public string Key { get; set; } = string.Empty;
@@ -20,17 +20,17 @@ public class CloudProviderTypeViewModel
     public bool SupportsCapacity { get; set; }
     public int DisplayOrder { get; set; }
     public bool IsActive { get; set; }
-    public int ProvidersCount { get; set; }
+    public int PanelsCount { get; set; }
 }
 
 #endregion
 
-#region CloudProvider ViewModels
+#region ServicePanel ViewModels
 
 /// <summary>
-/// ویومدل CloudProvider برای لیست
+/// ویومدل پنل سرویس برای لیست
 /// </summary>
-public class CloudProviderListViewModel
+public class ServicePanelListViewModel
 {
     public int Id { get; set; }
     public string Name { get; set; } = string.Empty;
@@ -53,12 +53,16 @@ public class CloudProviderListViewModel
     public DateTime? LastHealthCheck { get; set; }
     public int ServicesCount { get; set; }
     public DateTime CreatedDate { get; set; }
+    
+    // ورود مستقیم مشتری
+    public bool EnableDirectLogin { get; set; }
+    public string? CustomerPanelUrl { get; set; }
 }
 
 /// <summary>
-/// ویومدل CloudProvider برای جزئیات
+/// ویومدل پنل سرویس برای جزئیات
 /// </summary>
-public class CloudProviderDetailViewModel : CloudProviderListViewModel
+public class ServicePanelDetailViewModel : ServicePanelListViewModel
 {
     public string? Description { get; set; }
     public bool UseSsl { get; set; }
@@ -70,14 +74,15 @@ public class CloudProviderDetailViewModel : CloudProviderListViewModel
     public string? Metadata { get; set; }
     public string? AdminNotes { get; set; }
     public bool HasCredential { get; set; }
-    public List<CloudProviderNodeViewModel> Nodes { get; set; } = new();
-    public List<ProductItemCloudProviderViewModel> ProductMappings { get; set; } = new();
+    public string? CustomerDirectLoginUrlTemplate { get; set; }
+    public List<ServicePanelNodeViewModel> Nodes { get; set; } = new();
+    public List<ProductItemServicePanelViewModel> ProductMappings { get; set; } = new();
 }
 
 /// <summary>
-/// ویومدل برای ایجاد CloudProvider
+/// ویومدل برای ایجاد پنل سرویس
 /// </summary>
-public class CreateCloudProviderDto
+public class CreateServicePanelDto
 {
     [Required(ErrorMessage = "نوع الزامی است")]
     [Display(Name = "نوع")]
@@ -141,12 +146,24 @@ public class CreateCloudProviderDto
 
     [Display(Name = "توکن API")]
     public string? ApiToken { get; set; }
+
+    // ورود مستقیم مشتری
+    [Display(Name = "فعال‌سازی ورود مستقیم")]
+    public bool EnableDirectLogin { get; set; }
+
+    [StringLength(500)]
+    [Display(Name = "آدرس پنل مشتری")]
+    public string? CustomerPanelUrl { get; set; }
+
+    [StringLength(1000)]
+    [Display(Name = "الگوی URL ورود مستقیم")]
+    public string? CustomerDirectLoginUrlTemplate { get; set; }
 }
 
 /// <summary>
-/// ویومدل برای ویرایش CloudProvider
+/// ویومدل برای ویرایش پنل سرویس
 /// </summary>
-public class UpdateCloudProviderDto : CreateCloudProviderDto
+public class UpdateServicePanelDto : CreateServicePanelDto
 {
     public int Id { get; set; }
 
@@ -158,15 +175,15 @@ public class UpdateCloudProviderDto : CreateCloudProviderDto
 
 #endregion
 
-#region CloudProviderNode ViewModels
+#region ServicePanelNode ViewModels
 
 /// <summary>
-/// ویومدل نود CloudProvider
+/// ویومدل نود پنل سرویس
 /// </summary>
-public class CloudProviderNodeViewModel
+public class ServicePanelNodeViewModel
 {
     public int Id { get; set; }
-    public int CloudProviderId { get; set; }
+    public int ServicePanelId { get; set; }
     public string Name { get; set; } = string.Empty;
     public string? DisplayName { get; set; }
     public string? Description { get; set; }
@@ -191,10 +208,10 @@ public class CloudProviderNodeViewModel
 /// <summary>
 /// ویومدل برای ایجاد نود
 /// </summary>
-public class CreateCloudProviderNodeDto
+public class CreateServicePanelNodeDto
 {
     [Required]
-    public int CloudProviderId { get; set; }
+    public int ServicePanelId { get; set; }
 
     [Required(ErrorMessage = "نام الزامی است")]
     [StringLength(100)]
@@ -238,26 +255,26 @@ public class CreateCloudProviderNodeDto
 /// <summary>
 /// ویومدل برای ویرایش نود
 /// </summary>
-public class UpdateCloudProviderNodeDto : CreateCloudProviderNodeDto
+public class UpdateServicePanelNodeDto : CreateServicePanelNodeDto
 {
     public int Id { get; set; }
 }
 
 #endregion
 
-#region ProductItemCloudProvider ViewModels
+#region ProductItemServicePanel ViewModels
 
 /// <summary>
-/// ویومدل مپینگ محصول به CloudProvider
+/// ویومدل مپینگ محصول به پنل سرویس
 /// </summary>
-public class ProductItemCloudProviderViewModel
+public class ProductItemServicePanelViewModel
 {
     public int Id { get; set; }
     public int ProductItemId { get; set; }
     public string? ProductItemTitle { get; set; }
-    public int CloudProviderId { get; set; }
-    public string? CloudProviderName { get; set; }
-    public string? CloudProviderTypeName { get; set; }
+    public int ServicePanelId { get; set; }
+    public string? ServicePanelName { get; set; }
+    public string? ServicePanelTypeName { get; set; }
     public string? PackageName { get; set; }
     public string? PlanId { get; set; }
     public string? TemplateId { get; set; }
@@ -275,15 +292,15 @@ public class ProductItemCloudProviderViewModel
 /// <summary>
 /// ویومدل برای ایجاد مپینگ
 /// </summary>
-public class CreateProductItemCloudProviderDto
+public class CreateProductItemServicePanelDto
 {
     [Required]
     [Display(Name = "آیتم محصول")]
     public int ProductItemId { get; set; }
 
     [Required]
-    [Display(Name = "CloudProvider")]
-    public int CloudProviderId { get; set; }
+    [Display(Name = "پنل سرویس")]
+    public int ServicePanelId { get; set; }
 
     [StringLength(200)]
     [Display(Name = "نام پکیج")]
@@ -329,7 +346,7 @@ public class CreateProductItemCloudProviderDto
 /// <summary>
 /// ویومدل برای ویرایش مپینگ
 /// </summary>
-public class UpdateProductItemCloudProviderDto : CreateProductItemCloudProviderDto
+public class UpdateProductItemServicePanelDto : CreateProductItemServicePanelDto
 {
     public int Id { get; set; }
 }
@@ -339,9 +356,9 @@ public class UpdateProductItemCloudProviderDto : CreateProductItemCloudProviderD
 #region Select ViewModels
 
 /// <summary>
-/// ویومدل برای انتخاب CloudProvider
+/// ویومدل برای انتخاب پنل سرویس
 /// </summary>
-public class CloudProviderSelectViewModel
+public class ServicePanelSelectViewModel
 {
     public int Id { get; set; }
     public string Name { get; set; } = string.Empty;

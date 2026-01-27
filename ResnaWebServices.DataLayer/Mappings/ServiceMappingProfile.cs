@@ -20,7 +20,7 @@ public class ServiceMappingProfile : Profile
             .ForMember(dest => dest.ProductItemTitle, opt => opt.MapFrom(src => src.ProductItem != null ? src.ProductItem.Title : ""))
             .ForMember(dest => dest.UserEmail, opt => opt.MapFrom(src => src.User != null ? src.User.Email : ""))
             .ForMember(dest => dest.UserFullName, opt => opt.MapFrom(src => src.User != null ? $"{src.User.FirstName} {src.User.LastName}" : ""))
-            .ForMember(dest => dest.CloudProviderName, opt => opt.MapFrom(src => src.CloudProvider != null ? src.CloudProvider.DisplayName : null))
+            .ForMember(dest => dest.ServicePanelName, opt => opt.MapFrom(src => src.ServicePanel != null ? src.ServicePanel.DisplayName : null))
             .ForMember(dest => dest.ExpiryDatePersian, opt => opt.MapFrom(src => src.ExpiryDate.HasValue ? ToPersianDate(src.ExpiryDate.Value) : null))
             .ForMember(dest => dest.CreatedDatePersian, opt => opt.MapFrom(src => ToPersianDate(src.CreatedDate)))
             .ForMember(dest => dest.IsExpiringSoon, opt => opt.MapFrom(src => src.ExpiryDate.HasValue && src.ExpiryDate.Value <= DateTime.Now.AddDays(7) && src.ExpiryDate.Value > DateTime.Now))
@@ -40,8 +40,8 @@ public class ServiceMappingProfile : Profile
             .ForMember(dest => dest.ProductName, opt => opt.MapFrom(src => src.ProductItem != null ? src.ProductItem.Title : ""))
             .ForMember(dest => dest.UserEmail, opt => opt.MapFrom(src => src.User != null ? src.User.Email : ""))
             .ForMember(dest => dest.UserFullName, opt => opt.MapFrom(src => src.User != null ? $"{src.User.FirstName} {src.User.LastName}" : ""))
-            .ForMember(dest => dest.CloudProviderName, opt => opt.MapFrom(src => src.CloudProvider != null ? src.CloudProvider.DisplayName : null))
-            .ForMember(dest => dest.CloudProviderNodeName, opt => opt.MapFrom(src => src.CloudProviderNode != null ? src.CloudProviderNode.Name : null))
+            .ForMember(dest => dest.ServicePanelName, opt => opt.MapFrom(src => src.ServicePanel != null ? src.ServicePanel.DisplayName : null))
+            .ForMember(dest => dest.ServicePanelNodeName, opt => opt.MapFrom(src => src.ServicePanelNode != null ? src.ServicePanelNode.Name : null))
             .ForMember(dest => dest.OrderId, opt => opt.MapFrom(src => src.OrderItem != null ? src.OrderItem.OrderId : (int?)null))
             .ForMember(dest => dest.StartDatePersian, opt => opt.MapFrom(src => src.StartDate.HasValue ? ToPersianDate(src.StartDate.Value) : null))
             .ForMember(dest => dest.ExpiryDatePersian, opt => opt.MapFrom(src => src.ExpiryDate.HasValue ? ToPersianDate(src.ExpiryDate.Value) : null))
@@ -89,7 +89,7 @@ public class ServiceMappingProfile : Profile
             ServiceStatusKeys.Suspended => "bg-warning",
             ServiceStatusKeys.Expired => "bg-danger",
             ServiceStatusKeys.Terminated => "bg-dark",
-            ServiceStatusKeys.PendingProvider => "bg-info",
+            ServiceStatusKeys.PendingPanel => "bg-info",
             ServiceStatusKeys.Queued => "bg-secondary",
             ServiceStatusKeys.Provisioning => "bg-primary",
             ServiceStatusKeys.Failed => "bg-danger",
@@ -107,7 +107,7 @@ public class ServiceMappingProfile : Profile
             ServiceLogAction.Suspended => "تعلیق",
             ServiceLogAction.Unsuspended => "رفع تعلیق",
             ServiceLogAction.Terminated => "حذف",
-            ServiceLogAction.ProviderSelected => "انتخاب سرور",
+            ServiceLogAction.PanelSelected => "انتخاب پنل",
             ServiceLogAction.ProvisioningStarted => "شروع ساخت",
             ServiceLogAction.Provisioned => "اتمام ساخت",
             ServiceLogAction.ProvisionFailed => "خطای ساخت",
@@ -127,7 +127,7 @@ public class ServiceMappingProfile : Profile
             ServiceLogAction.Suspended => "bg-warning",
             ServiceLogAction.Unsuspended => "bg-success",
             ServiceLogAction.Terminated => "bg-danger",
-            ServiceLogAction.ProviderSelected => "bg-info",
+            ServiceLogAction.PanelSelected => "bg-info",
             ServiceLogAction.ProvisioningStarted => "bg-info",
             ServiceLogAction.Provisioned => "bg-success",
             ServiceLogAction.ProvisionFailed => "bg-danger",

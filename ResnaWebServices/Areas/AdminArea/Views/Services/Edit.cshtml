@@ -25,14 +25,14 @@
             <div class="block-content">
                 <div class="row g-3">
                     <div class="col-md-6">
-                        <label asp-for="CloudProviderId" class="form-label">سرور</label>
-                        <select asp-for="CloudProviderId" class="form-select" asp-items="ViewBag.Providers">
+                        <label asp-for="ServicePanelId" class="form-label">پنل سرویس</label>
+                        <select asp-for="ServicePanelId" class="form-select" asp-items="ViewBag.Panels">
                             <option value="">انتخاب کنید...</option>
                         </select>
                     </div>
                     <div class="col-md-6">
-                        <label asp-for="CloudProviderNodeId" class="form-label">نود سرور (اختیاری)</label>
-                        <input asp-for="CloudProviderNodeId" class="form-control" />
+                        <label asp-for="ServicePanelNodeId" class="form-label">نود پنل (اختیاری)</label>
+                        <input asp-for="ServicePanelNodeId" class="form-control" />
                     </div>
                     <div class="col-md-6">
                         <label asp-for="ExternalServiceId" class="form-label">شناسه خارجی</label>

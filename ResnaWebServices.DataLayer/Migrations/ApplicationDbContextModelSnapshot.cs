@@ -1474,7 +1474,7 @@ namespace ResnaWebServices.RepositoryLayer.Migrations
 
                     b.HasIndex("TypeId");
 
-                    b.ToTable("WebCloudProviders");
+                    b.ToTable("WebCloudProvider");
                 });
 
             modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebCloudProviderCredential", b =>
@@ -1536,7 +1536,7 @@ namespace ResnaWebServices.RepositoryLayer.Migrations
 
                     b.HasIndex("LastChangedByUserId");
 
-                    b.ToTable("WebCloudProviderCredentials");
+                    b.ToTable("WebCloudProviderCredential");
                 });
 
             modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebCloudProviderNode", b =>
@@ -1623,7 +1623,7 @@ namespace ResnaWebServices.RepositoryLayer.Migrations
 
                     b.HasIndex("IsActive");
 
-                    b.ToTable("WebCloudProviderNodes");
+                    b.ToTable("WebCloudProviderNode");
                 });
 
             modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebCloudProviderType", b =>
@@ -1688,7 +1688,7 @@ namespace ResnaWebServices.RepositoryLayer.Migrations
                     b.HasIndex("Key")
                         .IsUnique();
 
-                    b.ToTable("WebCloudProviderTypes");
+                    b.ToTable("WebCloudProviderType");
                 });
 
             modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebDiscount", b =>
@@ -3448,7 +3448,80 @@ namespace ResnaWebServices.RepositoryLayer.Migrations
                     b.HasIndex("ProductItemId", "CloudProviderId")
                         .IsUnique();
 
-                    b.ToTable("WebProductItemCloudProviders");
+                    b.ToTable("WebProductItemCloudProvider");
+                });
+
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebProductItemServicePanel", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("BandwidthGB")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("CpuCores")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("DefaultNodeId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("DeletedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int?>("DiskGB")
+                        .HasColumnType("int");
+
+                    b.Property<string>("ExtraData")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("PackageName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("PlanId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Priority")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ProductItemId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("RamMB")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ServicePanelId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("TemplateId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("TemplateName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DefaultNodeId");
+
+                    b.HasIndex("ProductItemId");
+
+                    b.HasIndex("ServicePanelId");
+
+                    b.ToTable("WebProductItemServicePanels");
                 });
 
             modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebProvisioningJob", b =>
@@ -3541,12 +3614,6 @@ namespace ResnaWebServices.RepositoryLayer.Migrations
                     b.Property<string>("AdminNotes")
                         .HasColumnType("nvarchar(max)");
 
-                    b.Property<int?>("CloudProviderId")
-                        .HasColumnType("int");
-
-                    b.Property<int?>("CloudProviderNodeId")
-                        .HasColumnType("int");
-
                     b.Property<DateTime>("CreatedDate")
                         .HasColumnType("datetime2");
 
@@ -3633,6 +3700,12 @@ namespace ResnaWebServices.RepositoryLayer.Migrations
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
 
+                    b.Property<int?>("ServicePanelId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("ServicePanelNodeId")
+                        .HasColumnType("int");
+
                     b.Property<DateTime?>("StartDate")
                         .HasColumnType("datetime2");
 
@@ -3648,11 +3721,13 @@ namespace ResnaWebServices.RepositoryLayer.Migrations
                     b.Property<int>("UserId")
                         .HasColumnType("int");
 
+                    b.Property<int?>("WebCloudProviderId")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("WebCloudProviderNodeId")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
-
-                    b.HasIndex("CloudProviderId");
-
-                    b.HasIndex("CloudProviderNodeId");
 
                     b.HasIndex("ExpiryDate");
 
@@ -3663,9 +3738,17 @@ namespace ResnaWebServices.RepositoryLayer.Migrations
                     b.HasIndex("ServiceNumber")
                         .IsUnique();
 
+                    b.HasIndex("ServicePanelId");
+
+                    b.HasIndex("ServicePanelNodeId");
+
                     b.HasIndex("StatusId");
 
                     b.HasIndex("UserId");
+
+                    b.HasIndex("WebCloudProviderId");
+
+                    b.HasIndex("WebCloudProviderNodeId");
 
                     b.ToTable("WebServices");
                 });
@@ -3794,6 +3877,306 @@ namespace ResnaWebServices.RepositoryLayer.Migrations
                     b.HasIndex("UserId");
 
                     b.ToTable("WebServiceLogs");
+                });
+
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebServicePanel", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("AdminNotes")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("AllowAutoAssign")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("ApiBaseUrl")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("CapacityWarningThreshold")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ConsecutiveFailures")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("CustomerDirectLoginUrlTemplate")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("CustomerPanelUrl")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("DeletedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DisplayName")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("EnableDirectLogin")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Host")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDefault")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsHealthy")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("LastError")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("LastHealthCheck")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("MaxCapacity")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Metadata")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Port")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Priority")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ReservedCapacity")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TypeId")
+                        .HasColumnType("int");
+
+                    b.Property<bool>("UseSsl")
+                        .HasColumnType("bit");
+
+                    b.Property<int>("UsedCapacity")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TypeId");
+
+                    b.ToTable("WebServicePanels");
+                });
+
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebServicePanelCredential", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DeletedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("EncryptedApiKey")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EncryptedApiToken")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EncryptedExtraData")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EncryptedPassword")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EncryptedSecretKey")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("EncryptedUsername")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("LastChangedByUserId")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("LastChangedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("ServicePanelId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LastChangedByUserId");
+
+                    b.HasIndex("ServicePanelId")
+                        .IsUnique();
+
+                    b.ToTable("WebServicePanelCredentials");
+                });
+
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebServicePanelNode", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("AllowAutoAssign")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DeletedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("DisplayName")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ExternalNodeId")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsOnline")
+                        .HasColumnType("bit");
+
+                    b.Property<DateTime?>("LastSyncDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<int>("MaxCapacity")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Priority")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ServicePanelId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TotalCpuCores")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TotalRamMB")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TotalStorageGB")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UsedCapacity")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UsedCpuCores")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UsedRamMB")
+                        .HasColumnType("int");
+
+                    b.Property<int>("UsedStorageGB")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ServicePanelId");
+
+                    b.ToTable("WebServicePanelNodes");
+                });
+
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebServicePanelType", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("ColorClass")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime>("CreatedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<DateTime?>("DeletedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("DisplayOrder")
+                        .HasColumnType("int");
+
+                    b.Property<string>("IconClass")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsDeleted")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateTime?>("ModifiedDate")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("NameEn")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<bool>("RequiresApi")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("SupportsCapacity")
+                        .HasColumnType("bit");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("WebServicePanelTypes");
                 });
 
             modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebServiceStatus", b =>
@@ -4411,6 +4794,31 @@ namespace ResnaWebServices.RepositoryLayer.Migrations
                     b.Navigation("ProductItem");
                 });
 
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebProductItemServicePanel", b =>
+                {
+                    b.HasOne("ResnaWebServices.DataLayer.Entities.WebServicePanelNode", "DefaultNode")
+                        .WithMany()
+                        .HasForeignKey("DefaultNodeId");
+
+                    b.HasOne("ResnaWebServices.DataLayer.Entities.WebProductItem", "ProductItem")
+                        .WithMany()
+                        .HasForeignKey("ProductItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("ResnaWebServices.DataLayer.Entities.WebServicePanel", "ServicePanel")
+                        .WithMany("ProductMappings")
+                        .HasForeignKey("ServicePanelId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("DefaultNode");
+
+                    b.Navigation("ProductItem");
+
+                    b.Navigation("ServicePanel");
+                });
+
             modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebProvisioningJob", b =>
                 {
                     b.HasOne("ResnaWebServices.DataLayer.Entities.User", "CreatedByUser")
@@ -4431,16 +4839,6 @@ namespace ResnaWebServices.RepositoryLayer.Migrations
 
             modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebService", b =>
                 {
-                    b.HasOne("ResnaWebServices.DataLayer.Entities.WebCloudProvider", "CloudProvider")
-                        .WithMany("Services")
-                        .HasForeignKey("CloudProviderId")
-                        .OnDelete(DeleteBehavior.SetNull);
-
-                    b.HasOne("ResnaWebServices.DataLayer.Entities.WebCloudProviderNode", "CloudProviderNode")
-                        .WithMany("Services")
-                        .HasForeignKey("CloudProviderNodeId")
-                        .OnDelete(DeleteBehavior.SetNull);
-
                     b.HasOne("ResnaWebServices.DataLayer.Entities.WebOrderItem", "OrderItem")
                         .WithMany()
                         .HasForeignKey("OrderItemId")
@@ -4452,6 +4850,16 @@ namespace ResnaWebServices.RepositoryLayer.Migrations
                         .HasForeignKey("ProductItemId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.HasOne("ResnaWebServices.DataLayer.Entities.WebServicePanel", "ServicePanel")
+                        .WithMany("Services")
+                        .HasForeignKey("ServicePanelId")
+                        .OnDelete(DeleteBehavior.NoAction);
+
+                    b.HasOne("ResnaWebServices.DataLayer.Entities.WebServicePanelNode", "ServicePanelNode")
+                        .WithMany("Services")
+                        .HasForeignKey("ServicePanelNodeId")
+                        .OnDelete(DeleteBehavior.NoAction);
 
                     b.HasOne("ResnaWebServices.DataLayer.Entities.WebServiceStatus", "Status")
                         .WithMany("Services")
@@ -4465,13 +4873,21 @@ namespace ResnaWebServices.RepositoryLayer.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.Navigation("CloudProvider");
+                    b.HasOne("ResnaWebServices.DataLayer.Entities.WebCloudProvider", null)
+                        .WithMany("Services")
+                        .HasForeignKey("WebCloudProviderId");
 
-                    b.Navigation("CloudProviderNode");
+                    b.HasOne("ResnaWebServices.DataLayer.Entities.WebCloudProviderNode", null)
+                        .WithMany("Services")
+                        .HasForeignKey("WebCloudProviderNodeId");
 
                     b.Navigation("OrderItem");
 
                     b.Navigation("ProductItem");
+
+                    b.Navigation("ServicePanel");
+
+                    b.Navigation("ServicePanelNode");
 
                     b.Navigation("Status");
 
@@ -4511,6 +4927,45 @@ namespace ResnaWebServices.RepositoryLayer.Migrations
                     b.Navigation("Service");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebServicePanel", b =>
+                {
+                    b.HasOne("ResnaWebServices.DataLayer.Entities.WebServicePanelType", "Type")
+                        .WithMany("ServicePanels")
+                        .HasForeignKey("TypeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Type");
+                });
+
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebServicePanelCredential", b =>
+                {
+                    b.HasOne("ResnaWebServices.DataLayer.Entities.User", "LastChangedByUser")
+                        .WithMany()
+                        .HasForeignKey("LastChangedByUserId");
+
+                    b.HasOne("ResnaWebServices.DataLayer.Entities.WebServicePanel", "ServicePanel")
+                        .WithOne("Credential")
+                        .HasForeignKey("ResnaWebServices.DataLayer.Entities.WebServicePanelCredential", "ServicePanelId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("LastChangedByUser");
+
+                    b.Navigation("ServicePanel");
+                });
+
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebServicePanelNode", b =>
+                {
+                    b.HasOne("ResnaWebServices.DataLayer.Entities.WebServicePanel", "ServicePanel")
+                        .WithMany("Nodes")
+                        .HasForeignKey("ServicePanelId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ServicePanel");
                 });
 
             modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.Role", b =>
@@ -4667,6 +5122,27 @@ namespace ResnaWebServices.RepositoryLayer.Migrations
                     b.Navigation("Logs");
 
                     b.Navigation("ProvisioningJobs");
+                });
+
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebServicePanel", b =>
+                {
+                    b.Navigation("Credential");
+
+                    b.Navigation("Nodes");
+
+                    b.Navigation("ProductMappings");
+
+                    b.Navigation("Services");
+                });
+
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebServicePanelNode", b =>
+                {
+                    b.Navigation("Services");
+                });
+
+            modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebServicePanelType", b =>
+                {
+                    b.Navigation("ServicePanels");
                 });
 
             modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebServiceStatus", b =>

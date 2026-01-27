@@ -1,14 +1,14 @@
-﻿@model ResnaWebServices.DataLayer.ViewModels.SelectProviderForServiceDto
+﻿@model ResnaWebServices.DataLayer.ViewModels.SelectPanelForServiceDto
 @{
-    ViewData["Title"] = "انتخاب سرور";
-    var providers = ViewBag.Providers as List<ResnaWebServices.DataLayer.ViewModels.CloudProviderSelectViewModel>;
+    ViewData["Title"] = "انتخاب پنل";
+    var panels = ViewBag.Panels as List<ResnaWebServices.DataLayer.ViewModels.ServicePanelSelectViewModel>;
 }
 
 <div class="content">
     <div class="d-flex justify-content-between align-items-center mb-3">
         <h2 class="content-heading">
             <i class="fa fa-server text-primary me-2"></i>
-            انتخاب سرور برای سرویس @ViewBag.ServiceNumber
+            انتخاب پنل برای سرویس @ViewBag.ServiceNumber
         </h2>
         <a asp-action="Details" asp-route-id="@Model.ServiceId" class="btn btn-alt-secondary">
             <i class="fa fa-arrow-right me-1"></i>بازگشت
@@ -41,49 +41,49 @@
         </div>
     </div>
 
-    <form asp-action="SelectProvider" method="post">
+    <form asp-action="SelectPanel" method="post">
         @Html.AntiForgeryToken()
         <input type="hidden" asp-for="ServiceId" />
 
         <div class="block block-rounded">
             <div class="block-header block-header-default">
-                <h3 class="block-title">انتخاب سرور</h3>
+                <h3 class="block-title">انتخاب پنل</h3>
             </div>
             <div class="block-content">
-                @if (providers?.Any() == true)
+                @if (panels?.Any() == true)
                 {
                     <div class="row g-3">
-                        @foreach (var provider in providers)
+                        @foreach (var panel in panels)
                         {
-                            var isDisabled = !provider.HasCapacity || !provider.IsHealthy;
+                            var isDisabled = !panel.HasCapacity || !panel.IsHealthy;
                             <div class="col-md-4">
                                 <div class="card @(isDisabled ? "opacity-50" : "") h-100">
                                     <div class="card-body">
                                         <div class="form-check">
                                             <input type="radio"
-                                                   name="CloudProviderId"
-                                                   value="@provider.Id"
+                                                   name="ServicePanelId"
+                                                   value="@panel.Id"
                                                    class="form-check-input"
-                                                   id="provider_@provider.Id"
+                                                   id="panel_@panel.Id"
                                                    @(isDisabled ? "disabled" : "")
                                                    required />
-                                            <label class="form-check-label fw-bold" for="provider_@provider.Id">
-                                                @provider.DisplayName
+                                            <label class="form-check-label fw-bold" for="panel_@panel.Id">
+                                                @panel.DisplayName
                                             </label>
                                         </div>
                                         <div class="mt-2">
-                                            <small class="text-muted">@provider.TypeName</small>
+                                            <small class="text-muted">@panel.TypeName</small>
                                         </div>
                                         <div class="mt-2">
-                                            @if (provider.HasCapacity)
+                                            @if (panel.HasCapacity)
                                             {
-                                                <span class="badge bg-success">@provider.AvailableCapacity ظرفیت موجود</span>
+                                                <span class="badge bg-success">@panel.AvailableCapacity ظرفیت موجود</span>
                                             }
                                             else
                                             {
                                                 <span class="badge bg-danger">بدون ظرفیت</span>
                                             }
-                                            @if (!provider.IsHealthy)
+                                            @if (!panel.IsHealthy)
                                             {
                                                 <span class="badge bg-warning">نامعتبر</span>
                                             }
@@ -107,13 +107,13 @@
                 {
                     <div class="alert alert-warning">
                         <i class="fa fa-exclamation-triangle me-1"></i>
-                        سروری برای این محصول تعریف نشده یا همه سرورها بدون ظرفیت هستند.
+                        پنلی برای این محصول تعریف نشده یا همه پنل‌ها بدون ظرفیت هستند.
                     </div>
                 }
             </div>
             <div class="block-content block-content-full bg-body-light text-end">
                 <a asp-action="Details" asp-route-id="@Model.ServiceId" class="btn btn-alt-secondary">انصراف</a>
-                @if (providers?.Any(p => p.HasCapacity && p.IsHealthy) == true)
+                @if (panels?.Any(p => p.HasCapacity && p.IsHealthy) == true)
                 {
                     <button type="submit" class="btn btn-primary">
                         <i class="fa fa-check me-1"></i>تأیید و ادامه

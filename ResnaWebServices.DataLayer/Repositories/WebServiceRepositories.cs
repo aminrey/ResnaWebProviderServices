@@ -55,9 +55,9 @@ public class WebServiceRepository : GenericRepository<WebService>, IWebServiceRe
                 .ThenInclude(p => p.WebProduct)
                     .ThenInclude(pr => pr.Category)
             .Include(x => x.Status)
-            .Include(x => x.CloudProvider)
+            .Include(x => x.ServicePanel)
                 .ThenInclude(cp => cp!.Type)
-            .Include(x => x.CloudProviderNode)
+            .Include(x => x.ServicePanelNode)
             .Include(x => x.OrderItem)
                 .ThenInclude(oi => oi.Order)
             .Include(x => x.Credentials.Where(c => !c.IsDeleted))
@@ -74,7 +74,7 @@ public class WebServiceRepository : GenericRepository<WebService>, IWebServiceRe
             .Include(x => x.User)
             .Include(x => x.ProductItem)
             .Include(x => x.Status)
-            .Include(x => x.CloudProvider)
+            .Include(x => x.ServicePanel)
             .FirstOrDefaultAsync(x => x.ServiceNumber == serviceNumber && !x.IsDeleted);
     }
 
@@ -89,7 +89,7 @@ public class WebServiceRepository : GenericRepository<WebService>, IWebServiceRe
             .Include(x => x.ProductItem)
                 .ThenInclude(p => p.WebProduct)
             .Include(x => x.Status)
-            .Include(x => x.CloudProvider)
+            .Include(x => x.ServicePanel)
                 .ThenInclude(cp => cp!.Type)
             .OrderByDescending(x => x.CreatedDate)
             .ToListAsync();
@@ -106,7 +106,7 @@ public class WebServiceRepository : GenericRepository<WebService>, IWebServiceRe
                 .ThenInclude(p => p.WebProduct)
                     .ThenInclude(pr => pr.Category)
             .Include(x => x.Status)
-            .Include(x => x.CloudProvider)
+            .Include(x => x.ServicePanel)
             .OrderByDescending(x => x.CreatedDate)
             .ToListAsync();
     }
@@ -121,18 +121,18 @@ public class WebServiceRepository : GenericRepository<WebService>, IWebServiceRe
             .Include(x => x.User)
             .Include(x => x.ProductItem)
             .Include(x => x.Status)
-            .Include(x => x.CloudProvider)
+            .Include(x => x.ServicePanel)
             .OrderByDescending(x => x.CreatedDate)
             .ToListAsync();
     }
 
     /// <summary>
-    /// دریافت سرویس‌های یک Provider
+    /// دریافت سرویس‌های یک پنل
     /// </summary>
-    public async Task<IEnumerable<WebService>> GetByProviderIdAsync(int providerId)
+    public async Task<IEnumerable<WebService>> GetByPanelIdAsync(int panelId)
     {
         return await _dbSet
-            .Where(x => x.CloudProviderId == providerId && !x.IsDeleted)
+            .Where(x => x.ServicePanelId == panelId && !x.IsDeleted)
             .Include(x => x.User)
             .Include(x => x.ProductItem)
             .Include(x => x.Status)
@@ -141,12 +141,12 @@ public class WebServiceRepository : GenericRepository<WebService>, IWebServiceRe
     }
 
     /// <summary>
-    /// دریافت سرویس‌های منتظر Provider
+    /// دریافت سرویس‌های منتظر پنل
     /// </summary>
-    public async Task<IEnumerable<WebService>> GetPendingProviderAsync()
+    public async Task<IEnumerable<WebService>> GetPendingPanelAsync()
     {
         return await _dbSet
-            .Where(x => x.Status.Key == ServiceStatusKeys.PendingProvider && !x.IsDeleted)
+            .Where(x => x.Status.Key == ServiceStatusKeys.PendingPanel && !x.IsDeleted)
             .Include(x => x.User)
             .Include(x => x.ProductItem)
             .Include(x => x.Status)
@@ -236,7 +236,7 @@ public class WebServiceRepository : GenericRepository<WebService>, IWebServiceRe
             .Include(x => x.User)
             .Include(x => x.ProductItem)
             .Include(x => x.Status)
-            .Include(x => x.CloudProvider)
+            .Include(x => x.ServicePanel)
             .OrderByDescending(x => x.CreatedDate)
             .Take(50)
             .ToListAsync();
@@ -430,7 +430,7 @@ public class WebProvisioningJobRepository : GenericRepository<WebProvisioningJob
             .Include(x => x.Service)
                 .ThenInclude(s => s.ProductItem)
             .Include(x => x.Service)
-                .ThenInclude(s => s.CloudProvider)
+                .ThenInclude(s => s.ServicePanel)
             .OrderBy(x => x.Priority)
             .ThenBy(x => x.CreatedDate)
             .ToListAsync();
@@ -474,7 +474,7 @@ public class WebProvisioningJobRepository : GenericRepository<WebProvisioningJob
             .Include(x => x.Service)
                 .ThenInclude(s => s.ProductItem)
             .Include(x => x.Service)
-                .ThenInclude(s => s.CloudProvider)
+                .ThenInclude(s => s.ServicePanel)
             .OrderBy(x => x.Priority)
             .ThenBy(x => x.CreatedDate)
             .FirstOrDefaultAsync();

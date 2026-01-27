@@ -15,7 +15,7 @@ builder.Services.AddSignalR(); // Real-time با SignalR
 // AutoMapper
 builder.Services.AddAutoMapper(
     typeof(ResnaWebServices.DataLayer.Mappings.MappingProfile),
-    typeof(ResnaWebServices.DataLayer.Mappings.CloudProviderMappingProfile),
+    typeof(ResnaWebServices.DataLayer.Mappings.ServicePanelMappingProfile),
     typeof(ResnaWebServices.DataLayer.Mappings.ServiceMappingProfile),
     typeof(ResnaWebServices.DataLayer.Mappings.TicketMappingProfile)
 );

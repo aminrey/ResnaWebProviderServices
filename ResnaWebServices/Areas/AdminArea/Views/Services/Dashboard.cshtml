@@ -63,8 +63,8 @@
         <div class="col-md-2 col-4">
             <div class="block block-rounded">
                 <div class="block-content block-content-full text-center py-2">
-                    <div class="fs-3 fw-bold text-info">@Model.PendingProviderServices</div>
-                    <small class="text-muted">در انتظار سرور</small>
+                    <div class="fs-3 fw-bold text-info">@Model.PendingPanelServices</div>
+                    <small class="text-muted">در انتظار پنل</small>
                 </div>
             </div>
         </div>
@@ -103,31 +103,31 @@
     </div>
 
     <div class="row">
-        @* ظرفیت Provider ها *@
+        @* ظرفیت پنل‌ها *@
         <div class="col-lg-6">
             <div class="block block-rounded">
                 <div class="block-header block-header-default">
                     <h3 class="block-title">
-                        <i class="fa fa-server me-1"></i>ظرفیت سرورها
+                        <i class="fa fa-server me-1"></i>ظرفیت پنل‌ها
                     </h3>
                 </div>
                 <div class="block-content">
-                    @if (Model.ProviderCapacities?.Any() == true)
+                    @if (Model.PanelCapacities?.Any() == true)
                     {
-                        @foreach (var provider in Model.ProviderCapacities)
+                        @foreach (var panel in Model.PanelCapacities)
                         {
                             <div class="mb-3">
                                 <div class="d-flex justify-content-between align-items-center mb-1">
-                                    <span class="fw-semibold">@provider.Name</span>
+                                    <span class="fw-semibold">@panel.Name</span>
                                     <span class="small">
-                                        @provider.UsedCapacity / @provider.MaxCapacity
-                                        <span class="@(provider.IsHealthy ? "text-success" : "text-danger")">
-                                            (@provider.UsagePercent.ToString("0")%)
+                                        @panel.UsedCapacity / @panel.MaxCapacity
+                                        <span class="@(panel.IsHealthy ? "text-success" : "text-danger")">
+                                            (@panel.UsagePercent.ToString("0")%)
                                         </span>
                                     </span>
                                 </div>
                                 <div class="progress" style="height: 8px;">
-                                    <div class="progress-bar @provider.StatusColor" role="progressbar" style="width: @provider.UsagePercent%"></div>
+                                    <div class="progress-bar @panel.StatusColor" role="progressbar" style="width: @panel.UsagePercent%"></div>
                                 </div>
                             </div>
                         }
@@ -135,7 +135,7 @@
                     else
                     {
                         <div class="text-center py-3 text-muted">
-                            <p>سروری تعریف نشده است</p>
+                            <p>پنلی تعریف نشده است</p>
                         </div>
                     }
                 </div>

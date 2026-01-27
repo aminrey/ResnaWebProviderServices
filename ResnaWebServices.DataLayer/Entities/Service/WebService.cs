@@ -52,17 +52,17 @@ public class WebService : BaseEntity
 
     #endregion
 
-    #region CloudProvider
+    #region پنل سرویس
 
     /// <summary>
-    /// شناسه CloudProvider (روی کدام سرور است)
+    /// شناسه پنل سرویس (روی کدام سرور است)
     /// </summary>
-    public int? CloudProviderId { get; set; }
+    public int? ServicePanelId { get; set; }
 
     /// <summary>
     /// شناسه نود (برای Proxmox)
     /// </summary>
-    public int? CloudProviderNodeId { get; set; }
+    public int? ServicePanelNodeId { get; set; }
 
     /// <summary>
     /// شناسه سرویس در پنل خارجی
@@ -224,14 +224,14 @@ public class WebService : BaseEntity
     public virtual WebServiceStatus Status { get; set; } = null!;
 
     /// <summary>
-    /// CloudProvider
+    /// پنل سرویس
     /// </summary>
-    public virtual WebCloudProvider? CloudProvider { get; set; }
+    public virtual WebServicePanel? ServicePanel { get; set; }
 
     /// <summary>
-    /// نود CloudProvider
+    /// نود پنل سرویس
     /// </summary>
-    public virtual WebCloudProviderNode? CloudProviderNode { get; set; }
+    public virtual WebServicePanelNode? ServicePanelNode { get; set; }
 
     /// <summary>
     /// اطلاعات دسترسی

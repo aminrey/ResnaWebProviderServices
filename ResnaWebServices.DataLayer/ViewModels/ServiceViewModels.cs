@@ -62,10 +62,10 @@ public class ServiceListViewModel
     public string? StatusIcon { get; set; }
     public string? StatusBadgeClass { get; set; }
 
-    // CloudProvider
-    public int? CloudProviderId { get; set; }
-    public string? CloudProviderName { get; set; }
-    public string? CloudProviderTypeName { get; set; }
+    // پنل سرویس
+    public int? ServicePanelId { get; set; }
+    public string? ServicePanelName { get; set; }
+    public string? ServicePanelTypeName { get; set; }
 
     // تاریخ‌ها
     public DateTime? StartDate { get; set; }
@@ -155,9 +155,9 @@ public class ServiceDetailViewModel : ServiceListViewModel
     public int? OrderId { get; set; }
     public string? OrderNumber { get; set; }
 
-    // CloudProvider
-    public int? CloudProviderNodeId { get; set; }
-    public string? CloudProviderNodeName { get; set; }
+    // پنل سرویس
+    public int? ServicePanelNodeId { get; set; }
+    public string? ServicePanelNodeName { get; set; }
     public string? ExternalServiceId { get; set; }
     public string? ExternalUsername { get; set; }
 
@@ -202,8 +202,8 @@ public class CreateServiceDto
     [Display(Name = "آیتم سفارش")]
     public int? OrderItemId { get; set; }
 
-    [Display(Name = "CloudProvider")]
-    public int? CloudProviderId { get; set; }
+    [Display(Name = "پنل سرویس")]
+    public int? ServicePanelId { get; set; }
 
     [Display(Name = "حالت فعال‌سازی")]
     public ProvisioningMode ProvisioningMode { get; set; } = ProvisioningMode.Manual;
@@ -236,11 +236,11 @@ public class UpdateServiceDto
 {
     public int Id { get; set; }
 
-    [Display(Name = "CloudProvider")]
-    public int? CloudProviderId { get; set; }
+    [Display(Name = "پنل سرویس")]
+    public int? ServicePanelId { get; set; }
 
     [Display(Name = "نود")]
-    public int? CloudProviderNodeId { get; set; }
+    public int? ServicePanelNodeId { get; set; }
 
     [StringLength(100)]
     [Display(Name = "شناسه خارجی")]
@@ -269,18 +269,18 @@ public class UpdateServiceDto
 }
 
 /// <summary>
-/// ویومدل برای انتخاب Provider برای سرویس
+/// ویومدل برای انتخاب پنل برای سرویس
 /// </summary>
-public class SelectProviderForServiceDto
+public class SelectPanelForServiceDto
 {
     public int ServiceId { get; set; }
 
-    [Required(ErrorMessage = "انتخاب سرور الزامی است")]
-    [Display(Name = "سرور")]
-    public int CloudProviderId { get; set; }
+    [Required(ErrorMessage = "انتخاب پنل الزامی است")]
+    [Display(Name = "پنل سرویس")]
+    public int ServicePanelId { get; set; }
 
     [Display(Name = "نود")]
-    public int? CloudProviderNodeId { get; set; }
+    public int? ServicePanelNodeId { get; set; }
 
     [Display(Name = "شروع Provision فوری")]
     public bool StartProvisionNow { get; set; } = true;
@@ -437,7 +437,7 @@ public class ServiceDashboardViewModel
     public int ActiveServices { get; set; }
     public int SuspendedServices { get; set; }
     public int ExpiredServices { get; set; }
-    public int PendingProviderServices { get; set; }
+    public int PendingPanelServices { get; set; }
     public int FailedServices { get; set; }
     public int QueuedServices { get; set; }
 
@@ -445,8 +445,8 @@ public class ServiceDashboardViewModel
     public int ExpiringIn7Days { get; set; }
     public int ExpiringIn30Days { get; set; }
 
-    // آمار CloudProvider
-    public List<CloudProviderCapacityViewModel> ProviderCapacities { get; set; } = new();
+    // آمار پنل سرویس
+    public List<ServicePanelCapacityViewModel> PanelCapacities { get; set; } = new();
 
     // سرویس‌های نیازمند توجه
     public List<ServiceListViewModel> NeedsAttention { get; set; } = new();
@@ -457,9 +457,9 @@ public class ServiceDashboardViewModel
 }
 
 /// <summary>
-/// ویومدل ظرفیت CloudProvider
+/// ویومدل ظرفیت پنل سرویس
 /// </summary>
-public class CloudProviderCapacityViewModel
+public class ServicePanelCapacityViewModel
 {
     public int Id { get; set; }
     public string Name { get; set; } = string.Empty;
@@ -495,7 +495,7 @@ public class RenewServiceViewModel
 public class ServiceFilterViewModel
 {
     public int? StatusId { get; set; }
-    public int? CloudProviderId { get; set; }
+    public int? ServicePanelId { get; set; }
     public int? ProductItemId { get; set; }
     public int? UserId { get; set; }
     public string? SearchTerm { get; set; }

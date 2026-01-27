@@ -134,4 +134,9 @@ public class WebProductItem : BaseEntity
     /// تصاویر این آیتم
     /// </summary>
     public virtual ICollection<WebProductImage> Images { get; set; } = new List<WebProductImage>();
+
+    /// <summary>
+    /// مپینگ‌های پنل سرویس (کدام پنل‌ها می‌توانند این محصول را ارائه دهند)
+    /// </summary>
+    public virtual ICollection<WebProductItemServicePanel> ServicePanelMappings { get; set; } = new List<WebProductItemServicePanel>();
 }

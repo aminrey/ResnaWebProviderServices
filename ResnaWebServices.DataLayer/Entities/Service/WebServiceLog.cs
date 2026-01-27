@@ -13,9 +13,9 @@ public enum ServiceLogAction
     Created = 1,
 
     /// <summary>
-    /// انتخاب Provider
+    /// انتخاب پنل
     /// </summary>
-    ProviderSelected = 2,
+    PanelSelected = 2,
 
     /// <summary>
     /// شروع Provisioning

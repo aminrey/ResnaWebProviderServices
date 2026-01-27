@@ -68,9 +68,9 @@ public static class ServiceStatusKeys
     public const string Queued = "Queued";
 
     /// <summary>
-    /// منتظر انتخاب سرور توسط ادمین
+    /// منتظر انتخاب پنل سرویس توسط ادمین
     /// </summary>
-    public const string PendingProvider = "PendingProvider";
+    public const string PendingPanel = "PendingPanel";
 
     /// <summary>
     /// در حال ساخت

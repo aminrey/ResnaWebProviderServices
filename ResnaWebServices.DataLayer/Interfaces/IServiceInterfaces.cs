@@ -49,14 +49,14 @@ public interface IWebServiceRepository : IGenericRepository<WebService>
     Task<IEnumerable<WebService>> GetByStatusAsync(string statusKey);
 
     /// <summary>
-    /// دریافت سرویس‌های یک Provider
+    /// دریافت سرویس‌های یک پنل
     /// </summary>
-    Task<IEnumerable<WebService>> GetByProviderIdAsync(int providerId);
+    Task<IEnumerable<WebService>> GetByPanelIdAsync(int panelId);
 
     /// <summary>
-    /// دریافت سرویس‌های منتظر Provider
+    /// دریافت سرویس‌های منتظر پنل
     /// </summary>
-    Task<IEnumerable<WebService>> GetPendingProviderAsync();
+    Task<IEnumerable<WebService>> GetPendingPanelAsync();
 
     /// <summary>
     /// دریافت سرویس‌های در حال انقضا

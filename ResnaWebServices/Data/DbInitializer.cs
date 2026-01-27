@@ -88,8 +88,8 @@ public static class DbInitializer
         // مقداردهی اولیه وضعیت‌های سرویس
         await SeedServiceStatusesAsync(context);
 
-        // مقداردهی اولیه انواع Cloud Provider
-        await SeedCloudProviderTypesAsync(context);
+        // مقداردهی اولیه انواع پنل سرویس
+        await SeedServicePanelTypesAsync(context);
 
         // مقداردهی اولیه نقش‌های تأیید سفارش
         await SeedApprovalRolesAsync(context);
@@ -375,9 +375,9 @@ public static class DbInitializer
         {
             new()
             {
-                Name = "در انتظار انتخاب سرور",
-                Key = ServiceStatusKeys.PendingProvider,
-                Description = "سرویس پرداخت شده و منتظر انتخاب سرور توسط ادمین است",
+                Name = "در انتظار تخصیص پنل",
+                Key = ServiceStatusKeys.PendingPanel,
+                Description = "سرویس پرداخت شده و منتظر تخصیص پنل توسط ادمین است",
                 ColorClass = "info",
                 IconClass = "fa-hourglass-half",
                 DisplayOrder = 1,
@@ -471,14 +471,14 @@ public static class DbInitializer
     }
 
     /// <summary>
-    /// مقداردهی انواع Cloud Provider
+    /// مقداردهی انواع پنل سرویس
     /// </summary>
-    private static async Task SeedCloudProviderTypesAsync(ApplicationDbContext context)
+    private static async Task SeedServicePanelTypesAsync(ApplicationDbContext context)
     {
-        if (await context.WebCloudProviderTypes.AnyAsync())
+        if (await context.WebServicePanelTypes.AnyAsync())
             return;
 
-        var types = new List<WebCloudProviderType>
+        var types = new List<WebServicePanelType>
         {
             new()
             {
@@ -542,8 +542,8 @@ public static class DbInitializer
             }
         };
 
-        await context.WebCloudProviderTypes.AddRangeAsync(types);
+        await context.WebServicePanelTypes.AddRangeAsync(types);
         await context.SaveChangesAsync();
-        Console.WriteLine("✅ انواع Cloud Provider مقداردهی شد");
+        Console.WriteLine("✅ انواع پنل سرویس مقداردهی شد");
     }
 }

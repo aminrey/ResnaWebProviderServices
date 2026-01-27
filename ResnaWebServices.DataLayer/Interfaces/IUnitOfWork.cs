@@ -144,32 +144,32 @@ public interface IUnitOfWork : IDisposable
 
     #endregion
 
-    #region CloudProvider
+    #region پنل سرویس
 
     /// <summary>
-    /// ریپازیتوری نوع CloudProvider
+    /// ریپازیتوری نوع پنل سرویس
     /// </summary>
-    IWebCloudProviderTypeRepository CloudProviderTypes { get; }
+    IWebServicePanelTypeRepository ServicePanelTypes { get; }
 
     /// <summary>
-    /// ریپازیتوری CloudProvider
+    /// ریپازیتوری پنل سرویس
     /// </summary>
-    IWebCloudProviderRepository CloudProviders { get; }
+    IWebServicePanelRepository ServicePanels { get; }
 
     /// <summary>
-    /// ریپازیتوری نود CloudProvider
+    /// ریپازیتوری نود پنل سرویس
     /// </summary>
-    IWebCloudProviderNodeRepository CloudProviderNodes { get; }
+    IWebServicePanelNodeRepository ServicePanelNodes { get; }
 
     /// <summary>
-    /// ریپازیتوری اطلاعات احراز هویت CloudProvider
+    /// ریپازیتوری اطلاعات احراز هویت پنل سرویس
     /// </summary>
-    IWebCloudProviderCredentialRepository CloudProviderCredentials { get; }
+    IWebServicePanelCredentialRepository ServicePanelCredentials { get; }
 
     /// <summary>
-    /// ریپازیتوری مپینگ محصول به CloudProvider
+    /// ریپازیتوری مپینگ محصول به پنل سرویس
     /// </summary>
-    IWebProductItemCloudProviderRepository ProductItemCloudProviders { get; }
+    IWebProductItemServicePanelRepository ProductItemServicePanels { get; }
 
     #endregion
 

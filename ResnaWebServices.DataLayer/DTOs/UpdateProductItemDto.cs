@@ -97,4 +97,9 @@ public class UpdateProductItemDto
     /// مقادیر ویژگی‌ها (Dictionary: AttributeId => OptionId یا CustomValue)
     /// </summary>
     public Dictionary<int, string>? AttributeValues { get; set; }
+
+    /// <summary>
+    /// شناسه پنل‌های سرویس انتخاب شده
+    /// </summary>
+    public List<int>? SelectedServicePanelIds { get; set; }
 }

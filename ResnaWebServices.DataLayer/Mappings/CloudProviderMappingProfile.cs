@@ -5,29 +5,29 @@ using ResnaWebServices.DataLayer.ViewModels;
 namespace ResnaWebServices.DataLayer.Mappings;
 
 /// <summary>
-/// پروفایل نقشه‌برداری CloudProvider و Service
+/// پروفایل نقشه‌برداری ServicePanel و Service
 /// </summary>
-public class CloudProviderMappingProfile : Profile
+public class ServicePanelMappingProfile : Profile
 {
-    public CloudProviderMappingProfile()
+    public ServicePanelMappingProfile()
     {
-        #region CloudProviderType Mappings
+        #region ServicePanelType Mappings
 
-        CreateMap<WebCloudProviderType, CloudProviderTypeViewModel>()
-            .ForMember(dest => dest.ProvidersCount, opt => opt.MapFrom(src => src.CloudProviders.Count));
+        CreateMap<WebServicePanelType, ServicePanelTypeViewModel>()
+            .ForMember(dest => dest.PanelsCount, opt => opt.MapFrom(src => src.ServicePanels.Count));
 
         #endregion
 
-        #region CloudProvider Mappings
+        #region ServicePanel Mappings
 
-        CreateMap<WebCloudProvider, CloudProviderListViewModel>()
+        CreateMap<WebServicePanel, ServicePanelListViewModel>()
             .ForMember(dest => dest.TypeName, opt => opt.MapFrom(src => src.Type != null ? src.Type.Name : null))
             .ForMember(dest => dest.TypeKey, opt => opt.MapFrom(src => src.Type != null ? src.Type.Key : null))
             .ForMember(dest => dest.TypeIcon, opt => opt.MapFrom(src => src.Type != null ? src.Type.IconClass : null))
             .ForMember(dest => dest.TypeColor, opt => opt.MapFrom(src => src.Type != null ? src.Type.ColorClass : null))
             .ForMember(dest => dest.ServicesCount, opt => opt.MapFrom(src => src.Services != null ? src.Services.Count : 0));
 
-        CreateMap<WebCloudProvider, CloudProviderDetailViewModel>()
+        CreateMap<WebServicePanel, ServicePanelDetailViewModel>()
             .ForMember(dest => dest.TypeName, opt => opt.MapFrom(src => src.Type != null ? src.Type.Name : null))
             .ForMember(dest => dest.TypeKey, opt => opt.MapFrom(src => src.Type != null ? src.Type.Key : null))
             .ForMember(dest => dest.TypeIcon, opt => opt.MapFrom(src => src.Type != null ? src.Type.IconClass : null))
@@ -37,7 +37,7 @@ public class CloudProviderMappingProfile : Profile
             .ForMember(dest => dest.Nodes, opt => opt.Ignore())
             .ForMember(dest => dest.ProductMappings, opt => opt.Ignore());
 
-        CreateMap<CreateCloudProviderDto, WebCloudProvider>()
+        CreateMap<CreateServicePanelDto, WebServicePanel>()
             .ForMember(dest => dest.Id, opt => opt.Ignore())
             .ForMember(dest => dest.CreatedDate, opt => opt.MapFrom(src => DateTime.Now))
             .ForMember(dest => dest.ModifiedDate, opt => opt.Ignore())
@@ -52,7 +52,7 @@ public class CloudProviderMappingProfile : Profile
             .ForMember(dest => dest.ProductMappings, opt => opt.Ignore())
             .ForMember(dest => dest.Services, opt => opt.Ignore());
 
-        CreateMap<UpdateCloudProviderDto, WebCloudProvider>()
+        CreateMap<UpdateServicePanelDto, WebServicePanel>()
             .ForMember(dest => dest.CreatedDate, opt => opt.Ignore())
             .ForMember(dest => dest.ModifiedDate, opt => opt.MapFrom(src => DateTime.Now))
             .ForMember(dest => dest.IsDeleted, opt => opt.Ignore())
@@ -65,23 +65,23 @@ public class CloudProviderMappingProfile : Profile
             .ForMember(dest => dest.ProductMappings, opt => opt.Ignore())
             .ForMember(dest => dest.Services, opt => opt.Ignore());
 
-        CreateMap<WebCloudProvider, UpdateCloudProviderDto>()
+        CreateMap<WebServicePanel, UpdateServicePanelDto>()
             .ForMember(dest => dest.CredentialChanged, opt => opt.Ignore())
             .ForMember(dest => dest.ApiUsername, opt => opt.Ignore())
             .ForMember(dest => dest.ApiPassword, opt => opt.Ignore())
             .ForMember(dest => dest.ApiToken, opt => opt.Ignore());
 
-        CreateMap<WebCloudProvider, CloudProviderSelectViewModel>()
+        CreateMap<WebServicePanel, ServicePanelSelectViewModel>()
             .ForMember(dest => dest.TypeName, opt => opt.MapFrom(src => src.Type != null ? src.Type.Name : null))
             .ForMember(dest => dest.HasCapacity, opt => opt.MapFrom(src => src.HasCapacity));
 
         #endregion
 
-        #region CloudProviderNode Mappings
+        #region ServicePanelNode Mappings
 
-        CreateMap<WebCloudProviderNode, CloudProviderNodeViewModel>();
+        CreateMap<WebServicePanelNode, ServicePanelNodeViewModel>();
 
-        CreateMap<CreateCloudProviderNodeDto, WebCloudProviderNode>()
+        CreateMap<CreateServicePanelNodeDto, WebServicePanelNode>()
             .ForMember(dest => dest.Id, opt => opt.Ignore())
             .ForMember(dest => dest.CreatedDate, opt => opt.MapFrom(src => DateTime.Now))
             .ForMember(dest => dest.ModifiedDate, opt => opt.Ignore())
@@ -92,10 +92,10 @@ public class CloudProviderMappingProfile : Profile
             .ForMember(dest => dest.UsedStorageGB, opt => opt.Ignore())
             .ForMember(dest => dest.UsedCapacity, opt => opt.Ignore())
             .ForMember(dest => dest.IsOnline, opt => opt.MapFrom(src => true))
-            .ForMember(dest => dest.CloudProvider, opt => opt.Ignore())
+            .ForMember(dest => dest.ServicePanel, opt => opt.Ignore())
             .ForMember(dest => dest.Services, opt => opt.Ignore());
 
-        CreateMap<UpdateCloudProviderNodeDto, WebCloudProviderNode>()
+        CreateMap<UpdateServicePanelNodeDto, WebServicePanelNode>()
             .ForMember(dest => dest.CreatedDate, opt => opt.Ignore())
             .ForMember(dest => dest.ModifiedDate, opt => opt.MapFrom(src => DateTime.Now))
             .ForMember(dest => dest.IsDeleted, opt => opt.Ignore())
@@ -104,36 +104,36 @@ public class CloudProviderMappingProfile : Profile
             .ForMember(dest => dest.UsedCpuCores, opt => opt.Ignore())
             .ForMember(dest => dest.UsedStorageGB, opt => opt.Ignore())
             .ForMember(dest => dest.UsedCapacity, opt => opt.Ignore())
-            .ForMember(dest => dest.CloudProvider, opt => opt.Ignore())
+            .ForMember(dest => dest.ServicePanel, opt => opt.Ignore())
             .ForMember(dest => dest.Services, opt => opt.Ignore());
 
         #endregion
 
-        #region ProductItemCloudProvider Mappings
+        #region ProductItemServicePanel Mappings
 
-        CreateMap<WebProductItemCloudProvider, ProductItemCloudProviderViewModel>()
+        CreateMap<WebProductItemServicePanel, ProductItemServicePanelViewModel>()
             .ForMember(dest => dest.ProductItemTitle, opt => opt.MapFrom(src => src.ProductItem != null ? src.ProductItem.Title : null))
-            .ForMember(dest => dest.CloudProviderName, opt => opt.MapFrom(src => src.CloudProvider != null ? src.CloudProvider.DisplayName : null))
-            .ForMember(dest => dest.CloudProviderTypeName, opt => opt.MapFrom(src => src.CloudProvider != null && src.CloudProvider.Type != null ? src.CloudProvider.Type.Name : null))
+            .ForMember(dest => dest.ServicePanelName, opt => opt.MapFrom(src => src.ServicePanel != null ? src.ServicePanel.DisplayName : null))
+            .ForMember(dest => dest.ServicePanelTypeName, opt => opt.MapFrom(src => src.ServicePanel != null && src.ServicePanel.Type != null ? src.ServicePanel.Type.Name : null))
             .ForMember(dest => dest.DefaultNodeName, opt => opt.MapFrom(src => src.DefaultNode != null ? src.DefaultNode.Name : null));
 
-        CreateMap<CreateProductItemCloudProviderDto, WebProductItemCloudProvider>()
+        CreateMap<CreateProductItemServicePanelDto, WebProductItemServicePanel>()
             .ForMember(dest => dest.Id, opt => opt.Ignore())
             .ForMember(dest => dest.CreatedDate, opt => opt.MapFrom(src => DateTime.Now))
             .ForMember(dest => dest.ModifiedDate, opt => opt.Ignore())
             .ForMember(dest => dest.IsDeleted, opt => opt.Ignore())
             .ForMember(dest => dest.DeletedDate, opt => opt.Ignore())
             .ForMember(dest => dest.ProductItem, opt => opt.Ignore())
-            .ForMember(dest => dest.CloudProvider, opt => opt.Ignore())
+            .ForMember(dest => dest.ServicePanel, opt => opt.Ignore())
             .ForMember(dest => dest.DefaultNode, opt => opt.Ignore());
 
-        CreateMap<UpdateProductItemCloudProviderDto, WebProductItemCloudProvider>()
+        CreateMap<UpdateProductItemServicePanelDto, WebProductItemServicePanel>()
             .ForMember(dest => dest.CreatedDate, opt => opt.Ignore())
             .ForMember(dest => dest.ModifiedDate, opt => opt.MapFrom(src => DateTime.Now))
             .ForMember(dest => dest.IsDeleted, opt => opt.Ignore())
             .ForMember(dest => dest.DeletedDate, opt => opt.Ignore())
             .ForMember(dest => dest.ProductItem, opt => opt.Ignore())
-            .ForMember(dest => dest.CloudProvider, opt => opt.Ignore())
+            .ForMember(dest => dest.ServicePanel, opt => opt.Ignore())
             .ForMember(dest => dest.DefaultNode, opt => opt.Ignore());
 
         #endregion
@@ -156,8 +156,8 @@ public class CloudProviderMappingProfile : Profile
             .ForMember(dest => dest.StatusKey, opt => opt.MapFrom(src => src.Status != null ? src.Status.Key : null))
             .ForMember(dest => dest.StatusColor, opt => opt.MapFrom(src => src.Status != null ? src.Status.ColorClass : null))
             .ForMember(dest => dest.StatusIcon, opt => opt.MapFrom(src => src.Status != null ? src.Status.IconClass : null))
-            .ForMember(dest => dest.CloudProviderName, opt => opt.MapFrom(src => src.CloudProvider != null ? src.CloudProvider.DisplayName : null))
-            .ForMember(dest => dest.CloudProviderTypeName, opt => opt.MapFrom(src => src.CloudProvider != null && src.CloudProvider.Type != null ? src.CloudProvider.Type.Name : null));
+            .ForMember(dest => dest.ServicePanelName, opt => opt.MapFrom(src => src.ServicePanel != null ? src.ServicePanel.DisplayName : null))
+            .ForMember(dest => dest.ServicePanelTypeName, opt => opt.MapFrom(src => src.ServicePanel != null && src.ServicePanel.Type != null ? src.ServicePanel.Type.Name : null));
 
         CreateMap<WebService, ServiceDetailViewModel>()
             .ForMember(dest => dest.UserFullName, opt => opt.MapFrom(src => src.User != null ? $"{src.User.FirstName} {src.User.LastName}" : null))
@@ -168,9 +168,9 @@ public class CloudProviderMappingProfile : Profile
             .ForMember(dest => dest.StatusKey, opt => opt.MapFrom(src => src.Status != null ? src.Status.Key : null))
             .ForMember(dest => dest.StatusColor, opt => opt.MapFrom(src => src.Status != null ? src.Status.ColorClass : null))
             .ForMember(dest => dest.StatusIcon, opt => opt.MapFrom(src => src.Status != null ? src.Status.IconClass : null))
-            .ForMember(dest => dest.CloudProviderName, opt => opt.MapFrom(src => src.CloudProvider != null ? src.CloudProvider.DisplayName : null))
-            .ForMember(dest => dest.CloudProviderTypeName, opt => opt.MapFrom(src => src.CloudProvider != null && src.CloudProvider.Type != null ? src.CloudProvider.Type.Name : null))
-            .ForMember(dest => dest.CloudProviderNodeName, opt => opt.MapFrom(src => src.CloudProviderNode != null ? src.CloudProviderNode.Name : null))
+            .ForMember(dest => dest.ServicePanelName, opt => opt.MapFrom(src => src.ServicePanel != null ? src.ServicePanel.DisplayName : null))
+            .ForMember(dest => dest.ServicePanelTypeName, opt => opt.MapFrom(src => src.ServicePanel != null && src.ServicePanel.Type != null ? src.ServicePanel.Type.Name : null))
+            .ForMember(dest => dest.ServicePanelNodeName, opt => opt.MapFrom(src => src.ServicePanelNode != null ? src.ServicePanelNode.Name : null))
             .ForMember(dest => dest.OrderNumber, opt => opt.MapFrom(src => src.OrderItem != null && src.OrderItem.Order != null ? src.OrderItem.Order.OrderNumber : null))
             .ForMember(dest => dest.Credentials, opt => opt.Ignore())
             .ForMember(dest => dest.RecentLogs, opt => opt.Ignore())

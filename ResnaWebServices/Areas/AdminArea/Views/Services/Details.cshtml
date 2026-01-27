@@ -62,23 +62,23 @@
                             </div>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label text-muted">سرور</label>
+                            <label class="form-label text-muted">پنل سرویس</label>
                             <div>
-                                @if (!string.IsNullOrEmpty(Model.CloudProviderName))
+                                @if (!string.IsNullOrEmpty(Model.ServicePanelName))
                                 {
-                                    <span>@Model.CloudProviderName</span>
-                                    @if (!string.IsNullOrEmpty(Model.CloudProviderNodeName))
+                                    <span>@Model.ServicePanelName</span>
+                                    @if (!string.IsNullOrEmpty(Model.ServicePanelNodeName))
                                     {
-                                        <span class="text-muted">/ @Model.CloudProviderNodeName</span>
+                                        <span class="text-muted">/ @Model.ServicePanelNodeName</span>
                                     }
                                 }
                                 else
                                 {
                                     <span class="text-warning">تعیین نشده</span>
-                                    @if (Model.StatusKey == "pending_provider" || Model.StatusKey == "no_capacity")
+                                    @if (Model.StatusKey == "PendingPanel" || Model.StatusKey == "NoCapacity")
                                     {
-                                        <a asp-action="SelectProvider" asp-route-id="@Model.Id" class="btn btn-sm btn-primary ms-2">
-                                            انتخاب سرور
+                                        <a asp-action="SelectPanel" asp-route-id="@Model.Id" class="btn btn-sm btn-primary ms-2">
+                                            انتخاب پنل
                                         </a>
                                     }
                                 }

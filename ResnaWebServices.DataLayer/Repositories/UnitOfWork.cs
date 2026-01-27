@@ -43,12 +43,12 @@ public class UnitOfWork : IUnitOfWork
     private IWebPaymentRepository? _payments;
     private IWebOrderApprovalRepository? _orderApprovals;
 
-    // CloudProvider
-    private IWebCloudProviderTypeRepository? _cloudProviderTypes;
-    private IWebCloudProviderRepository? _cloudProviders;
-    private IWebCloudProviderNodeRepository? _cloudProviderNodes;
-    private IWebCloudProviderCredentialRepository? _cloudProviderCredentials;
-    private IWebProductItemCloudProviderRepository? _productItemCloudProviders;
+    // پنل سرویس
+    private IWebServicePanelTypeRepository? _servicePanelTypes;
+    private IWebServicePanelRepository? _servicePanels;
+    private IWebServicePanelNodeRepository? _servicePanelNodes;
+    private IWebServicePanelCredentialRepository? _servicePanelCredentials;
+    private IWebProductItemServicePanelRepository? _productItemServicePanels;
 
     // سرویس
     private IWebServiceStatusRepository? _serviceStatuses;
@@ -98,12 +98,12 @@ public class UnitOfWork : IUnitOfWork
     public IWebPaymentRepository Payments => _payments ??= new WebPaymentRepository(_context);
     public IWebOrderApprovalRepository OrderApprovals => _orderApprovals ??= new WebOrderApprovalRepository(_context);
 
-    // CloudProvider
-    public IWebCloudProviderTypeRepository CloudProviderTypes => _cloudProviderTypes ??= new WebCloudProviderTypeRepository(_context);
-    public IWebCloudProviderRepository CloudProviders => _cloudProviders ??= new WebCloudProviderRepository(_context);
-    public IWebCloudProviderNodeRepository CloudProviderNodes => _cloudProviderNodes ??= new WebCloudProviderNodeRepository(_context);
-    public IWebCloudProviderCredentialRepository CloudProviderCredentials => _cloudProviderCredentials ??= new WebCloudProviderCredentialRepository(_context);
-    public IWebProductItemCloudProviderRepository ProductItemCloudProviders => _productItemCloudProviders ??= new WebProductItemCloudProviderRepository(_context);
+    // پنل سرویس
+    public IWebServicePanelTypeRepository ServicePanelTypes => _servicePanelTypes ??= new WebServicePanelTypeRepository(_context);
+    public IWebServicePanelRepository ServicePanels => _servicePanels ??= new WebServicePanelRepository(_context);
+    public IWebServicePanelNodeRepository ServicePanelNodes => _servicePanelNodes ??= new WebServicePanelNodeRepository(_context);
+    public IWebServicePanelCredentialRepository ServicePanelCredentials => _servicePanelCredentials ??= new WebServicePanelCredentialRepository(_context);
+    public IWebProductItemServicePanelRepository ProductItemServicePanels => _productItemServicePanels ??= new WebProductItemServicePanelRepository(_context);
 
     // سرویس
     public IWebServiceStatusRepository ServiceStatuses => _serviceStatuses ??= new WebServiceStatusRepository(_context);

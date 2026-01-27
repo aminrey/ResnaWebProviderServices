@@ -292,9 +292,9 @@ public class OrderService : IOrderService
         if (activeStatus == null)
             throw new InvalidOperationException("وضعیت یافت نشد");
 
-        // دریافت وضعیت سرویس "در انتظار تخصیص سرور"
-        var pendingProviderStatus = await _unitOfWork.ServiceStatuses.GetByKeyAsync(ServiceStatusKeys.PendingProvider);
-        if (pendingProviderStatus == null)
+        // دریافت وضعیت سرویس "در انتظار تخصیص پنل"
+        var pendingPanelStatus = await _unitOfWork.ServiceStatuses.GetByKeyAsync(ServiceStatusKeys.PendingPanel);
+        if (pendingPanelStatus == null)
             throw new InvalidOperationException("وضعیت سرویس یافت نشد");
 
         var startDate = serviceStartDate ?? DateTime.Now;
@@ -328,7 +328,7 @@ public class OrderService : IOrderService
                     UserId = order.UserId,
                     ProductItemId = item.ProductItemId,
                     OrderItemId = item.Id,
-                    StatusId = pendingProviderStatus.Id,
+                    StatusId = pendingPanelStatus.Id,
                     ProvisioningMode = ProvisioningMode.Manual,
                     DurationMonths = item.DurationMonths,
                     PaidAmount = item.UnitPrice,
@@ -578,9 +578,9 @@ public class OrderService : IOrderService
         // دریافت وضعیت‌ها
         var confirmedStatus = await _unitOfWork.OrderStatuses.GetByKeyAsync(OrderStatusKeys.Confirmed);
         var activeStatus = await _unitOfWork.OrderStatuses.GetByKeyAsync(OrderStatusKeys.Active);
-        var pendingProviderStatus = await _unitOfWork.ServiceStatuses.GetByKeyAsync(ServiceStatusKeys.PendingProvider);
+        var pendingPanelStatus = await _unitOfWork.ServiceStatuses.GetByKeyAsync(ServiceStatusKeys.PendingPanel);
 
-        if (confirmedStatus == null || activeStatus == null || pendingProviderStatus == null)
+        if (confirmedStatus == null || activeStatus == null || pendingPanelStatus == null)
             throw new InvalidOperationException("وضعیت‌ها یافت نشدند");
 
         var startDate = DateTime.Now;
@@ -618,7 +618,7 @@ public class OrderService : IOrderService
                     UserId = order.UserId,
                     ProductItemId = item.ProductItemId,
                     OrderItemId = item.Id,
-                    StatusId = pendingProviderStatus.Id,
+                    StatusId = pendingPanelStatus.Id,
                     ProvisioningMode = item.ProductItem?.ActivationMode == CommonLayer.Enums.ServiceActivationMode.Auto 
                         ? ProvisioningMode.Auto 
                         : ProvisioningMode.Manual,
@@ -758,9 +758,9 @@ public class OrderService : IOrderService
 
             // دریافت وضعیت‌ها
             var activeStatus = await _unitOfWork.OrderStatuses.GetByKeyAsync(OrderStatusKeys.Active);
-            var pendingProviderStatus = await _unitOfWork.ServiceStatuses.GetByKeyAsync(ServiceStatusKeys.PendingProvider);
+            var pendingPanelStatus = await _unitOfWork.ServiceStatuses.GetByKeyAsync(ServiceStatusKeys.PendingPanel);
 
-            if (activeStatus == null || pendingProviderStatus == null)
+            if (activeStatus == null || pendingPanelStatus == null)
             {
                 result.Success = false;
                 result.Message = "وضعیت‌های مورد نیاز یافت نشدند";
@@ -796,7 +796,7 @@ public class OrderService : IOrderService
                         UserId = order.UserId,
                         ProductItemId = item.ProductItemId,
                         OrderItemId = item.Id,
-                        StatusId = pendingProviderStatus.Id,
+                        StatusId = pendingPanelStatus.Id,
                         ProvisioningMode = ProvisioningMode.Manual,
                         DurationMonths = item.DurationMonths,
                         PaidAmount = item.UnitPrice,
@@ -898,6 +898,7 @@ public class OrderService : IOrderService
 
             _unitOfWork.Orders.Update(order);
 
+
             // تعلیق سرویس‌های مرتبط
             var services = await _unitOfWork.Services.GetByOrderIdAsync(orderId);
             var servicesList = services.ToList();
@@ -906,7 +907,7 @@ public class OrderService : IOrderService
             {
                 // فقط سرویس‌های فعال را تعلیق کن
                 if (service.Status?.Key == ServiceStatusKeys.Active || 
-                    service.Status?.Key == ServiceStatusKeys.PendingProvider)
+                    service.Status?.Key == ServiceStatusKeys.PendingPanel)
                 {
                     service.StatusId = suspendedServiceStatus.Id;
                     service.SuspendedDate = DateTime.Now;

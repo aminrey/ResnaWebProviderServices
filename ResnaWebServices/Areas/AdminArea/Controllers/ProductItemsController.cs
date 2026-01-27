@@ -76,6 +76,7 @@ public class ProductItemsController : Controller
     public async Task<IActionResult> Create(int? productId)
     {
         await LoadProductsAsync(productId);
+        await LoadServicePanelsAsync();
         
         // ایجاد مدل با WebProductId
         var model = new CreateProductItemDto 
@@ -103,6 +104,7 @@ public class ProductItemsController : Controller
         if (!ModelState.IsValid)
         {
             await LoadProductsAsync(input.WebProductId);
+            await LoadServicePanelsAsync(input.SelectedServicePanelIds);
             if (input.WebProductId > 0)
             {
                 await LoadAttributesAsync(input.WebProductId);
@@ -115,6 +117,7 @@ public class ProductItemsController : Controller
         {
             ModelState.AddModelError("Slug", "این Slug قبلاً استفاده شده است");
             await LoadProductsAsync(input.WebProductId);
+            await LoadServicePanelsAsync(input.SelectedServicePanelIds);
             if (input.WebProductId > 0)
             {
                 await LoadAttributesAsync(input.WebProductId);
@@ -127,6 +130,7 @@ public class ProductItemsController : Controller
         {
             ModelState.AddModelError("SKU", "این SKU قبلاً استفاده شده است");
             await LoadProductsAsync(input.WebProductId);
+            await LoadServicePanelsAsync(input.SelectedServicePanelIds);
             if (input.WebProductId > 0)
             {
                 await LoadAttributesAsync(input.WebProductId);
@@ -180,6 +184,23 @@ public class ProductItemsController : Controller
             await _unitOfWork.SaveChangesAsync();
         }
 
+        // ذخیره مپینگ پنل‌های سرویس
+        if (input.SelectedServicePanelIds != null && input.SelectedServicePanelIds.Any())
+        {
+            foreach (var panelId in input.SelectedServicePanelIds)
+            {
+                var mapping = new WebProductItemServicePanel
+                {
+                    ProductItemId = productItem.Id,
+                    ServicePanelId = panelId,
+                    IsActive = true,
+                    CreatedDate = DateTime.Now
+                };
+                await _unitOfWork.ProductItemServicePanels.AddAsync(mapping);
+            }
+            await _unitOfWork.SaveChangesAsync();
+        }
+
         // ثبت لاگ
         await _auditLogService.LogCreateAsync("WebProductItem", productItem.Id, input, $"ایجاد آیتم محصول: {productItem.Title}");
 
@@ -204,8 +225,13 @@ public class ProductItemsController : Controller
             av => av.OptionId.HasValue ? av.OptionId.Value.ToString() : av.CustomValue ?? ""
         );
 
+        // پنل‌های سرویس انتخاب شده
+        var selectedPanelIds = await _unitOfWork.ProductItemServicePanels.GetPanelIdsByProductItemIdAsync(id);
+        dto.SelectedServicePanelIds = selectedPanelIds.ToList();
+
         await LoadProductsAsync(item.WebProductId);
         await LoadAttributesAsync(item.WebProductId);
+        await LoadServicePanelsAsync(dto.SelectedServicePanelIds);
 
         return View(dto);
     }
@@ -233,6 +259,7 @@ public class ProductItemsController : Controller
             }
             await LoadProductsAsync(input.WebProductId);
             await LoadAttributesAsync(input.WebProductId);
+            await LoadServicePanelsAsync(input.SelectedServicePanelIds);
             return View(input);
         }
 
@@ -251,12 +278,14 @@ public class ProductItemsController : Controller
             productItem.IsActive
         };
 
+
         // بررسی یکتا بودن Slug
         if (!await _unitOfWork.ProductItems.IsSlugUniqueAsync(input.Slug, input.Id))
         {
             ModelState.AddModelError("Slug", "این Slug قبلاً استفاده شده است");
             await LoadProductsAsync(input.WebProductId);
             await LoadAttributesAsync(input.WebProductId);
+            await LoadServicePanelsAsync(input.SelectedServicePanelIds);
             return View(input);
         }
 
@@ -266,6 +295,7 @@ public class ProductItemsController : Controller
             ModelState.AddModelError("SKU", "این SKU قبلاً استفاده شده است");
             await LoadProductsAsync(input.WebProductId);
             await LoadAttributesAsync(input.WebProductId);
+            await LoadServicePanelsAsync(input.SelectedServicePanelIds);
             return View(input);
         }
 
@@ -321,6 +351,23 @@ public class ProductItemsController : Controller
                 }
 
                 await _unitOfWork.ProductItemAttributeValues.AddAsync(attributeValue);
+            }
+        }
+
+        // به‌روزرسانی مپینگ پنل‌های سرویس
+        await _unitOfWork.ProductItemServicePanels.DeleteByProductItemIdAsync(productItem.Id);
+        if (input.SelectedServicePanelIds != null && input.SelectedServicePanelIds.Any())
+        {
+            foreach (var panelId in input.SelectedServicePanelIds)
+            {
+                var mapping = new WebProductItemServicePanel
+                {
+                    ProductItemId = productItem.Id,
+                    ServicePanelId = panelId,
+                    IsActive = true,
+                    CreatedDate = DateTime.Now
+                };
+                await _unitOfWork.ProductItemServicePanels.AddAsync(mapping);
             }
         }
 
@@ -424,6 +471,17 @@ public class ProductItemsController : Controller
     {
         var attributes = await _unitOfWork.ProductAttributes.GetByProductIdAsync(productId);
         ViewBag.Attributes = attributes.Select(a => _mapper.Map<WebProductAttributeViewModel>(a)).ToList();
+    }
+
+    private async Task LoadServicePanelsAsync(List<int>? selectedIds = null)
+    {
+        var panels = await _unitOfWork.ServicePanels.GetActivePanelsAsync();
+        ViewBag.ServicePanels = panels.Select(p => new SelectListItem
+        {
+            Value = p.Id.ToString(),
+            Text = $"{p.DisplayName} ({p.Type?.Name})",
+            Selected = selectedIds?.Contains(p.Id) ?? false
+        }).ToList();
     }
 
     private async Task<string> UploadImageAsync(IFormFile file)

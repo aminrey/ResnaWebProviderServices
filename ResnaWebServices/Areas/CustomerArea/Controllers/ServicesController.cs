@@ -55,7 +55,7 @@ public class ServicesController : Controller
         viewModel.TotalCount = servicesList.Count;
         viewModel.ActiveCount = servicesList.Count(s => s.Status?.Key == ServiceStatusKeys.Active);
         viewModel.ExpiredCount = servicesList.Count(s => s.Status?.Key == ServiceStatusKeys.Expired);
-        viewModel.PendingCount = servicesList.Count(s => s.Status?.Key == ServiceStatusKeys.PendingProvider || s.Status?.Key == ServiceStatusKeys.Queued);
+        viewModel.PendingCount = servicesList.Count(s => s.Status?.Key == ServiceStatusKeys.PendingPanel || s.Status?.Key == ServiceStatusKeys.Queued);
         viewModel.SuspendedCount = servicesList.Count(s => s.Status?.Key == ServiceStatusKeys.Suspended);
 
         // ساخت لیست دسته‌بندی‌ها از سرویس‌های موجود

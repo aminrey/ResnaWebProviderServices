@@ -155,32 +155,32 @@ public class ApplicationDbContext : DbContext
 
     #endregion
 
-    #region CloudProvider
+    #region پنل سرویس
 
     /// <summary>
-    /// جدول نوع CloudProvider
+    /// جدول نوع پنل سرویس
     /// </summary>
-    public DbSet<WebCloudProviderType> WebCloudProviderTypes { get; set; }
+    public DbSet<WebServicePanelType> WebServicePanelTypes { get; set; }
 
     /// <summary>
-    /// جدول CloudProvider
+    /// جدول پنل سرویس
     /// </summary>
-    public DbSet<WebCloudProvider> WebCloudProviders { get; set; }
+    public DbSet<WebServicePanel> WebServicePanels { get; set; }
 
     /// <summary>
-    /// جدول نود CloudProvider
+    /// جدول نود پنل سرویس
     /// </summary>
-    public DbSet<WebCloudProviderNode> WebCloudProviderNodes { get; set; }
+    public DbSet<WebServicePanelNode> WebServicePanelNodes { get; set; }
 
     /// <summary>
-    /// جدول اطلاعات احراز هویت CloudProvider
+    /// جدول اطلاعات احراز هویت پنل سرویس
     /// </summary>
-    public DbSet<WebCloudProviderCredential> WebCloudProviderCredentials { get; set; }
+    public DbSet<WebServicePanelCredential> WebServicePanelCredentials { get; set; }
 
     /// <summary>
-    /// جدول مپینگ محصول به CloudProvider
+    /// جدول مپینگ محصول به پنل سرویس
     /// </summary>
-    public DbSet<WebProductItemCloudProvider> WebProductItemCloudProviders { get; set; }
+    public DbSet<WebProductItemServicePanel> WebProductItemServicePanels { get; set; }
 
     #endregion
 
@@ -1357,21 +1357,21 @@ public class ApplicationDbContext : DbContext
                 .HasForeignKey(e => e.StatusId)
                 .OnDelete(DeleteBehavior.Restrict);
 
-            entity.HasOne(e => e.CloudProvider)
+            entity.HasOne(e => e.ServicePanel)
                 .WithMany(cp => cp.Services)
-                .HasForeignKey(e => e.CloudProviderId)
-                .OnDelete(DeleteBehavior.SetNull);
+                .HasForeignKey(e => e.ServicePanelId)
+                .OnDelete(DeleteBehavior.NoAction);
 
-            entity.HasOne(e => e.CloudProviderNode)
+            entity.HasOne(e => e.ServicePanelNode)
                 .WithMany(n => n.Services)
-                .HasForeignKey(e => e.CloudProviderNodeId)
-                .OnDelete(DeleteBehavior.SetNull);
+                .HasForeignKey(e => e.ServicePanelNodeId)
+                .OnDelete(DeleteBehavior.NoAction);
 
             entity.HasIndex(e => e.ServiceNumber).IsUnique();
             entity.HasIndex(e => e.UserId);
             entity.HasIndex(e => e.ProductItemId);
             entity.HasIndex(e => e.StatusId);
-            entity.HasIndex(e => e.CloudProviderId);
+            entity.HasIndex(e => e.ServicePanelId);
             entity.HasIndex(e => e.ExpiryDate);
 
             entity.HasQueryFilter(e => !e.IsDeleted);

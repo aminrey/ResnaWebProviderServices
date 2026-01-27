@@ -44,8 +44,8 @@ public class ServicesController : Controller
         if (filter.StatusId.HasValue)
             services = services.Where(s => s.StatusId == filter.StatusId.Value);
 
-        if (filter.CloudProviderId.HasValue)
-            services = services.Where(s => s.CloudProviderId == filter.CloudProviderId.Value);
+        if (filter.ServicePanelId.HasValue)
+            services = services.Where(s => s.ServicePanelId == filter.ServicePanelId.Value);
 
         if (filter.ProductItemId.HasValue)
             services = services.Where(s => s.ProductItemId == filter.ProductItemId.Value);
@@ -74,7 +74,7 @@ public class ServicesController : Controller
         // آمار سریع
         ViewBag.TotalCount = viewModels.Count;
         ViewBag.ActiveCount = viewModels.Count(s => s.StatusKey == ServiceStatusKeys.Active);
-        ViewBag.PendingCount = viewModels.Count(s => s.StatusKey == ServiceStatusKeys.PendingProvider || s.StatusKey == ServiceStatusKeys.Queued);
+        ViewBag.PendingCount = viewModels.Count(s => s.StatusKey == ServiceStatusKeys.PendingPanel || s.StatusKey == ServiceStatusKeys.Queued);
         ViewBag.ExpiredCount = viewModels.Count(s => s.StatusKey == ServiceStatusKeys.Expired);
 
         // لیست‌های فیلتر
@@ -91,9 +91,9 @@ public class ServicesController : Controller
     {
         var counts = await _unitOfWork.Services.GetCountsByStatusAsync();
         var expiringServices = await _unitOfWork.Services.GetExpiringServicesAsync(7);
-        var pendingServices = await _unitOfWork.Services.GetPendingProviderAsync();
+        var pendingServices = await _unitOfWork.Services.GetPendingPanelAsync();
         var recentJobs = await _unitOfWork.ProvisioningJobs.GetQueuedJobsAsync();
-        var providers = await _unitOfWork.CloudProviders.GetAllActiveAsync();
+        var panels = await _unitOfWork.ServicePanels.GetAllActiveAsync();
 
         var viewModel = new ServiceDashboardViewModel
         {
@@ -101,13 +101,13 @@ public class ServicesController : Controller
             ActiveServices = counts.GetValueOrDefault(ServiceStatusKeys.Active, 0),
             SuspendedServices = counts.GetValueOrDefault(ServiceStatusKeys.Suspended, 0),
             ExpiredServices = counts.GetValueOrDefault(ServiceStatusKeys.Expired, 0),
-            PendingProviderServices = counts.GetValueOrDefault(ServiceStatusKeys.PendingProvider, 0),
+            PendingPanelServices = counts.GetValueOrDefault(ServiceStatusKeys.PendingPanel, 0),
             FailedServices = counts.GetValueOrDefault(ServiceStatusKeys.Failed, 0),
             QueuedServices = counts.GetValueOrDefault(ServiceStatusKeys.Queued, 0),
             ExpiringIn7Days = expiringServices.Count(),
             NeedsAttention = pendingServices.Select(s => _mapper.Map<ServiceListViewModel>(s)).ToList(),
             RecentJobs = recentJobs.Select(j => _mapper.Map<ProvisioningJobViewModel>(j)).ToList(),
-            ProviderCapacities = providers.Select(p => new CloudProviderCapacityViewModel
+            PanelCapacities = panels.Select(p => new ServicePanelCapacityViewModel
             {
                 Id = p.Id,
                 Name = p.DisplayName,
@@ -168,13 +168,13 @@ public class ServicesController : Controller
 
     #endregion
 
-    #region انتخاب Provider
+    #region انتخاب Panel
 
     /// <summary>
-    /// صفحه انتخاب Provider برای سرویس
+    /// صفحه انتخاب پنل برای سرویس
     /// </summary>
     [HttpGet]
-    public async Task<IActionResult> SelectProvider(int id)
+    public async Task<IActionResult> SelectPanel(int id)
     {
         var service = await _unitOfWork.Services.GetWithDetailsAsync(id);
         if (service == null)
@@ -183,18 +183,18 @@ public class ServicesController : Controller
             return RedirectToAction(nameof(Index));
         }
 
-        if (service.Status?.Key != ServiceStatusKeys.PendingProvider && service.Status?.Key != ServiceStatusKeys.NoCapacity)
+        if (service.Status?.Key != ServiceStatusKeys.PendingPanel && service.Status?.Key != ServiceStatusKeys.NoCapacity)
         {
-            TempData["ErrorMessage"] = "این سرویس در وضعیت انتخاب Provider نیست";
+            TempData["ErrorMessage"] = "این سرویس در وضعیت انتخاب پنل نیست";
             return RedirectToAction(nameof(Details), new { id });
         }
 
-        // Provider های مجاز برای این محصول
-        var providers = await _unitOfWork.CloudProviders.GetForProductItemAsync(service.ProductItemId);
+        // پنل‌های مجاز برای این محصول
+        var panels = await _unitOfWork.ServicePanels.GetForProductItemAsync(service.ProductItemId);
 
         ViewBag.ServiceNumber = service.ServiceNumber;
         ViewBag.ProductName = service.ProductItem?.Title;
-        ViewBag.Providers = providers.Select(p => new CloudProviderSelectViewModel
+        ViewBag.Panels = panels.Select(p => new ServicePanelSelectViewModel
         {
             Id = p.Id,
             Name = p.Name,
@@ -205,7 +205,7 @@ public class ServicesController : Controller
             IsHealthy = p.IsHealthy
         }).ToList();
 
-        var dto = new SelectProviderForServiceDto
+        var dto = new SelectPanelForServiceDto
         {
             ServiceId = id,
             StartProvisionNow = true
@@ -215,15 +215,15 @@ public class ServicesController : Controller
     }
 
     /// <summary>
-    /// ثبت انتخاب Provider
+    /// ثبت انتخاب پنل
     /// </summary>
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> SelectProvider(SelectProviderForServiceDto input)
+    public async Task<IActionResult> SelectPanel(SelectPanelForServiceDto input)
     {
         if (!ModelState.IsValid)
         {
-            return RedirectToAction(nameof(SelectProvider), new { id = input.ServiceId });
+            return RedirectToAction(nameof(SelectPanel), new { id = input.ServiceId });
         }
 
         var service = await _unitOfWork.Services.GetByIdAsync(input.ServiceId);
@@ -233,24 +233,24 @@ public class ServicesController : Controller
             return RedirectToAction(nameof(Index));
         }
 
-        var provider = await _unitOfWork.CloudProviders.GetByIdAsync(input.CloudProviderId);
-        if (provider == null || !provider.HasCapacity)
+        var panel = await _unitOfWork.ServicePanels.GetByIdAsync(input.ServicePanelId);
+        if (panel == null || !panel.HasCapacity)
         {
-            TempData["ErrorMessage"] = "Provider انتخابی معتبر نیست یا ظرفیت ندارد";
-            return RedirectToAction(nameof(SelectProvider), new { id = input.ServiceId });
+            TempData["ErrorMessage"] = "پنل انتخابی معتبر نیست یا ظرفیت ندارد";
+            return RedirectToAction(nameof(SelectPanel), new { id = input.ServiceId });
         }
 
         // رزرو ظرفیت
-        var reserved = await _unitOfWork.CloudProviders.ReserveCapacityAsync(input.CloudProviderId);
+        var reserved = await _unitOfWork.ServicePanels.ReserveCapacityAsync(input.ServicePanelId);
         if (!reserved)
         {
             TempData["ErrorMessage"] = "رزرو ظرفیت ناموفق بود";
-            return RedirectToAction(nameof(SelectProvider), new { id = input.ServiceId });
+            return RedirectToAction(nameof(SelectPanel), new { id = input.ServiceId });
         }
 
         // به‌روزرسانی سرویس
-        service.CloudProviderId = input.CloudProviderId;
-        service.CloudProviderNodeId = input.CloudProviderNodeId;
+        service.ServicePanelId = input.ServicePanelId;
+        service.ServicePanelNodeId = input.ServicePanelNodeId;
         service.ModifiedDate = DateTime.Now;
 
         // تغییر وضعیت
@@ -264,8 +264,8 @@ public class ServicesController : Controller
         var log = new WebServiceLog
         {
             ServiceId = service.Id,
-            Action = ServiceLogAction.ProviderSelected,
-            Message = $"سرور {provider.DisplayName} انتخاب شد",
+            Action = ServiceLogAction.PanelSelected,
+            Message = $"پنل {panel.DisplayName} انتخاب شد",
             UserId = GetCurrentUserId(),
             IpAddress = HttpContext.Connection.RemoteIpAddress?.ToString()
         };
@@ -293,9 +293,9 @@ public class ServicesController : Controller
         await _unitOfWork.SaveChangesAsync();
 
         // ثبت لاگ فعالیت
-        await _auditLogService.LogUpdateAsync("WebService", service.Id, null, input, $"انتخاب Provider برای سرویس: {service.ServiceNumber}");
+        await _auditLogService.LogUpdateAsync("WebService", service.Id, null, input, $"انتخاب پنل برای سرویس: {service.ServiceNumber}");
 
-        TempData["SuccessMessage"] = "سرور با موفقیت انتخاب شد";
+        TempData["SuccessMessage"] = "پنل با موفقیت انتخاب شد";
         return RedirectToAction(nameof(Details), new { id = service.Id });
     }
 
@@ -446,9 +446,9 @@ public class ServicesController : Controller
         _unitOfWork.Services.Update(service);
 
         // آزاد کردن ظرفیت
-        if (service.CloudProviderId.HasValue)
+        if (service.ServicePanelId.HasValue)
         {
-            await _unitOfWork.CloudProviders.ReleaseUsedCapacityAsync(service.CloudProviderId.Value);
+            await _unitOfWork.ServicePanels.ReleaseUsedCapacityAsync(service.ServicePanelId.Value);
         }
 
         // ثبت لاگ
@@ -578,8 +578,8 @@ public class ServicesController : Controller
         var dto = new UpdateServiceDto
         {
             Id = service.Id,
-            CloudProviderId = service.CloudProviderId,
-            CloudProviderNodeId = service.CloudProviderNodeId,
+            ServicePanelId = service.ServicePanelId,
+            ServicePanelNodeId = service.ServicePanelNodeId,
             ExternalServiceId = service.ExternalServiceId,
             ExternalUsername = service.ExternalUsername,
             Domain = service.Domain,
@@ -589,7 +589,7 @@ public class ServicesController : Controller
             AdminNotes = service.AdminNotes
         };
 
-        await LoadProviderListAsync(service.ProductItemId);
+        await LoadPanelListAsync(service.ProductItemId);
         ViewBag.ServiceNumber = service.ServiceNumber;
 
         return View(dto);
@@ -615,8 +615,8 @@ public class ServicesController : Controller
         }
 
         // به‌روزرسانی
-        service.CloudProviderId = input.CloudProviderId;
-        service.CloudProviderNodeId = input.CloudProviderNodeId;
+        service.ServicePanelId = input.ServicePanelId;
+        service.ServicePanelNodeId = input.ServicePanelNodeId;
         service.ExternalServiceId = input.ExternalServiceId;
         service.ExternalUsername = input.ExternalUsername;
         service.Domain = input.Domain;
@@ -754,22 +754,22 @@ public class ServicesController : Controller
     private async Task LoadFilterListsAsync(ServiceFilterViewModel filter)
     {
         var statuses = await _unitOfWork.ServiceStatuses.GetAllActiveAsync();
-        var providers = await _unitOfWork.CloudProviders.GetAllActiveAsync();
+        var panels = await _unitOfWork.ServicePanels.GetAllActiveAsync();
         var products = await _unitOfWork.ProductItems.GetAllAsync();
 
         ViewBag.Statuses = new SelectList(statuses, "Id", "Name", filter.StatusId);
-        ViewBag.Providers = new SelectList(providers, "Id", "DisplayName", filter.CloudProviderId);
+        ViewBag.Panels = new SelectList(panels, "Id", "DisplayName", filter.ServicePanelId);
         ViewBag.Products = new SelectList(products, "Id", "Title", filter.ProductItemId);
         ViewBag.Filter = filter;
     }
 
     /// <summary>
-    /// بارگذاری لیست Provider ها
+    /// بارگذاری لیست پنل ها
     /// </summary>
-    private async Task LoadProviderListAsync(int productItemId)
+    private async Task LoadPanelListAsync(int productItemId)
     {
-        var providers = await _unitOfWork.CloudProviders.GetForProductItemAsync(productItemId);
-        ViewBag.Providers = new SelectList(providers, "Id", "DisplayName");
+        var panels = await _unitOfWork.ServicePanels.GetForProductItemAsync(productItemId);
+        ViewBag.Panels = new SelectList(panels, "Id", "DisplayName");
     }
 
     /// <summary>
