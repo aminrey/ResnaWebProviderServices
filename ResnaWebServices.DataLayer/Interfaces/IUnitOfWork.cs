@@ -246,6 +246,30 @@ public interface IUnitOfWork : IDisposable
 
     #endregion
 
+    #region پشتیبان‌گیری
+
+    /// <summary>
+    /// ریپازیتوری پوشه‌های پشتیبان‌گیری
+    /// </summary>
+    IWebBackupFolderRepository BackupFolders { get; }
+
+    /// <summary>
+    /// ریپازیتوری تنظیمات پشتیبان‌گیری
+    /// </summary>
+    IWebBackupSettingsRepository BackupSettings { get; }
+
+    /// <summary>
+    /// ریپازیتوری زمان‌بندی پشتیبان‌گیری
+    /// </summary>
+    IWebBackupScheduleRepository BackupSchedules { get; }
+
+    /// <summary>
+    /// ریپازیتوری تاریخچه پشتیبان‌گیری
+    /// </summary>
+    IWebBackupHistoryRepository BackupHistory { get; }
+
+    #endregion
+
     /// <summary>
     /// ذخیره تغییرات
     /// </summary>

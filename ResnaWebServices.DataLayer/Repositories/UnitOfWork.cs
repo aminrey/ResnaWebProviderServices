@@ -67,6 +67,12 @@ public class UnitOfWork : IUnitOfWork
     private IWebTicketAttachmentRepository? _ticketAttachments;
     private IWebTicketAssignmentHistoryRepository? _ticketAssignmentHistory;
 
+    // پشتیبان‌گیری
+    private IWebBackupFolderRepository? _backupFolders;
+    private IWebBackupSettingsRepository? _backupSettings;
+    private IWebBackupScheduleRepository? _backupSchedules;
+    private IWebBackupHistoryRepository? _backupHistory;
+
     // Properties with lazy loading using null-coalescing assignment operator
     public IUserRepository Users => _users ??= new UserRepository(_context);
     public IRoleRepository Roles => _roles ??= new RoleRepository(_context);
@@ -121,6 +127,12 @@ public class UnitOfWork : IUnitOfWork
     public IWebTicketMessageRepository TicketMessages => _ticketMessages ??= new WebTicketMessageRepository(_context);
     public IWebTicketAttachmentRepository TicketAttachments => _ticketAttachments ??= new WebTicketAttachmentRepository(_context);
     public IWebTicketAssignmentHistoryRepository TicketAssignmentHistory => _ticketAssignmentHistory ??= new WebTicketAssignmentHistoryRepository(_context);
+
+    // پشتیبان‌گیری
+    public IWebBackupFolderRepository BackupFolders => _backupFolders ??= new WebBackupFolderRepository(_context);
+    public IWebBackupSettingsRepository BackupSettings => _backupSettings ??= new WebBackupSettingsRepository(_context);
+    public IWebBackupScheduleRepository BackupSchedules => _backupSchedules ??= new WebBackupScheduleRepository(_context);
+    public IWebBackupHistoryRepository BackupHistory => _backupHistory ??= new WebBackupHistoryRepository(_context);
 
     public UnitOfWork(ApplicationDbContext context)
     {

@@ -17,7 +17,8 @@ builder.Services.AddAutoMapper(
     typeof(ResnaWebServices.DataLayer.Mappings.MappingProfile),
     typeof(ResnaWebServices.DataLayer.Mappings.ServicePanelMappingProfile),
     typeof(ResnaWebServices.DataLayer.Mappings.ServiceMappingProfile),
-    typeof(ResnaWebServices.DataLayer.Mappings.TicketMappingProfile)
+    typeof(ResnaWebServices.DataLayer.Mappings.TicketMappingProfile),
+    typeof(ResnaWebServices.DataLayer.Mappings.BackupMappingProfile)
 );
 
 // Entity Framework Core با SQL Server
@@ -62,6 +63,12 @@ builder.Services.AddScoped<ResnaWebServices.DataLayer.Services.ITicketService, R
 
 // Dependency Injection: Database Seeder Service
 builder.Services.AddScoped<ResnaWebServices.DataLayer.Services.DatabaseSeederService>();
+
+// Dependency Injection: Backup Service
+builder.Services.AddScoped<ResnaWebServices.DataLayer.Services.BackupService>();
+
+// Hosted Service: Backup Scheduler
+builder.Services.AddHostedService<ResnaWebServices.DataLayer.Services.BackupSchedulerService>();
 
 // Session برای لاگین
 builder.Services.AddSession(options =>
@@ -115,5 +122,6 @@ app.MapControllerRoute(
 
 app.MapRazorPages();
 app.MapHub<NotificationHub>("/notificationHub"); // SignalR Hub
+app.MapHub<ResnaWebServices.Hubs.BackupProgressHub>("/backupProgressHub"); // Backup Progress Hub
 
 app.Run();

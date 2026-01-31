@@ -1,6 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using ResnaWebServices.CommonLayer.Enums;
 using ResnaWebServices.DataLayer.Entities;
+using ResnaWebServices.DataLayer.Entities.Backup;
 using ResnaWebServices.DataLayer.Entities.Ticketing;
 
 namespace ResnaWebServices.DataLayer.Context;
@@ -259,6 +260,30 @@ public class ApplicationDbContext : DbContext
     /// جدول تاریخچه ارجاع تیکت
     /// </summary>
     public DbSet<WebTicketAssignmentHistory> WebTicketAssignmentHistories { get; set; }
+
+    #endregion
+
+    #region پشتیبان‌گیری
+
+    /// <summary>
+    /// جدول پوشه‌های پشتیبان‌گیری
+    /// </summary>
+    public DbSet<WebBackupFolder> WebBackupFolders { get; set; }
+
+    /// <summary>
+    /// جدول تنظیمات پشتیبان‌گیری
+    /// </summary>
+    public DbSet<WebBackupSettings> WebBackupSettings { get; set; }
+
+    /// <summary>
+    /// جدول زمان‌بندی پشتیبان‌گیری
+    /// </summary>
+    public DbSet<WebBackupSchedule> WebBackupSchedules { get; set; }
+
+    /// <summary>
+    /// جدول تاریخچه پشتیبان‌گیری
+    /// </summary>
+    public DbSet<WebBackupHistory> WebBackupHistories { get; set; }
 
     #endregion
 
@@ -1958,6 +1983,82 @@ public class ApplicationDbContext : DbContext
                 CreatedDate = new DateTime(2025, 1, 1)
             }
         );
+
+        #endregion
+
+        #region تنظیمات پشتیبان‌گیری
+
+        // تنظیمات WebBackupFolder
+        modelBuilder.Entity<WebBackupFolder>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Name).IsRequired().HasMaxLength(100);
+            entity.Property(e => e.Description).HasMaxLength(500);
+            entity.Property(e => e.FolderPath).IsRequired().HasMaxLength(500);
+
+            entity.HasIndex(e => e.IsActive);
+            entity.HasIndex(e => e.DisplayOrder);
+
+            entity.HasQueryFilter(e => !e.IsDeleted);
+        });
+
+        // تنظیمات WebBackupSettings
+        modelBuilder.Entity<WebBackupSettings>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.BackupStoragePath).IsRequired().HasMaxLength(500);
+            entity.Property(e => e.DefaultZipPassword).HasMaxLength(200);
+
+            entity.HasQueryFilter(e => !e.IsDeleted);
+        });
+
+        // تنظیمات WebBackupSchedule
+        modelBuilder.Entity<WebBackupSchedule>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.Name).IsRequired().HasMaxLength(100);
+            entity.Property(e => e.Description).HasMaxLength(500);
+            entity.Property(e => e.TransferHost).HasMaxLength(200);
+            entity.Property(e => e.TransferUsername).HasMaxLength(100);
+            entity.Property(e => e.TransferPassword).HasMaxLength(500);
+            entity.Property(e => e.TransferRemotePath).HasMaxLength(500);
+
+            entity.HasIndex(e => e.IsActive);
+            entity.HasIndex(e => e.NextRunTime);
+            entity.HasIndex(e => e.DisplayOrder);
+
+            entity.HasQueryFilter(e => !e.IsDeleted);
+        });
+
+        // تنظیمات WebBackupHistory
+        modelBuilder.Entity<WebBackupHistory>(entity =>
+        {
+            entity.HasKey(e => e.Id);
+            entity.Property(e => e.FileName).HasMaxLength(300);
+            entity.Property(e => e.FilePath).HasMaxLength(1000);
+            entity.Property(e => e.UserDescription).HasMaxLength(500);
+            entity.Property(e => e.ErrorMessage).HasMaxLength(2000);
+            entity.Property(e => e.CurrentStatusMessage).HasMaxLength(500);
+            entity.Property(e => e.TransferErrorMessage).HasMaxLength(2000);
+
+            entity.HasOne(e => e.Schedule)
+                .WithMany()
+                .HasForeignKey(e => e.ScheduleId)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            entity.HasOne(e => e.CreatedByUser)
+                .WithMany()
+                .HasForeignKey(e => e.CreatedByUserId)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            entity.HasIndex(e => e.ScheduleId);
+            entity.HasIndex(e => e.Status);
+            entity.HasIndex(e => e.BackupType);
+            entity.HasIndex(e => e.StartTime);
+            entity.HasIndex(e => e.CreatedDate);
+
+            entity.HasQueryFilter(e => !e.IsDeleted);
+        });
 
         #endregion
     }

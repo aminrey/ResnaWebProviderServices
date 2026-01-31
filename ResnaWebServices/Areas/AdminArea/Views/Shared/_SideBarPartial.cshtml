@@ -442,6 +442,58 @@
                     </a>
                 </li>
 
+                <!-- ============== 💾 BACKUP SYSTEM ============== -->
+                @if (User.IsInRole("SuperAdmin") || User.IsInRole("Admin"))
+                {
+                    <li class="nav-main-heading">پشتیبان‌گیری</li>
+
+                    <!-- پشتیبان‌گیری -->
+                    <li class="nav-main-item @(currentController == "Backups" ? "open" : "")">
+                        <a class="nav-main-link nav-main-link-submenu" data-toggle="submenu" aria-haspopup="true" aria-expanded="@(currentController == "Backups" ? "true" : "false")" href="#">
+                            <i class="nav-main-link-icon fa fa-shield-alt text-warning"></i>
+                            <span class="nav-main-link-name">مدیریت پشتیبان‌گیری</span>
+                        </a>
+                        <ul class="nav-main-submenu">
+                            <li class="nav-main-item">
+                                <a class="nav-main-link @(IsMenuItemActive(currentController, currentAction, "Backups", "Index") ? "active" : "")" asp-area="AdminArea" asp-controller="Backups" asp-action="Index">
+                                    <i class="fa fa-tachometer-alt text-primary me-1"></i>
+                                    <span class="nav-main-link-name">داشبورد</span>
+                                </a>
+                            </li>
+                            <li class="nav-main-item">
+                                <a class="nav-main-link @(IsMenuItemActive(currentController, currentAction, "Backups", "Folders") ? "active" : "")" asp-area="AdminArea" asp-controller="Backups" asp-action="Folders">
+                                    <i class="fa fa-folder text-info me-1"></i>
+                                    <span class="nav-main-link-name">پوشه‌ها</span>
+                                </a>
+                            </li>
+                            <li class="nav-main-item">
+                                <a class="nav-main-link @(IsMenuItemActive(currentController, currentAction, "Backups", "Schedules") ? "active" : "")" asp-area="AdminArea" asp-controller="Backups" asp-action="Schedules">
+                                    <i class="fa fa-clock text-success me-1"></i>
+                                    <span class="nav-main-link-name">زمان‌بندی‌ها</span>
+                                </a>
+                            </li>
+                            <li class="nav-main-item">
+                                <a class="nav-main-link @(IsMenuItemActive(currentController, currentAction, "Backups", "History") ? "active" : "")" asp-area="AdminArea" asp-controller="Backups" asp-action="History">
+                                    <i class="fa fa-history text-warning me-1"></i>
+                                    <span class="nav-main-link-name">تاریخچه</span>
+                                </a>
+                            </li>
+                            <li class="nav-main-item">
+                                <a class="nav-main-link @(IsMenuItemActive(currentController, currentAction, "Backups", "Restore") ? "active" : "")" asp-area="AdminArea" asp-controller="Backups" asp-action="Restore">
+                                    <i class="fa fa-undo text-danger me-1"></i>
+                                    <span class="nav-main-link-name">بازگردانی</span>
+                                </a>
+                            </li>
+                            <li class="nav-main-item">
+                                <a class="nav-main-link @(IsMenuItemActive(currentController, currentAction, "Backups", "Settings") ? "active" : "")" asp-area="AdminArea" asp-controller="Backups" asp-action="Settings">
+                                    <i class="fa fa-cog text-secondary me-1"></i>
+                                    <span class="nav-main-link-name">تنظیمات</span>
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+                }
+
                 <!-- ============== 🚪 LOGOUT ============== -->
                 <li class="nav-main-heading">خروج</li>
                 <li class="nav-main-item">
