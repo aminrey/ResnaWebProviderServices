@@ -60,6 +60,9 @@ builder.Services.AddScoped<ResnaWebServices.DataLayer.Services.PaymentGateways.P
 // Dependency Injection: Ticket Service
 builder.Services.AddScoped<ResnaWebServices.DataLayer.Services.ITicketService, ResnaWebServices.DataLayer.Services.TicketService>();
 
+// Dependency Injection: Database Seeder Service
+builder.Services.AddScoped<ResnaWebServices.DataLayer.Services.DatabaseSeederService>();
+
 // Session برای لاگین
 builder.Services.AddSession(options =>
 {

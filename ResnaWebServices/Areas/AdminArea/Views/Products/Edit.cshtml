@@ -1,4 +1,5 @@
 ﻿@model UpdateProductDto
+@using ResnaWebServices.CommonLayer.Enums
 @{
     ViewData["Title"] = "ویرایش محصول";
     Layout = "_AdminLayout";
@@ -43,6 +44,32 @@
                 <input type="hidden" asp-for="Id" />
                 <input type="hidden" asp-for="ImagePath" />
                 <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                <!-- نوع محصول -->
+                <div class="row">
+                    <div class="col-md-12">
+                        <div class="mb-4">
+                            <label class="form-label" asp-for="ProductType">
+                                نوع محصول <span class="text-danger">*</span>
+                            </label>
+                            <select class="form-select" asp-for="ProductType" id="productTypeSelect">
+                                <option value="">-- انتخاب نوع محصول --</option>
+                                <option value="@((int)ProductType.Hosting)">🖥️ هاست</option>
+                                <option value="@((int)ProductType.DedicatedServer)">🗄️ سرور اختصاصی</option>
+                                <option value="@((int)ProductType.VirtualServer)">☁️ سرور مجازی (VPS)</option>
+                                <option value="@((int)ProductType.Domain)">🌐 دامین</option>
+                                <option value="@((int)ProductType.CDN)">🌍 CDN</option>
+                                <option value="@((int)ProductType.SSL)">🔒 SSL</option>
+                                <option value="@((int)ProductType.CloudServices)">☁️ خدمات ابری</option>
+                                <option value="@((int)ProductType.Antivirus)">🛡️ آنتی ویروس</option>
+                                <option value="@((int)ProductType.VPN)">🔐 VPN</option>
+                                <option value="@((int)ProductType.License)">🔑 لایسنس</option>
+                                <option value="@((int)ProductType.Miscellaneous)">📦 متفرقه</option>
+                            </select>
+                            <span asp-validation-for="ProductType" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
 
                 <!-- عنوان‌ها -->
                 <div class="row">

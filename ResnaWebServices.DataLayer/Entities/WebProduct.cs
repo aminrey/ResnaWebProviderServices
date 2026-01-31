@@ -1,4 +1,5 @@
 ﻿using ResnaWebServices.CommonLayer.Entities;
+using ResnaWebServices.CommonLayer.Enums;
 
 namespace ResnaWebServices.DataLayer.Entities;
 
@@ -7,6 +8,11 @@ namespace ResnaWebServices.DataLayer.Entities;
 /// </summary>
 public class WebProduct : BaseEntity
 {
+    /// <summary>
+    /// نوع محصول (هاست، سرور مجازی، دامین و ...)
+    /// </summary>
+    public ProductType ProductType { get; set; }
+
     /// <summary>
     /// شناسه دسته‌بندی
     /// </summary>

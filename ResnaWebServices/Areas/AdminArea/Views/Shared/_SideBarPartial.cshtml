@@ -431,6 +431,17 @@
                     </ul>
                 </li>
 
+                <!-- ============== ⚙️ SYSTEM SETTINGS ============== -->
+                <li class="nav-main-heading">تنظیمات سیستم</li>
+
+                <!-- داده‌های پیش‌فرض -->
+                <li class="nav-main-item @(currentController == "DatabaseSetup" ? "active" : "")">
+                    <a class="nav-main-link @(IsMenuItemActive(currentController, currentAction, "DatabaseSetup", "Index") ? "active" : "")" asp-area="AdminArea" asp-controller="DatabaseSetup" asp-action="Index">
+                        <i class="nav-main-link-icon fa fa-database text-success"></i>
+                        <span class="nav-main-link-name">داده‌های پیش‌فرض</span>
+                    </a>
+                </li>
+
                 <!-- ============== 🚪 LOGOUT ============== -->
                 <li class="nav-main-heading">خروج</li>
                 <li class="nav-main-item">

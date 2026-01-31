@@ -1,4 +1,5 @@
 ﻿using System.ComponentModel.DataAnnotations;
+using ResnaWebServices.CommonLayer.Enums;
 
 namespace ResnaWebServices.DataLayer.DTOs;
 
@@ -8,6 +9,12 @@ namespace ResnaWebServices.DataLayer.DTOs;
 public class UpdateProductDto
 {
     public int Id { get; set; }
+
+    /// <summary>
+    /// نوع محصول
+    /// </summary>
+    [Required(ErrorMessage = "نوع محصول الزامی است")]
+    public ProductType ProductType { get; set; }
 
     [Required(ErrorMessage = "عنوان فارسی الزامی است")]
     [StringLength(200, ErrorMessage = "عنوان فارسی نباید بیشتر از 200 کاراکتر باشد")]

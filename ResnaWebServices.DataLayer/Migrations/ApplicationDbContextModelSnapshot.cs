@@ -2916,6 +2916,9 @@ namespace ResnaWebServices.RepositoryLayer.Migrations
                     b.Property<DateTime?>("ModifiedDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<int>("ProductType")
+                        .HasColumnType("int");
+
                     b.Property<string>("Slug")
                         .IsRequired()
                         .HasMaxLength(200)
@@ -4801,7 +4804,7 @@ namespace ResnaWebServices.RepositoryLayer.Migrations
                         .HasForeignKey("DefaultNodeId");
 
                     b.HasOne("ResnaWebServices.DataLayer.Entities.WebProductItem", "ProductItem")
-                        .WithMany()
+                        .WithMany("ServicePanelMappings")
                         .HasForeignKey("ProductItemId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -5113,6 +5116,8 @@ namespace ResnaWebServices.RepositoryLayer.Migrations
                     b.Navigation("AttributeValues");
 
                     b.Navigation("Images");
+
+                    b.Navigation("ServicePanelMappings");
                 });
 
             modelBuilder.Entity("ResnaWebServices.DataLayer.Entities.WebService", b =>

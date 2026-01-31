@@ -1,4 +1,5 @@
 ﻿@model List<WebProductViewModel>
+@using ResnaWebServices.CommonLayer.Enums
 @{
     ViewData["Title"] = "مدیریت محصولات";
     Layout = "_AdminLayout";
@@ -25,29 +26,86 @@
 <div class="content">
     <!-- آمار سریع -->
     <div class="row">
-        <div class="col-md-4">
-            <a class="block block-rounded block-link-shadow text-center" href="javascript:void(0)">
+        <div class="col-md-3">
+            <a class="block block-rounded block-link-shadow text-center" href="javascript:void(0)" onclick="filterByType('')">
                 <div class="block-content block-content-full">
                     <div class="fs-2 fw-bold text-primary">@Model.Count</div>
                     <div class="fs-sm fw-semibold text-muted text-uppercase">کل محصولات</div>
                 </div>
             </a>
         </div>
-        <div class="col-md-4">
-            <a class="block block-rounded block-link-shadow text-center" href="javascript:void(0)">
+        <div class="col-md-3">
+            <a class="block block-rounded block-link-shadow text-center" href="javascript:void(0)" onclick="filterByType('')">
                 <div class="block-content block-content-full">
                     <div class="fs-2 fw-bold text-success">@Model.Count(p => p.IsActive)</div>
                     <div class="fs-sm fw-semibold text-muted text-uppercase">فعال</div>
                 </div>
             </a>
         </div>
-        <div class="col-md-4">
-            <a class="block block-rounded block-link-shadow text-center" href="javascript:void(0)">
+        <div class="col-md-3">
+            <a class="block block-rounded block-link-shadow text-center" href="javascript:void(0)" onclick="filterByType('')">
                 <div class="block-content block-content-full">
                     <div class="fs-2 fw-bold text-info">@Model.Sum(p => p.ItemsCount)</div>
                     <div class="fs-sm fw-semibold text-muted text-uppercase">آیتم‌های محصول</div>
                 </div>
             </a>
+        </div>
+        <div class="col-md-3">
+            <a class="block block-rounded block-link-shadow text-center" href="javascript:void(0)">
+                <div class="block-content block-content-full">
+                    <div class="fs-2 fw-bold text-warning">@Model.Select(p => p.ProductType).Distinct().Count()</div>
+                    <div class="fs-sm fw-semibold text-muted text-uppercase">انواع محصول</div>
+                </div>
+            </a>
+        </div>
+    </div>
+
+    <!-- فیلتر بر اساس نوع محصول -->
+    <div class="block block-rounded">
+        <div class="block-header block-header-default">
+            <h3 class="block-title">
+                <i class="fa fa-filter me-1 text-muted"></i> فیلتر بر اساس نوع
+            </h3>
+        </div>
+        <div class="block-content block-content-full pb-3">
+            <div class="d-flex flex-wrap gap-2">
+                <button type="button" class="btn btn-sm btn-alt-primary filter-btn active" data-type="" onclick="filterByType('')">
+                    <i class="fa fa-list me-1"></i> همه (@Model.Count)
+                </button>
+                <button type="button" class="btn btn-sm btn-alt-primary filter-btn" data-type="@((int)ProductType.Hosting)" onclick="filterByType('@((int)ProductType.Hosting)')">
+                    <i class="fa fa-server me-1"></i> هاست (@Model.Count(p => p.ProductType == ProductType.Hosting))
+                </button>
+                <button type="button" class="btn btn-sm btn-alt-danger filter-btn" data-type="@((int)ProductType.DedicatedServer)" onclick="filterByType('@((int)ProductType.DedicatedServer)')">
+                    <i class="fa fa-database me-1"></i> سرور اختصاصی (@Model.Count(p => p.ProductType == ProductType.DedicatedServer))
+                </button>
+                <button type="button" class="btn btn-sm btn-alt-info filter-btn" data-type="@((int)ProductType.VirtualServer)" onclick="filterByType('@((int)ProductType.VirtualServer)')">
+                    <i class="fa fa-cloud me-1"></i> سرور مجازی (@Model.Count(p => p.ProductType == ProductType.VirtualServer))
+                </button>
+                <button type="button" class="btn btn-sm btn-alt-success filter-btn" data-type="@((int)ProductType.Domain)" onclick="filterByType('@((int)ProductType.Domain)')">
+                    <i class="fa fa-globe me-1"></i> دامین (@Model.Count(p => p.ProductType == ProductType.Domain))
+                </button>
+                <button type="button" class="btn btn-sm btn-alt-warning filter-btn" data-type="@((int)ProductType.CDN)" onclick="filterByType('@((int)ProductType.CDN)')">
+                    <i class="fa fa-network-wired me-1"></i> CDN (@Model.Count(p => p.ProductType == ProductType.CDN))
+                </button>
+                <button type="button" class="btn btn-sm btn-alt-secondary filter-btn" data-type="@((int)ProductType.SSL)" onclick="filterByType('@((int)ProductType.SSL)')">
+                    <i class="fa fa-shield-alt me-1"></i> SSL (@Model.Count(p => p.ProductType == ProductType.SSL))
+                </button>
+                <button type="button" class="btn btn-sm btn-alt-dark filter-btn" data-type="@((int)ProductType.CloudServices)" onclick="filterByType('@((int)ProductType.CloudServices)')">
+                    <i class="fa fa-cloud-upload-alt me-1"></i> خدمات ابری (@Model.Count(p => p.ProductType == ProductType.CloudServices))
+                </button>
+                <button type="button" class="btn btn-sm btn-purple filter-btn" data-type="@((int)ProductType.Antivirus)" onclick="filterByType('@((int)ProductType.Antivirus)')">
+                    <i class="fa fa-virus-slash me-1"></i> آنتی ویروس (@Model.Count(p => p.ProductType == ProductType.Antivirus))
+                </button>
+                <button type="button" class="btn btn-sm btn-teal filter-btn" data-type="@((int)ProductType.VPN)" onclick="filterByType('@((int)ProductType.VPN)')">
+                    <i class="fa fa-user-shield me-1"></i> VPN (@Model.Count(p => p.ProductType == ProductType.VPN))
+                </button>
+                <button type="button" class="btn btn-sm btn-orange filter-btn" data-type="@((int)ProductType.License)" onclick="filterByType('@((int)ProductType.License)')">
+                    <i class="fa fa-key me-1"></i> لایسنس (@Model.Count(p => p.ProductType == ProductType.License))
+                </button>
+                <button type="button" class="btn btn-sm btn-secondary filter-btn" data-type="@((int)ProductType.Miscellaneous)" onclick="filterByType('@((int)ProductType.Miscellaneous)')">
+                    <i class="fa fa-ellipsis-h me-1"></i> متفرقه (@Model.Count(p => p.ProductType == ProductType.Miscellaneous))
+                </button>
+            </div>
         </div>
     </div>
 
@@ -96,6 +154,7 @@
                             <tr>
                                 <th style="width: 50px;"><i class="fa fa-arrows-alt"></i></th>
                                 <th style="width: 80px;">شناسه</th>
+                                <th style="width: 120px;">نوع محصول</th>
                                 <th style="width: 100px;">تصویر</th>
                                 <th>عنوان فارسی</th>
                                 <th>عنوان انگلیسی</th>
@@ -110,11 +169,17 @@
                         <tbody id="sortableProducts">
                             @foreach (var product in Model.OrderBy(p => p.DisplayOrder))
                             {
-                                <tr data-id="@product.Id" data-order="@product.DisplayOrder">
+                                <tr data-id="@product.Id" data-order="@product.DisplayOrder" data-type="@((int)product.ProductType)">
                                     <td class="text-center">
                                         <i class="fa fa-grip-vertical text-muted" style="cursor: move;"></i>
                                     </td>
                                     <td class="text-center fw-bold">@product.Id</td>
+                                    <td class="text-center">
+                                        <span class="badge @product.ProductTypeBadgeClass">
+                                            <i class="fa @product.ProductTypeIcon me-1"></i>
+                                            @product.ProductTypeName
+                                        </span>
+                                    </td>
                                     <td class="text-center">
                                         @if (!string.IsNullOrEmpty(product.ImagePath))
                                         {
@@ -196,11 +261,36 @@
 </div>
 
 @section Scripts {
-    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
-    <script>
-        // Drag & Drop با SortableJS
-        document.addEventListener('DOMContentLoaded', function() {
-            var el = document.getElementById('sortableProducts');
+<script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+<script>
+    // متغیر برای نگهداری فیلتر فعلی
+    var currentFilter = '';
+
+    // تابع فیلتر بر اساس نوع محصول
+    function filterByType(type) {
+        currentFilter = type;
+        var rows = document.querySelectorAll('#sortableProducts tr');
+            
+        rows.forEach(function(row) {
+            if (type === '' || row.getAttribute('data-type') === type) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+
+        // به‌روزرسانی وضعیت دکمه‌های فیلتر
+        document.querySelectorAll('.filter-btn').forEach(function(btn) {
+            btn.classList.remove('active');
+            if (btn.getAttribute('data-type') === type) {
+                btn.classList.add('active');
+            }
+        });
+    }
+
+    // Drag & Drop با SortableJS
+    document.addEventListener('DOMContentLoaded', function() {
+        var el = document.getElementById('sortableProducts');
             if (el) {
                 var sortable = Sortable.create(el, {
                     handle: '.fa-grip-vertical',
